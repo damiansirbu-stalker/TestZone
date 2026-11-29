@@ -397,13 +397,13 @@ How often the open window reads every check.</text>
         <text>MovieTool</text>
     </string>
     <string id="st_tz_movie_tool_help">
-        <text>MovieTool films the Zone. A shot keeps running after you close the window, and stop ends everything and puts the game back.\n \n%c[255,200,170,120]Scene\n%c[default]film hides the HUD and your weapon, turns on god mode, and keeps stalkers from taking you as an enemy.\nslow and fast step the game speed down to a tenth, and freeze stops it. Camera moves keep their own speed, so you can circle a frozen fight.\nhour + and weather re-light the shot.\n \n%c[255,200,170,120]Camera\n%c[default]Look at a stalker or a mutant and press a camera key. pov rides in his eyes, chase follows him from behind, orbit circles him.\nprev and next step through his squad, sq prev and sq next through the squads on the level. You stay where you stand unless he walks far away.\nWith death cam lit, the camera holds on the body for five seconds, then moves to the killer or the nearest one of his kind.\nfree starts the free camera; your body stays where you stood, and Esc ends it.\n \n%c[255,200,170,120]Path\n%c[default]key + saves the current view as a key. play flies a smooth curve through the keys, three seconds between two; loop repeats it, and look at keeps the camera on the target.\n \n%c[255,200,170,120]Lens and look\n%c[default]fov sets the field of view, calm how smoothly the camera follows. dof blurs what is far from the target, filter tints the picture, shake adds a handheld sway, bars adds a cinema letterbox.\n1st, 3rd and look switch your own camera, and photo takes a screenshot without the window.\n \n%c[255,200,170,120]Notes\n%c[default]Type a note and press the plus key. The line keeps the level, your position, the target and the whole setup, so a shot can be set up again.\n \n%c[255,200,170,120]Keys\n%c[default]%c[255,235,240,245]Ins%c[default] opens the window and %c[255,235,240,245]Esc%c[default] closes it. With the window closed during a shot, the arrows switch target, numpad minus and plus set the speed, and numpad star freezes.\nA save, a level change, the main menu or your death stops everything.</text>
+        <text>MovieTool films the Zone. A shot keeps running after you close the window, and reset puts the game back.\nRest the mouse on a key and a popup says what it does.\n \n%c[255,200,170,120]The screens\n%c[default]The top screen shows every setting the tool has changed in the game, in the order of the sections below it.\nThe bottom screen says what your last two presses did, with the time.\n \n%c[255,200,170,120]Scene\n%c[default]%c[255,235,240,245]film%c[default] hides the HUD and your weapon, turns on god mode, and keeps stalkers from taking you as an enemy.\n%c[255,235,240,245]screenshot%c[default] takes a picture without the window, and the bottom screen says whether the game saved it.\n%c[255,235,240,245]reset%c[default] ends the shot and puts back film mode, time, camera, your view, lens and effects. Path keys stay.\n%c[255,235,240,245]pause%c[default], %c[255,235,240,245]slower%c[default] and %c[255,235,240,245]faster%c[default] work like a video player: the game runs down to a tenth or stops, and camera moves keep their own speed.\n%c[255,235,240,245]hour +%c[default] and %c[255,235,240,245]weather%c[default] re-light the shot.\n \n%c[255,200,170,120]Camera\n%c[default]Look at a stalker or a mutant and press a camera key. %c[255,235,240,245]pov%c[default] sees through his own eyes,%c[255,235,240,245]chase%c[default] follows him, %c[255,235,240,245]orbit%c[default] circles him.\n%c[255,235,240,245]free%c[default] starts the free camera; your body stays where you stood, and Esc ends it. %c[255,235,240,245]view%c[default] switches your own camera: first person, third person, free look.\n%c[255,235,240,245]prev%c[default] and %c[255,235,240,245]next%c[default] step through his squad, or to the nearest creature when he is alone. %c[255,235,240,245]squad%c[default] jumps to the next squad's leader.\nWith %c[255,235,240,245]death cam%c[default] lit, the camera holds on the body for five seconds, then moves to the killer or the nearest one of his kind.\nA mutant's model has no eyes, so its pov camera rides on top of its head, just ahead of its face, and never inside its body.\n \n%c[255,200,170,120]Path\n%c[default]%c[255,235,240,245]key +%c[default] saves the current view as a key. %c[255,235,240,245]play%c[default] flies a smooth curve through the keys, three seconds between two.\n%c[255,235,240,245]loop%c[default] repeats it, %c[255,235,240,245]look at%c[default] keeps the camera on the target, and %c[255,235,240,245]clear keys%c[default] deletes them.\n \n%c[255,200,170,120]Lens and look\n%c[default]%c[255,235,240,245]fov%c[default] sets the field of view, %c[255,235,240,245]calm%c[default] how smoothly the camera follows. %c[255,235,240,245]dof%c[default] blurs what is far from the target.\n%c[255,235,240,245]filter%c[default] tints the picture, %c[255,235,240,245]shake%c[default] adds a handheld sway, %c[255,235,240,245]bars%c[default] adds a cinema letterbox.\n \n%c[255,200,170,120]Keys\n%c[default]%c[255,235,240,245]Ins%c[default] opens the window and %c[255,235,240,245]Esc%c[default] closes it. During a shot with the window closed, the left and right arrows step the target,\nup and down step the squad, numpad minus and plus set the speed, and numpad star pauses.\nA save, a level change, the main menu or your death stops everything.</text>
     </string>
     <string id="st_tz_anim_tool_help_title">
         <text>AnimationTool</text>
     </string>
     <string id="st_tz_anim_tool_help">
-        <text>AnimationTool plays a motion or a state on a stalker, and you judge each one good or bad.\nYour calls go to its file in the logs folder, one file per game run.\n \n%c[255,200,170,120]The stalker\n%c[default]Look at a stalker and open the tool, and he stays bound while the window is open.\nHis name shows on the screen, then the state last asked of him.\nAfter the arrow comes the animation he plays now.\n%c[255,235,240,245]select%c[default] keeps the stalker you aim at, or the bound one, bound each time you open the tool.\n%c[255,235,240,245]reset%c[default] drops him, and the screen shows NO NPC until you open the tool again.\n \n%c[255,200,170,120]The list\n%c[default]%c[255,235,240,245]browse files%c[default] opens the logs folder. Two dots go up a folder, and above a drive you see every drive.\nEvery .tsv or .txt file in configs/testzone/anim follows, and a click on a file lists its motions.\n \n%c[255,200,170,120]Playback\n%c[default]%c[255,235,240,245]play%c[default] or a double click plays the motion on him, and %c[255,235,240,245]stop%c[default] sends him back to idle.\n%c[255,235,240,245]prev%c[default] and %c[255,235,240,245]next%c[default] step to the neighbouring motion and play it.\n%c[255,235,240,245]pose%c[default] plays the motion standing in place, and %c[255,235,240,245]moving%c[default] plays it while he walks.\nA click on either key replays the motion at once.\nStates from the dig list play the way the game wires them and ignore pose and moving.\nThe prop row at the top of a playlist attaches an item, like a bottle, a guitar or a knife.\nYour pick replays the motion with the item, and it stays until you pick none.\nWhile a motion holds on him the green lamp stays lit, and the red lamp lights when it stops.\nA motion plays only when his animation file is loaded, and an unknown name plays nothing.\n \n%c[255,200,170,120]Notes\n%c[default]%c[255,235,240,245]good%c[default] and %c[255,235,240,245]bad%c[default] write the motion with that call and the typed note.\nThe plus key writes the typed note with the call note.\nEach line also keeps the playlist and the posture.\nYour last two lines show on the bottom screen.\n \n%c[255,200,170,120]Keys\n%c[default]%c[255,235,240,245]PgDn%c[default] opens the window, %c[255,235,240,245]Esc%c[default] closes it and sends the stalker back to idle, and MCM sets the open key.</text>
+        <text>AnimationTool plays a motion or a state on a stalker, and you judge each one good or bad.\nYour calls go to its file in the logs folder, one file per game run.\n \n%c[255,200,170,120]The stalker\n%c[default]Look at a stalker and open the tool, and he stays bound while the window is open.\nHis name shows on the screen, then the state last asked of him.\nAfter the arrow comes the animation he plays now.\n%c[255,235,240,245]select%c[default] keeps the stalker you aim at, or the bound one, bound each time you open the tool.\n%c[255,235,240,245]reset%c[default] drops him, and the screen shows NO NPC until you open the tool again.\n \n%c[255,200,170,120]The list\n%c[default]%c[255,235,240,245]browse files%c[default] opens the logs folder. Two dots go up a folder, and above a drive you see every drive.\nEvery .tsv or .txt file in configs/testzone/anim follows, and a click on a file lists its motions.\n \n%c[255,200,170,120]Playback\n%c[default]%c[255,235,240,245]play%c[default] or a double click plays the motion on him, and %c[255,235,240,245]stop%c[default] sends him back to idle.\n%c[255,235,240,245]prev%c[default] and %c[255,235,240,245]next%c[default] step to the neighbouring motion and play it.\n%c[255,235,240,245]pose%c[default] plays the motion standing in place, and %c[255,235,240,245]moving%c[default] plays it while he walks.\nA click on either key replays the motion at once.\nStates from the dig list play the way the game wires them and ignore pose and moving.\nThe prop row at the top of a playlist attaches an item, like a bottle, a guitar or a knife.\nYour pick replays the motion with the item, and it stays until you pick none.\nWhile a motion holds on him the green lamp stays lit, and the red lamp lights when it stops.\nA motion plays only when his animation file is loaded, and an unknown name plays nothing.\n \n%c[255,200,170,120]Notes\n%c[default]The thumbs-up and thumbs-down keys write the motion as good or bad with the typed note.\nThe plus key writes the typed note alone.\nEach line also keeps the playlist and the posture.\nYour last two lines show on the bottom screen.\n \n%c[255,200,170,120]Keys\n%c[default]%c[255,235,240,245]PgDn%c[default] opens the window, %c[255,235,240,245]Esc%c[default] closes it and sends the stalker back to idle, and MCM sets the open key.</text>
     </string>
     <string id="st_tz_sound_tool_help_title">
         <text>SoundTool</text>
@@ -421,6 +421,96 @@ How often the open window reads every check.</text>
         <text>empty = the file's own</text>
     </string>
     <string id="st_tz_sound_tool_help">
-        <text>SoundTool plays any sound the way the game plays it, at your ear, at a distance you pick.\nGood, bad and your notes on the selected sound go to a file in the logs folder, a new file each time you start the game.\n \n%c[255,200,170,120]The list\n%c[default]%c[255,235,240,245]browse files%c[default] opens the logs folder. Two dots go up a folder, and above a drive you see all drives.\nIf you have DiegeticDread, the dread categories come next.\nAll channels that play a file follow, each with the distance where the game plays it.\nIf a folder holds .ogg files, %c[255,235,240,245]play this folder%c[default] lists them. A .txt file opens as a playlist.\nThe loop key at the top reads all these lists again, for example after you add a file.\n \n%c[255,200,170,120]Playlists\n%c[default]Each entry of a playlist names a sound by its game path, like zs/spook/raven_1.\nYou can also give an absolute path, and even a path next to the playlist works.\nPut %c[255,235,240,245]base:%c[default] and a folder in a comment, and the next relative paths start in that folder.\nYour comment right above a sound shows on the screen with that sound.\nAn entry that names neither a file nor a folder is a divider.\nWe copy each outside file into sounds/sound_tool_cache, since the game plays only indexed files.\n \n%c[255,200,170,120]Playback\n%c[default]Click a sound to play it, and use the previous and next keys to move without playing.\n%c[255,235,240,245]stop%c[default] ends only the sounds this tool started.\n%c[255,235,240,245]game%c[default] plays the sound the way the game code does, with a new random roll for each click.\nFor an outside file, and for game code we do not replay yet, %c[255,235,240,245]game%c[default] is off.\n%c[255,235,240,245]2D%c[default] plays the sound at your ear. %c[255,235,240,245]3D%c[default] plays the sound in front of you, at the distance in the box.\nA distance key plays the sound at that distance, while %c[255,235,240,245]height%c[default] lifts the 3D play.\nIf both %c[255,235,240,245]falloff%c[default] boxes hold a min and a larger max, the file will play with that falloff.\nYour volume keys set how loud the next play is, from 0.1 to 1.0.\nThe green lamp stays lit while a sound plays, but the red lamp lights once all of them have ended.\n \n%c[255,200,170,120]The screen\n%c[default]The first row names the game code that plays the file, or where an outside file would play.\nBelow it you see the distance, the height and the volume of the last play.\nThe third row shows the measured loudness, with an estimate at the spot of the last play.\nFor an outside file you see its playlist note instead, followed by the falloff stored in the file.\n \n%c[255,200,170,120]Notes\n%c[default]Type a note, keep, reject and whatever more you need, then press the plus key.\nEach note keeps the sound, the game code and the last roll.\nYour last two notes show on the bottom screen.\n \n%c[255,200,170,120]Quiet audition\n%c[default]If you need silence to judge a sound, turn on %c[255,235,240,245]Mute%c[default] in the MCM SoundTool tab, then save and load.\nThe soundscape, the weapons and the music will stay silent, but this tool still plays.\nSteps, NPC voices, mutants and crows keep playing, because our hooks do not reach them.\nWhile the window is open, DiegeticDread stays silent even with Mute off.\n \n%c[255,200,170,120]Keys\n%c[default]%c[255,235,240,245]End%c[default] opens the window and %c[255,235,240,245]Esc%c[default] closes it, and you can change the open key in MCM.</text>
+        <text>SoundTool plays any sound the way the game plays it, at your ear, at a distance you pick.\nGood, bad and your notes on the selected sound go to a file in the logs folder, a new file each time you start the game.\n \n%c[255,200,170,120]The list\n%c[default]%c[255,235,240,245]browse files%c[default] opens the logs folder. Two dots go up a folder, and above a drive you see all drives.\nIf you have DiegeticDread, the dread categories come next.\nAll channels that play a file follow, each with the distance where the game plays it.\nIf a folder holds .ogg files, %c[255,235,240,245]play this folder%c[default] lists them. A .txt file opens as a playlist.\nThe loop key at the top reads all these lists again, for example after you add a file.\n \n%c[255,200,170,120]Playlists\n%c[default]Each entry of a playlist names a sound by its game path, like zs/spook/raven_1.\nYou can also give an absolute path, and even a path next to the playlist works.\nPut %c[255,235,240,245]base:%c[default] and a folder in a comment, and the next relative paths start in that folder.\nYour comment right above a sound shows on the screen with that sound.\nAn entry that names neither a file nor a folder is a divider.\nWe copy each outside file into sounds/sound_tool_cache, since the game plays only indexed files.\n \n%c[255,200,170,120]Playback\n%c[default]Click a sound to play it, and use the previous and next keys to move without playing.\n%c[255,235,240,245]stop%c[default] ends only the sounds this tool started.\n%c[255,235,240,245]game%c[default] plays the sound the way the game code does, with a new random roll for each click.\nFor an outside file, and for game code we do not replay yet, %c[255,235,240,245]game%c[default] is off.\n%c[255,235,240,245]2D%c[default] plays the sound at your ear. %c[255,235,240,245]3D%c[default] plays the sound in front of you, at the distance in the box.\nA distance key plays the sound at that distance, while %c[255,235,240,245]height%c[default] lifts the 3D play.\nIf both %c[255,235,240,245]falloff%c[default] boxes hold a min and a larger max, the file will play with that falloff.\nYour volume keys set how loud the next play is, from 0.1 to 1.0.\nThe green lamp stays lit while a sound plays, but the red lamp lights once all of them have ended.\n \n%c[255,200,170,120]The screen\n%c[default]The first row names the game code that plays the file, or where an outside file would play.\nBelow it you see the distance, the height and the volume of the last play.\nThe third row shows the measured loudness, with an estimate at the spot of the last play.\nFor an outside file you see its playlist note instead, followed by the falloff stored in the file.\n \n%c[255,200,170,120]Notes\n%c[default]The thumbs-up and thumbs-down keys write the sound as good or bad with the typed note.\nThe plus key writes the typed note alone, so type it first.\nEach note keeps the sound, the game code and the last roll.\nYour last two notes show on the bottom screen.\n \n%c[255,200,170,120]Quiet audition\n%c[default]If you need silence to judge a sound, turn on %c[255,235,240,245]Mute%c[default] in the MCM SoundTool tab, then save and load.\nThe soundscape, the weapons and the music will stay silent, but this tool still plays.\nSteps, NPC voices, mutants and crows keep playing, because our hooks do not reach them.\nWhile the window is open, DiegeticDread stays silent even with Mute off.\n \n%c[255,200,170,120]Keys\n%c[default]%c[255,235,240,245]End%c[default] opens the window and %c[255,235,240,245]Esc%c[default] closes it, and you can change the open key in MCM.</text>
+    </string>
+    <string id="st_tz_movie_hint_film">
+        <text>Film mode: hides the HUD, makes you immortal and keeps stalkers from fighting you. Press again to end it.</text>
+    </string>
+    <string id="st_tz_movie_hint_screenshot">
+        <text>Takes a screenshot of the game, without this window in it.</text>
+    </string>
+    <string id="st_tz_movie_hint_reset">
+        <text>Puts everything back: film mode, time, camera, your view, lens and effects. Path keys stay.</text>
+    </string>
+    <string id="st_tz_movie_hint_freeze">
+        <text>Pauses time. The camera still moves. Numpad star.</text>
+    </string>
+    <string id="st_tz_movie_hint_time_down">
+        <text>Slower: half speed, a quarter, a tenth. Numpad minus.</text>
+    </string>
+    <string id="st_tz_movie_hint_time_up">
+        <text>Faster, back up to normal speed. Numpad plus.</text>
+    </string>
+    <string id="st_tz_movie_hint_hour">
+        <text>Moves the clock one game hour forward.</text>
+    </string>
+    <string id="st_tz_movie_hint_weather">
+        <text>Switches the weather: clear, rain, storm, fog.</text>
+    </string>
+    <string id="st_tz_movie_hint_pov">
+        <text>Sees through the target's eyes. A stalker's camera sits at his own eyes; a mutant's rides on top of its head, ahead of its face.</text>
+    </string>
+    <string id="st_tz_movie_hint_chase">
+        <text>Follows behind the target.</text>
+    </string>
+    <string id="st_tz_movie_hint_orbit">
+        <text>Circles around the target.</text>
+    </string>
+    <string id="st_tz_movie_hint_freecam">
+        <text>Flies the free camera with your movement keys.</text>
+    </string>
+    <string id="st_tz_movie_hint_view">
+        <text>Your own camera: first person, third person, free look.</text>
+    </string>
+    <string id="st_tz_movie_hint_prev">
+        <text>Films the previous member of the target's squad, or the nearest creature when it is alone. Left arrow during a shot.</text>
+    </string>
+    <string id="st_tz_movie_hint_next">
+        <text>Films the next member of the target's squad, or the nearest creature when it is alone. Right arrow during a shot.</text>
+    </string>
+    <string id="st_tz_movie_hint_squad">
+        <text>Films the leader of the next squad. Up and down arrows during a shot.</text>
+    </string>
+    <string id="st_tz_movie_hint_death">
+        <text>When the target dies, holds on the body, then follows the killer.</text>
+    </string>
+    <string id="st_tz_movie_hint_key_add">
+        <text>Adds a path key at your current view.</text>
+    </string>
+    <string id="st_tz_movie_hint_path">
+        <text>Flies the camera through the path keys.</text>
+    </string>
+    <string id="st_tz_movie_hint_loop">
+        <text>Starts the path again when it ends.</text>
+    </string>
+    <string id="st_tz_movie_hint_look_at">
+        <text>Keeps the path camera aimed at the target.</text>
+    </string>
+    <string id="st_tz_movie_hint_key_clear">
+        <text>Deletes every path key.</text>
+    </string>
+    <string id="st_tz_movie_hint_fov_down">
+        <text>Narrows the field of view, like zooming in.</text>
+    </string>
+    <string id="st_tz_movie_hint_fov_up">
+        <text>Widens the field of view, like zooming out.</text>
+    </string>
+    <string id="st_tz_movie_hint_smooth_down">
+        <text>Less camera smoothing: quicker, sharper moves.</text>
+    </string>
+    <string id="st_tz_movie_hint_smooth_up">
+        <text>More camera smoothing: calmer moves.</text>
+    </string>
+    <string id="st_tz_movie_hint_dof">
+        <text>Blurs what lies before and behind the focus.</text>
+    </string>
+    <string id="st_tz_movie_hint_filter">
+        <text>Switches to the next colour filter, then off.</text>
+    </string>
+    <string id="st_tz_movie_hint_shake">
+        <text>Adds a handheld camera shake.</text>
+    </string>
+    <string id="st_tz_movie_hint_bars">
+        <text>Adds cinema letterbox bars.</text>
     </string>
 </string_table>

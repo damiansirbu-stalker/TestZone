@@ -48,7 +48,7 @@ local FEED_MAX, FEED_CHARS = 2, 30
 -- Decor the window draws and never touches again: the panel frame, the screens' rim and glass, the lines and the verdict box.
 local DECOR = { statics = { "hdr_tool", "scr_display_rim", "scr_display_glass", "scr_list_rim", "scr_list_glass", "list_line",
     "verdict_box_t", "verdict_box_b", "verdict_box_l", "verdict_box_r", "scr_sel_rim", "scr_sel_glass", "scr_snote_rim", "scr_snote_glass",
-    "note_plus_h", "note_plus_v", "scr_feed_rim", "scr_feed_glass" } }
+    "icon_good", "icon_bad", "note_plus_h", "note_plus_v", "scr_feed_rim", "scr_feed_glass" } }
 
 local COL_MOTION, COL_STATE, COL_NAME = "motion", "state", "name"
 local COL_CATEGORY, COL_VERDICT = "category", "verdict"

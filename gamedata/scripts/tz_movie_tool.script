@@ -8,8 +8,6 @@ local RegisterScriptCallback, UnregisterScriptCallback = RegisterScriptCallback,
 
 local log = xlog.get_logger("TestZone.movie", { outfile = "testzone_movie.log", level = "INFO" })
 
--- The prefix of this tool's file per game run in the logs folder (tz_ui.write_line).
-local OUTPUT_TOOL = "movie_tool"
 local CMD_GOD, CMD_HUD, CMD_FOV, CMD_NEAR = "g_god", "hud_draw", "fov", "viewport_near"
 local CMD_TIME, CMD_FREEZE = "time_factor", "freeze_time"
 local CMD_DOF, CMD_DOF_ON = "r2_dof", "r2_dof_enable"
@@ -23,7 +21,7 @@ local MODE_POV, MODE_CHASE, MODE_ORBIT, MODE_PATH = "pov", "chase", "orbit", "pa
 -- The camera bone first, then the fallbacks a model without it may carry (GoPro_MOD, gopro_mod.script:88-100).
 local CAMERA_BONES = { "bip01_head", "eye_left", "eye_right", "bip01_neck", "bip01_spine2", "bip01_spine1", "bip01_spine",
     "bip01_pelvis", "pelvis", "head", "head_boss" }
--- The head bones hidden while the camera sits in the head, so the target's own face never fills the shot.
+-- The head bones hidden on a stalker under a head camera; a mutant's face is skinned across bones and stretches, so its camera sits ahead of the face.
 local HEAD_BONES = { "bip01_head", "head", "head_boss" }
 local IS_HEAD_CAMERA = { bip01_head = true, eye_left = true, eye_right = true, head = true, head_boss = true }
 -- The engine's invalid id, for a bone the model lacks and for a squadless object's group.
@@ -31,6 +29,14 @@ local INVALID_ID = 65535
 -- The engine camera smoothing: 1 is none; higher is calmer (xray EffectorBobbing.cpp:131-168). Paths play at none.
 local CALM_START, CALM_STEP, CALM_MAX, CALM_NONE = 12, 4, 40, 1
 local FORWARD_OFFSET, POV_NEAR = 0.03, 0.02
+-- A stalker's eye camera sits this far ahead of his eye bones, in metres, just out of the eye sockets.
+local EYE_AHEAD = 0.02
+-- The helmet camera: a ray cast down from this high finds the top of the head on the creature's own collision shape; the camera rides this gap above it.
+local TOP_PROBE, TOP_GAP, TOP_FALLBACK, TOP_FALLBACK_MUTANT, RAY_OBJECTS = 1.5, 0.05, 0.15, 0.3, 1
+-- A mutant's camera also sits ahead of its face: a ray cast back at the head finds the front, and the visible mesh runs past it by this margin.
+local FACE_PROBE, FACE_MARGIN = 1.5, 0.1
+-- Where the downward rays start around the head, forward and side in metres; a narrow head shape slips past one ray.
+local TOP_SPOTS = { { 0, 0 }, { 0.1, 0 }, { -0.1, 0 }, { 0, 0.1 }, { 0, -0.1 } }
 -- The player stays put until the target passes this share of the online radius, then rides FOLLOW_HEIGHT above it.
 local FOLLOW_SHARE, FOLLOW_HEIGHT, FOLLOW_SLACK_SQR = 2 / 3, 10, 0.04
 local DEATH_HOLD_MS = 5000
@@ -52,14 +58,32 @@ local FILTERS = { "flame.ppe", "radiation.ppe", "deimos.ppe", "brighten.ppe" }
 local FILTER_SLOT, FILTER_FACTOR = 7710, 0.5
 local SHAKE_ANM, SHAKE_ID = "camera_effects\\fatigue.anm", 7711
 local WEATHERS = { "clear", "rain", "storm", "fog" }
-local FEED_MAX, FEED_CHARS = 2, 30
--- Decor the window draws and never touches again.
-local DECOR = { statics = { "hdr_tool", "scr_display_rim", "scr_display_glass", "scr_note_rim", "scr_note_glass",
-    "note_plus_h", "note_plus_v", "scr_feed_rim", "scr_feed_glass", "cap_scene", "cap_camera", "cap_path", "cap_look" } }
+-- The display's values, one per setting the tool changes, in the order of the sections; each draws beside its name.
+local INFO = { "film", "time", "clock", "weather", "target", "shot", "view", "death", "look_at", "keys", "loop", "fov", "calm", "dof", "filter",
+    "shake", "bars" }
+-- Decor the window draws and never touches again: the frame, the screen, each section's plate and caption.
+local DECOR = { statics = { "hdr_tool", "scr_display_rim", "scr_display_glass", "box_scene_fill", "box_scene_t", "box_scene_b", "box_scene_l",
+    "box_scene_r", "cap_scene", "box_camera_fill", "box_camera_t", "box_camera_b", "box_camera_l", "box_camera_r", "cap_camera", "box_path_fill",
+    "box_path_t", "box_path_b", "box_path_l", "box_path_r", "cap_path", "box_lens_fill", "box_lens_t", "box_lens_b", "box_lens_l", "box_lens_r",
+    "cap_lens" } }
 local LABEL_RGB, LABEL_LIT_RGB = { 175, 180, 190 }, { 235, 240, 245 }
 -- Every lit toggle: its key and its diode.
-local TOGGLES = { "film", "freeze", "pov", "chase", "orbit", "freecam", "path", "loop", "look_at", "death", "dof", "filter", "shake", "bars",
-    "cam_1", "cam_2", "cam_3" }
+local TOGGLES = { "film", "freeze", "pov", "chase", "orbit", "freecam", "path", "loop", "look_at", "death", "dof", "filter", "shake", "bars" }
+-- Every command key: each draws its glyph and its label from the layout, under the key.
+local KEYS = { "film", "screenshot", "reset", "freeze", "time_down", "time_up", "hour", "weather", "pov", "chase", "orbit", "freecam", "view", "prev",
+    "next", "squad", "death", "key_add", "path", "loop", "look_at", "key_clear", "fov_down", "fov_up", "smooth_down", "smooth_up", "dof", "filter",
+    "shake", "bars" }
+-- What each key reports on the status screen: the info screen's name and value, so both read the same.
+local REPORTS = { film = "film", freeze = "time", time_down = "time", time_up = "time", hour = "clock", weather = "weather", pov = "shot",
+    chase = "shot", orbit = "shot", freecam = "shot", path = "shot", view = "view", prev = "target", next = "target", squad = "target",
+    death = "death", key_add = "keys", key_clear = "keys", loop = "loop", look_at = "look_at", fov_down = "fov", fov_up = "fov",
+    smooth_down = "calm", smooth_up = "calm", dof = "dof", filter = "filter", shake = "shake", bars = "bars" }
+local INFO_NAMES = { death = "death cam", look_at = "look at", keys = "path keys" }
+-- The status screen: the newest lines of what happened, the time first.
+local STATUS_MAX, STATUS_CHARS = 2, 32
+-- The popup's rest delay and check period, on real time so a paused game never holds it (ui_dosimeter.script:30-39).
+local TIP_DELAY_MS, TIP_CHECK_MS = 500, 50
+local VIEWS = { "1st", "3rd", "look" }
 
 local _film = nil
 local _mode = nil
@@ -76,10 +100,16 @@ local _dof = nil
 local _filter_i = 0
 local _is_shake = false
 local _bars = nil
-local _feed = {}
+local _weather_i = 0
+local _status = {}
 local _box = nil
 
+local function _log_status(text)
+    xcui.push_line(_status, string_format("%s  %s", os_date("%H:%M:%S"), text), STATUS_MAX, STATUS_CHARS)
+end
+
 local function _show_tip(text)
+    _log_status((text:gsub("^MovieTool: ", "")))
     xpda.show_tip(text, 4000)
 end
 
@@ -251,10 +281,89 @@ local function _apply_follow(obj)
     if actor_pos:distance_to_sqr(above) > FOLLOW_SLACK_SQR then actor:set_actor_position(above) end
 end
 
+--- How far above the camera bone the head ends, from the highest of a few downward rays around it, so the camera rides on top and never inside.
+local function _find_head_top(obj)
+    local base = obj:bone_position(_shot.bone_id)
+    local fwd = vector():set(obj:direction())
+    fwd.y = 0
+    fwd:normalize()
+    local side = vector():set(fwd.z, 0, -fwd.x)
+    local down, start, top = vector():set(0, -1, 0), vector(), nil
+    for i = 1, #TOP_SPOTS do
+        start:set(base):mad(fwd, TOP_SPOTS[i][1]):mad(side, TOP_SPOTS[i][2])
+        start.y = start.y + TOP_PROBE
+        local dist, _, hit = xlevel.find_ray_hit(start, down, TOP_PROBE, RAY_OBJECTS)
+        if dist and hit and hit:id() == obj:id() then top = math_max(top or -TOP_PROBE, TOP_PROBE - dist) end
+    end
+    if top then return top + TOP_GAP end
+    return IsStalker(obj) and TOP_FALLBACK or TOP_FALLBACK_MUTANT
+end
+
+--- The creature's facing, level.
+local function _get_level_facing(obj)
+    local fwd = vector():set(obj:direction())
+    fwd.y = 0
+    return fwd:normalize()
+end
+
+--- How far ahead of the camera bone a mutant's face ends, plus the margin the visible mesh needs; a stalker keeps the small head offset.
+local function _find_face_ahead(obj)
+    if IsStalker(obj) then return FORWARD_OFFSET end
+    local fwd = _get_level_facing(obj)
+    local start = vector():set(obj:bone_position(_shot.bone_id)):mad(fwd, FACE_PROBE)
+    local dist, _, hit = xlevel.find_ray_hit(start, vector():set(fwd):mul(-1), FACE_PROBE, RAY_OBJECTS)
+    if not (dist and hit and hit:id() == obj:id()) then return FORWARD_OFFSET + FACE_MARGIN end
+    return FACE_PROBE - dist + FACE_MARGIN
+end
+
+--- The head bone's frame: its right, up and forward axes in the world.
+local function _get_head_frame(obj)
+    local hpb = obj:bone_direction(_shot.bone_id)
+    return matrix():setHPB(hpb.x, hpb.y, hpb.z)
+end
+
+--- A stalker's eyes as an offset in his head bone's frame, read before the head is hidden, since hiding pulls the eye bones in; nil without eye bones.
+--- Mutants carry no eye bones (probed on flesh, cat, zombie, tushkano).
+local function _find_eye_offset(obj)
+    if not IsStalker(obj) then return nil end
+    local left, right = obj:get_bone_id("eye_left"), obj:get_bone_id("eye_right")
+    if left == INVALID_ID or right == INVALID_ID then return nil end
+    local eyes = vector():set(obj:bone_position(left)):add(obj:bone_position(right)):mul(0.5):sub(obj:bone_position(_shot.bone_id))
+    local frame = _get_head_frame(obj)
+    return { eyes:dotproduct(frame.i), eyes:dotproduct(frame.j), eyes:dotproduct(frame.k) }
+end
+
+--- The look eased toward the head's with the engine's own easing (xray EffectorBobbing.cpp:131-145), so the position can stay locked to the head.
+local function _update_look(look, target, delta_ms)
+    if not look then return vector():set(target) end
+    local alpha = math_min(1, 2 / (_calm + 1) * delta_ms / _calm)
+    return look:add(vector():set(target):sub(look):mul(alpha)):normalize()
+end
+
+--- A stalker's camera sits at his own eyes, the midpoint of his model's eye bones, with the engine's smoothing; without eye bones it rides his head top.
+local function _update_stalker_pov(obj, hpb, fwd)
+    local pos
+    local eyes = _shot.eye_offset
+    if eyes then
+        local frame = _get_head_frame(obj)
+        pos = vector():set(obj:bone_position(_shot.bone_id)):mad(frame.i, eyes[1]):mad(frame.j, eyes[2]):mad(frame.k, eyes[3]):mad(fwd, EYE_AHEAD)
+    else
+        pos = vector():set(obj:bone_position(_shot.bone_id)):mad(fwd, FORWARD_OFFSET)
+        pos.y = pos.y + _shot.top_offset
+    end
+    _apply_camera(pos, hpb, _calm)
+end
+
+--- A mutant's camera is locked to the head, since a trailing camera enters its body; it has no eye bones, so it rides above its head and ahead of its face.
 local function _update_pov(obj)
     local hpb, fwd = _get_pov_hpb(obj)
-    local pos = vector():set(obj:bone_position(_shot.bone_id)):mad(fwd, FORWARD_OFFSET)
-    _apply_camera(pos, hpb, _calm)
+    if _shot.is_stalker then return _update_stalker_pov(obj, hpb, fwd) end
+    local now = time_continual()
+    _shot.look = _update_look(_shot.look, fwd, now - (_shot.look_at_ms or now))
+    _shot.look_at_ms = now
+    local pos = vector():set(obj:bone_position(_shot.bone_id)):mad(_get_level_facing(obj), _shot.face_ahead or FORWARD_OFFSET)
+    pos.y = pos.y + (_shot.top_offset or TOP_FALLBACK)
+    _apply_camera(pos, vector():set(_shot.look:getH(), _shot.look:getP(), 0), CALM_NONE)
 end
 
 local function _update_chase(obj)
@@ -418,7 +527,10 @@ local function _start_shot(mode, obj)
     if mode == MODE_POV then
         _shot.bone_id, _shot.head_id = bone_id, obj:id()
         _shot.axis, _shot.axis_sign = _compute_forward_axis(obj, bone_id)
-        if IS_HEAD_CAMERA[bone] then _hide_head(obj) end
+        _shot.top_offset, _shot.face_ahead, _shot.look, _shot.is_stalker = _find_head_top(obj), _find_face_ahead(obj), nil, IsStalker(obj)
+        _shot.eye_offset = _find_eye_offset(obj)
+        log.info("[SHOT] pov head top=%.2f ahead=%.2f", _shot.top_offset, _shot.face_ahead)
+        if IS_HEAD_CAMERA[bone] and IsStalker(obj) then _hide_head(obj) end
     end
     get_console():execute(string_format("%s %.3f", CMD_NEAR, mode == MODE_POV and POV_NEAR or _shot.near_was))
     get_console():execute(string_format("%s %.1f", CMD_FOV, _fov))
@@ -474,7 +586,10 @@ local function _select_target_neighbor(delta, is_squad)
         return _start_shot(_mode, pick.obj)
     end
     local members = _get_squad_members(obj)
-    if #members < 2 then return end
+    if #members < 2 then
+        local nearest = _find_nearest(obj:position(), obj:id(), nil)
+        return nearest and _start_shot(_mode, nearest)
+    end
     local i = _find_index(members, function(member) return member:id() == obj:id() end)
     if i then _start_shot(_mode, _get_neighbor(members, i, delta)) end
 end
@@ -602,26 +717,6 @@ local function _on_before_key_press(dik, _, _, flags)
     flags.ret_value = false
 end
 
-local function _get_mode_text()
-    local time = _is_frozen and "frozen" or (TIME_STEPS[_time_i] == 1 and "" or string_format("x%.2f", TIME_STEPS[_time_i]))
-    local parts = (_film and "film " or "") .. (_mode or "") .. (_is_freecam and "free" or "") .. " " .. time
-    return parts ~= " " and parts or "idle"
-end
-
-local function _write_shot(text)
-    local actor = db.actor
-    if not actor then return end
-    local pos = actor:position()
-    local obj = _get_target()
-    local target = obj and _get_name(obj) or "-"
-    local setup = string_format("mode=%s time=%s fov=%d calm=%d keys=%d dof=%s filter=%s shake=%s bars=%s", tostring(_mode or (_is_freecam and "free")),
-        _is_frozen and "frozen" or tostring(TIME_STEPS[_time_i]), _fov, _calm, #_keys, tostring(_dof ~= nil),
-        tostring(FILTERS[_filter_i] or "off"), tostring(_is_shake), tostring(_bars ~= nil))
-    if not tz_ui.write_line(OUTPUT_TOOL, level.name(), "NOTE", string_format("%.2f %.2f %.2f", pos.x, pos.y, pos.z), target, setup, text) then return end
-    xcui.push_line(_feed, string_format("%s %s %s", os_date("%H:%M:%S"), target, text or ""), FEED_MAX, FEED_CHARS)
-    _render_window()
-end
-
 local function _try_open()
     if Check_UI() or not db.actor then return end
     _box = tz_movie_tool_wnd()
@@ -637,6 +732,10 @@ end
 local function _on_leave()
     _stop_all()
     Unregister_UI("tz_movie_tool_wnd")
+end
+
+local function _get_on_off(is_on)
+    return is_on and "on" or "off"
 end
 
 class "tz_movie_bars_wnd" (CUIScriptWnd)
@@ -655,26 +754,76 @@ function tz_movie_tool_wnd:__init() super()
     self:SetAutoDelete(true)
     self:init_controls()
     self:init_callbacks()
+    self.tip = { key = nil, since = 0, next_check = 0, is_shown = false }
+    self:show_tip(nil)
     self:render()
 end
 
---- The window's controls in draw order.
+--- The key under the cursor, or nil; the last one is tried first, since the cursor mostly rests.
+function tz_movie_tool_wnd:find_hovered_key()
+    local ui, last = self.ui, self.tip.key
+    if last and ui["btn_" .. last]:IsCursorOverWindow() then return last end
+    for i = 1, #KEYS do
+        if ui["btn_" .. KEYS[i]]:IsCursorOverWindow() then return KEYS[i] end
+    end
+    return nil
+end
+
+--- Show a key's popup under the key, kept inside the window's frame, or hide it for nil.
+function tz_movie_tool_wnd:show_tip(key)
+    local ui = self.ui
+    ui.tip_rim:Show(key ~= nil)
+    ui.tip_glass:Show(key ~= nil)
+    ui.tip_text:Show(key ~= nil)
+    if not key then return end
+    local btn = ui["btn_" .. key]
+    local pos = btn:GetWndPos()
+    local tip_x = math_min(pos.x, 1012 - ui.tip_rim:GetWidth())
+    local tip_y = pos.y + btn:GetHeight() + 14
+    ui.tip_rim:SetWndPos(vector2():set(tip_x, tip_y))
+    ui.tip_glass:SetWndPos(vector2():set(tip_x + 1, tip_y + 1))
+    ui.tip_text:SetWndPos(vector2():set(tip_x + 6, tip_y + 2))
+    ui.tip_text:TextControl():SetText(game.translate_string("st_tz_movie_hint_" .. key))
+end
+
+--- The window's own update runs only the popup check, at most every TIP_CHECK_MS.
+function tz_movie_tool_wnd:Update()
+    CUIScriptWnd.Update(self)
+    local now = time_continual()
+    local tip = self.tip
+    if now < tip.next_check then return end
+    tip.next_check = now + TIP_CHECK_MS
+    local key = self:find_hovered_key()
+    if key ~= tip.key then
+        tip.key, tip.since, tip.is_shown = key, now, false
+        return self:show_tip(nil)
+    end
+    if not key or tip.is_shown or now - tip.since < TIP_DELAY_MS then return end
+    tip.is_shown = true
+    self:show_tip(key)
+end
+
+--- The window's controls in draw order; a key's glyph and label draw before the key, as the note plus does.
 function tz_movie_tool_wnd:get_layout()
-    local lits = {}
+    local lits, glyphs, buttons, names, values = {}, {}, { "btn_help" }, {}, {}
     for i = 1, #TOGGLES do lits[i] = "lit_" .. TOGGLES[i] end
+    for i = 1, #KEYS do
+        glyphs[#glyphs + 1], glyphs[#glyphs + 2] = "icon_" .. KEYS[i], "label_" .. KEYS[i]
+        buttons[#buttons + 1] = "btn_" .. KEYS[i]
+    end
+    for i = 1, #INFO do names[i], values[i] = "info_name_" .. INFO[i], "info_" .. INFO[i] end
+    for i = 1, STATUS_MAX do values[#values + 1] = "status_row_" .. i end
     return {
         { kind = "static", names = tz_ui.PANEL },
         { kind = "static", names = DECOR.statics },
-        { kind = "text", names = { "lbl_target", "lbl_mode", "lbl_lens" } },
+        { kind = "static", names = { "scr_status_rim", "scr_status_glass" } },
+        { kind = "static", names = names },
+        { kind = "static", names = glyphs },
+        { kind = "text", names = values },
         { kind = "static", names = { "lamp_green", "lamp_red" } },
-        { kind = "button", names = { "btn_film", "btn_time_down", "btn_time_up", "btn_freeze", "btn_hour", "btn_weather",
-            "btn_pov", "btn_chase", "btn_orbit", "btn_freecam", "btn_prev", "btn_next", "btn_squad_prev", "btn_squad_next",
-            "btn_key_add", "btn_path", "btn_loop", "btn_look_at", "btn_key_clear", "btn_death", "btn_stop",
-            "btn_fov_down", "btn_fov_up", "btn_smooth_down", "btn_smooth_up", "btn_dof", "btn_filter", "btn_shake", "btn_bars",
-            "btn_cam_1", "btn_cam_2", "btn_cam_3", "btn_screenshot", "btn_note", "btn_help" } },
+        { kind = "button", names = buttons },
         { kind = "static", names = lits },
-        { kind = "edit", names = { "note" } },
-        { kind = "text", names = xcui.get_names("feed_row_", FEED_MAX) },
+        { kind = "static", names = { "tip_rim", "tip_glass", "tip_text" } },
     }
 end
 
@@ -682,11 +831,22 @@ function tz_movie_tool_wnd:init_controls()
     local xml = CScriptXmlInit()
     xml:ParseFile("tz_movie_tool.xml")
     self.ui = xcui.build(xml, self, self:get_layout())
-    self.feed_rows = xcui.get_controls(self.ui, xcui.get_names("feed_row_", FEED_MAX))
 end
 
+--- A key's click runs its action, then writes what changed to the status screen.
 function tz_movie_tool_wnd:bind_click(name, fn)
-    self:AddCallback(name, ui_events.BUTTON_CLICKED, fn, self)
+    local key = name:gsub("^btn_", "")
+    self:AddCallback(name, ui_events.BUTTON_CLICKED, function()
+        fn()
+        self:log_key_status(key)
+    end, self)
+end
+
+--- The status line for a key: the setting it changed, named and valued as the info screen shows it.
+function tz_movie_tool_wnd:log_key_status(key)
+    local field = REPORTS[key]
+    if field then _log_status(string_format("%s %s", INFO_NAMES[field] or field, self:get_info_values()[field])) end
+    if self.ui then self:render() end
 end
 
 --- A camera mode key: the window closes and the shot starts on the aimed creature, or the running target.
@@ -713,14 +873,17 @@ function tz_movie_tool_wnd:init_callbacks()
     self:bind_click("btn_freecam", function() self:select_freecam() end)
     self:bind_click("btn_prev", function() _select_target_neighbor(-1, false) end)
     self:bind_click("btn_next", function() _select_target_neighbor(1, false) end)
-    self:bind_click("btn_squad_prev", function() _select_target_neighbor(-1, true) end)
-    self:bind_click("btn_squad_next", function() _select_target_neighbor(1, true) end)
+    self:bind_click("btn_squad", function() _select_target_neighbor(1, true) end)
+    self:bind_click("btn_view", function() _set_cam_mode(((_cam_mode or 1) % #VIEWS) + 1) end)
     self:bind_click("btn_key_add", function() _add_path_key() end)
     self:bind_click("btn_loop", function() _is_loop = not _is_loop; self:render() end)
     self:bind_click("btn_look_at", function() _is_look_at = not _is_look_at; self:render() end)
     self:bind_click("btn_key_clear", function() _clear_path_keys() end)
     self:bind_click("btn_death", function() _is_death_cam = not _is_death_cam; self:render() end)
-    self:bind_click("btn_stop", function() _stop_all() end)
+    self:bind_click("btn_reset", function()
+        self:reset_all()
+        _log_status("everything back to normal")
+    end)
     self:bind_click("btn_fov_down", function() self:update_fov(-FOV_STEP) end)
     self:bind_click("btn_fov_up", function() self:update_fov(FOV_STEP) end)
     self:bind_click("btn_smooth_down", function() self:update_calm(-CALM_STEP) end)
@@ -729,14 +892,7 @@ function tz_movie_tool_wnd:init_callbacks()
     self:bind_click("btn_filter", function() _select_next_filter() end)
     self:bind_click("btn_shake", function() _set_shake(not _is_shake) end)
     self:bind_click("btn_bars", function() _set_bars(not _bars) end)
-    self:bind_click("btn_cam_1", function() _set_cam_mode(1) end)
-    self:bind_click("btn_cam_2", function() _set_cam_mode(2) end)
-    self:bind_click("btn_cam_3", function() _set_cam_mode(3) end)
     self:bind_click("btn_screenshot", function() self:run_screenshot() end)
-    self:bind_click("btn_note", function()
-        _write_shot(self.ui.note:GetText())
-        self.ui.note:SetText("")
-    end)
     self:bind_click("btn_help", function() tz_help.show_page("tz_movie_tool.xml", "st_tz_movie_tool_help_title", "st_tz_movie_tool_help") end)
 end
 
@@ -751,15 +907,24 @@ function tz_movie_tool_wnd:select_freecam()
 end
 
 function tz_movie_tool_wnd:select_next_weather()
-    self.weather_i = ((self.weather_i or 0) % #WEATHERS) + 1
-    tz_commands.set_weather(WEATHERS[self.weather_i])
+    _weather_i = (_weather_i % #WEATHERS) + 1
+    tz_commands.set_weather(WEATHERS[_weather_i])
+    self:render()
 end
 
---- The window closes, then the screenshot runs a moment later, so the window is not in the picture.
+--- The window closes, the screenshot runs a moment later so the window is not in it, then a check of the folder says whether a file came.
 function tz_movie_tool_wnd:run_screenshot()
     self:hide()
+    local folder = getFS():update_path("$screenshots$", ""):gsub("\\$", "")
+    local _, before = xfs.read_disk_entries(folder)
     CreateTimeEvent("tz_movie_tool", "screenshot", 0.2, function()
         get_console():execute("screenshot")
+        CreateTimeEvent("tz_movie_tool", "screenshot_check", 1, function()
+            local _, after = xfs.read_disk_entries(folder)
+            _log_status(#after > #before and ("screenshot saved in " .. folder) or "screenshot failed: the game wrote no file")
+            _render_window()
+            return true
+        end)
         return true
     end)
 end
@@ -775,24 +940,64 @@ function tz_movie_tool_wnd:update_calm(delta)
     self:render()
 end
 
--- Light a toggle: its diode on and its label bright.
+--- Reset puts back every setting the tool changed, the view and the lens too; the path keys stay, since they are work.
+function tz_movie_tool_wnd:reset_all()
+    _stop_all()
+    _fov, _calm = FOV_START, CALM_START
+    _is_loop, _is_look_at, _is_death_cam = false, false, true
+    if _cam_mode and _cam_mode ~= 1 then _set_cam_mode(1) end
+    self:render()
+end
+
+-- Light a toggle: its diode on, its glyph and its label bright.
 function tz_movie_tool_wnd:render_toggle(name, is_on)
     self.ui["lit_" .. name]:Show(is_on)
     local rgb = is_on and LABEL_LIT_RGB or LABEL_RGB
-    self.ui["btn_" .. name]:TextControl():SetTextColor(xcui.get_color(rgb[1], rgb[2], rgb[3], 255))
+    local color = xcui.get_color(rgb[1], rgb[2], rgb[3], 255)
+    self.ui["icon_" .. name]:SetTextureColor(color)
+    self.ui["label_" .. name]:TextControl():SetTextColor(color)
+end
+
+--- Every setting the tool changes, by info name, as the screen shows it.
+function tz_movie_tool_wnd:get_info_values()
+    local obj = _get_target()
+    local filter = FILTERS[_filter_i]
+    local values = {
+        film = _get_on_off(_film),
+        time = _is_frozen and "frozen" or string_format("x%g", TIME_STEPS[_time_i]),
+        clock = string_format("%02d:%02d", level.get_time_hours(), level.get_time_minutes()),
+        weather = WEATHERS[_weather_i] or "game",
+        target = xcui.get_clipped(obj and _get_name(obj) or "none, aim at one", 24),
+        shot = _is_freecam and "free" or _mode or "none",
+        view = VIEWS[_cam_mode] or "game",
+        death = _get_on_off(_is_death_cam),
+        look_at = _get_on_off(_is_look_at),
+        keys = tostring(#_keys),
+        loop = _get_on_off(_is_loop),
+        fov = tostring(_fov),
+        calm = tostring(_calm),
+        dof = _get_on_off(_dof),
+        filter = filter and filter:gsub("%.ppe$", "") or "off",
+        shake = _get_on_off(_is_shake),
+        bars = _get_on_off(_bars),
+    }
+    return values
+end
+
+--- The display: every setting the tool changes, read from its state, so the screen always says what the game runs with.
+function tz_movie_tool_wnd:render_info()
+    local values = self:get_info_values()
+    for i = 1, #INFO do self.ui["info_" .. INFO[i]]:SetText(values[INFO[i]]) end
+    xcui.set_lines(xcui.get_controls(self.ui, xcui.get_names("status_row_", STATUS_MAX)), _status)
 end
 
 function tz_movie_tool_wnd:render()
     local ui = self.ui
-    local obj = _get_target()
-    ui.lbl_target:SetText(xcui.get_clipped(obj and _get_name(obj) or "** NO TARGET **", 26))
-    ui.lbl_mode:SetText(_get_mode_text())
-    ui.lbl_lens:SetText(string_format("fov %d  calm %d  keys %d", _fov, _calm, #_keys))
+    self:render_info()
     local states = { film = _film ~= nil, freeze = _is_frozen, pov = _mode == MODE_POV, chase = _mode == MODE_CHASE, orbit = _mode == MODE_ORBIT,
         freecam = _is_freecam, path = _mode == MODE_PATH, loop = _is_loop, look_at = _is_look_at, death = _is_death_cam, dof = _dof ~= nil,
-        filter = _filter_i > 0, shake = _is_shake, bars = _bars ~= nil, cam_1 = _cam_mode == 1, cam_2 = _cam_mode == 2, cam_3 = _cam_mode == 3 }
+        filter = _filter_i > 0, shake = _is_shake, bars = _bars ~= nil }
     for i = 1, #TOGGLES do self:render_toggle(TOGGLES[i], states[TOGGLES[i]]) end
-    xcui.set_lines(self.feed_rows, _feed)
     tz_ui.render_lamps(ui, _film ~= nil or _mode ~= nil or _is_freecam)
 end
 

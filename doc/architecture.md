@@ -70,7 +70,7 @@ Saved game state and the target mods stay as the tool found them.
 
 ## Rules and invariants
 
-- A tool leaves saved game state untouched.
+- A review tool leaves saved game state untouched. MovieTool's scene keys change the world on purpose: hour + moves the clock and weather sets the weather.
 - A tool stops only the plays it started. SoundTool stops its handles and leaves every other sound playing.
 - `on_key_press` fires before the UI takes the key. `Check_UI()` guards every open path, and a key typed into a note box opens no second window.
 - A tool logs to `testzone.log` under its logger. A trace writes a separate file.
@@ -101,6 +101,8 @@ Style, an analog Soviet device built from vanilla parts:
   The title sits left, and the green lamp, the red lamp and the info key sit at the right edge.
 - Every tool's keys are the PDA radio player's: text keys in the radio key's outline with a cut corner at each group end. SoundTool alone adds icon keys at their native 60x30.
 - The info key is the PDA's circled i. The add-note key is a radio outline key with its plus drawn as two bars, so its stroke is heavier than a font's.
+- The good and bad keys, a thumbs-up and a thumbs-down, form one key group with the add-note key beside the note.
+  Their glyphs are white icons in `textures/ui/tz_icons.dds`, tinted the plus's gray in the layout.
 - A key wider than its texture draws in frame-line mode, its ends at native size and its middle repeated.
   `configs/ui/textures_descr/tz_ui.xml` names those parts as cut-outs of vanilla textures, and X-Ray stretches a plain button's texture to the button (`UI3tButton.cpp`, `CUI3tButton::DrawTexture`).
 - A screen is a gray rim, (50,50,50), with its glass 1.5 units inside, both the vanilla white rectangle tinted in the layout.
@@ -111,6 +113,13 @@ Style, an analog Soviet device built from vanilla parts:
 - A green lamp lights while the tool runs something, and a red lamp lights when it stops. The unlit lamp is dimmed.
 - The window carries the tool's name and the control labels, and no other text.
 - The info key shows the tool's manual.
+- A MovieTool key draws one gray game-icons.net glyph and its label in the small font under it.
+  The glyphs share `textures/ui/tz_glyphs.dds`, 64-pixel cells in a 512 by 512 image that the layout reads by file and rect.
+  A stepper pair, `-` or `+`, draws its quantity's glyph with a bar badge. Speed follows a video player: pause, slower, faster.
+- MovieTool's keys sit on framed plates, one per task: a lighter fill, a faint border, the gold caption inside at the top.
+- Its top screen shows every setting the tool changed, as name and value pairs in the order of the plates. Its bottom screen, the status, logs what the last two presses did, with the time.
+- Its popup shows a key's one-line hint after the cursor rests 500 ms, checked every 50 ms in the window's `Update` on `time_continual`, since paused game time would hold it.
+  X-Ray's button hint waits a fixed 700 ms (xray `UIButton.cpp`, `CUIButton::Update`), and its strings load only at game start (`string_table.cpp`, `ReloadLanguage`).
 
 ## Components
 
@@ -135,10 +144,17 @@ Each MCM tab is one component, in tab order.
   Time steps `time_factor` down to 0.1 and `freeze_time` stops it; camera moves run on `time_continual`, so they keep moving in a frozen world.
   The camera modes POV, Chase, Orbit and Path drive the custom camera through `level.set_cam_custom_position_direction` each frame while one runs, smoothed by the engine's own camera filter (xray `EffectorBobbing.cpp:131-168`).
   POV looks along the head bone axis that points where the creature faces, picked once per target from `matrix():setHPB(bone_direction)`, with the horizon level, so every skeleton works without a table.
+  A stalker's POV sits at his eyes, the midpoint of his model's `eye_left` and `eye_right`, 2 cm ahead, with his head hidden.
+  The eyes are read as an offset in the head bone's frame before the hide, because hiding pulls the eye bones in.
+  A mutant's model has no eye bones. Its POV is locked to the head with no X-Ray smoothing, above the head top and ahead of the face.
+  Rays on the mutant's collision shape find both, and the look alone is eased in Lua.
   Path flies a Catmull-Rom curve through keys taken from the current view (`device().cam_pos`, `cam_dir`), eased over the whole path; Free is the engine's `demo_record`.
   The player stays put until the target walks past two thirds of the online radius, then rides 10 m above it to keep it online.
   On death the camera holds 5 s on the body, then moves to the killer or the nearest of the same kind. Depth of field, a `.ppe` filter, a cyclic camera shake and a letterbox drawn as a render dialog make the look.
-  Stop, a save, a level change, the main menu or the player's death ends every mode and puts back the camera, film, time scale, lens and look.
+  Reset, a save, a level change, the main menu or the player's death ends every mode and puts back the camera, film, time scale, lens and look.
+  Reset also puts back fov, calm and the player's view, and keeps the path keys.
+  Prev and next step through the target's squad, or to the nearest creature when it is alone. Squad jumps to the next squad's leader.
+  Screenshot checks the screenshots folder after the shot and says whether the game saved a file.
   `hud_draw 0` leaves a mod's custom statics and render dialogs drawn, since `CUIGameCustom::Render` draws them unconditionally (xray `UIGameCustom.cpp:90-119`).
 - Remote holds the switch for the folder spool, written to `testzone_remote.log`. `stalker-manager.sh testzone-send` is its outside half.
 - Sound trace logs every play of the soundscape with its channel, distance, loudness, map and weather to `testzone_sound_trace.log`.
