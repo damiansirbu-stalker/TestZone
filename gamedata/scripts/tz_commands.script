@@ -148,11 +148,10 @@ local MARENA_ROSTER    = { "bloodsucker", "dog", "cat", "chimera", "burer", "con
 local stroll_log = xlog.get_logger("TestZone.stroll", { outfile = "testzone_stroll.log", level = "DEBUG" })
 local STROLL_EV = "tz_stroll"
 local STROLL_RECLEAR_SEC = 90
-local STROLL_FREEZE_SEC = 2
 local STROLL_DATA_KEY = "tz_stroll"
 local OUTDOOR_WEATHERS = "atmosfear"
 local LEVEL_LIST_SECTION, GAME_INI_FILE = "level_maps_single", "game.ltx"
-local HOURS_PER_DAY = 24
+local MINUTES_PER_DAY = 1440
 local CMD_KEYPRESS, CMD_GOD = "keypress_on_start", "g_god"
 local OPT_EMISSION, OPT_PSI_STORM = "alife/event/emission_state", "alife/event/psi_storm_state"
 local STROLL_STATES = {
@@ -780,8 +779,8 @@ local function _release_clearable_npc(sim, npc_id, actor_pos, radius_sqr, actor_
 end
 
 local function _log_stroll(tag, stop)
-    stroll_log.info("%s stop=%d/%d lvl=%s weather=%s hour=%s now=%s game_hour=%d", tag, _stroll.index, #_stroll.stops, stop.level,
-        tostring(stop.weather), tostring(stop.hour), tostring(level.name()), level.get_time_hours())
+    stroll_log.info("%s stop=%d/%d lvl=%s weather=%s hour=%s now=%s game_hour=%d game_min=%d", tag, _stroll.index, #_stroll.stops,
+        stop.level, tostring(stop.weather), tostring(stop.hour), tostring(level.name()), level.get_time_hours(), level.get_time_minutes())
     stroll_log.flush()
 end
 
@@ -813,12 +812,14 @@ local function _teleport_level(stop)
     return true
 end
 
+--- Move the clock forward to the top of the hour, so a stop starts on the hour's keyframe and stays inside that hour.
 local function _set_stroll_hour(hour)
-    local delta = (hour - level.get_time_hours()) % HOURS_PER_DAY
-    if delta > 0 then level.change_game_time(0, delta, 0) end
+    local now = level.get_time_hours() * 60 + level.get_time_minutes()
+    local ahead = (hour * 60 - now) % MINUTES_PER_DAY
+    if ahead > 0 then level.change_game_time(0, 0, ahead) end
 end
 
---- Set the stop's weather through the weather manager and freeze it once the blend has run a frame.
+--- Set the stop's weather through the weather manager, which keeps its preset at each hour (level_weathers.script:310-316).
 local function _apply_stroll_weather(key)
     local preset = WEATHER_PRESETS[key]
     if not preset then return stroll_log.warn("no weather preset %s, the stop keeps the live weather", tostring(key)) end
@@ -827,11 +828,6 @@ local function _apply_stroll_weather(key)
     manager.cycle, manager.preset = preset.cycle, preset.name
     manager:reset_change_date(true)
     level.set_weather(preset.name, true)
-    RemoveTimeEvent(STROLL_EV, "freeze")
-    CreateTimeEvent(STROLL_EV, "freeze", STROLL_FREEZE_SEC, function()
-        weather.pause(true)
-        return true
-    end)
 end
 
 local _update_stroll
@@ -1231,7 +1227,6 @@ function stop_stroll()
     if not _stroll then return _show_tip("no stroll running") end
     RemoveTimeEvent(STROLL_EV, "hold")
     RemoveTimeEvent(STROLL_EV, "reclear")
-    RemoveTimeEvent(STROLL_EV, "freeze")
     _reset_stroll_settings(_stroll.saved)
     stroll_log.info("STOP at stop %d of %d", math_min(_stroll.index, #_stroll.stops), #_stroll.stops)
     stroll_log.flush()

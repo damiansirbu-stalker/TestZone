@@ -48,7 +48,8 @@ Saved game state and the target mods stay as the tool found them.
 - The stroll is a state machine whose state lives in the save. `start_stroll()` stores the route under `m_data.tz_stroll`, and each stop runs warp, clear, hour, weather, hold.
   A level change rebuilds the Lua state between `save_state` and `load_state`. `actor_on_first_update` then resumes the stored stop.
   A warp is `ChangeLevel` with no fade, to the stop's smart or the level's lowest game graph vertex.
-  The weather goes through `level_weathers`' manager, whose check each game hour then keeps the cycle. `weather.pause` freezes it 2 s after the set, once the blend has run.
+  The weather goes through `level_weathers`' manager, whose check each game hour then keeps the stroll's preset. The weather stays unpaused, since a paused weather starts no bed or ambient effect.
+  Each stop moves the clock forward to the top of its hour, and a 120 s stop, 12 game minutes, then stays inside that hour.
   The stop hours sit mid-band in the presets TestZone sets (`environment/weathers/w_clear1`, `w_rain1`, `w_storm1`, `w_foggy1`): clear 6, 12, 19 and 1, rain 12 and 0, storm 12 and 1, fog 13 and 1.
 - The remote is a spool, Producer-Consumer over a folder. A 1 s timer takes the first `.lua` in `appdata/testzone/inbox` and removes it.
   It then runs the text under `xpcall`, requests a log flush, and writes a started record, then the result, to `outbox`.
@@ -76,7 +77,7 @@ Saved game state and the target mods stay as the tool found them.
 - An MCM key carries its feature's prefix: `geo_`, `soundtool_`, `movie_`, `perception_`, `profiler_`, `remote_`. A key with no prefix sits on the main tab.
 - The remote runs code from a folder. It starts only with `-dbg`, a level loaded and the Remote switch on, and it never moves into xlibs.
 - A reload refuses a module that declares a class, one an unlocalizer rewrites, and any module while `lua_use_functor_cache` is on, since each would keep old code running.
-- The stroll puts back every setting it changed: the key prompt, god mode, the emission and psi storm options and the weather pause.
+- The stroll puts back every setting it changed: the key prompt, god mode, and the emission and psi storm options.
 
 ## UI rules
 
@@ -140,4 +141,6 @@ Each MCM tab is one component, in tab order.
   Stop, a save, a level change, the main menu or the player's death ends every mode and puts back the camera, film, time scale, lens and look.
   `hud_draw 0` leaves a mod's custom statics and render dialogs drawn, since `CUIGameCustom::Render` draws them unconditionally (xray `UIGameCustom.cpp:90-119`).
 - Remote holds the switch for the folder spool, written to `testzone_remote.log`. `stalker-manager.sh testzone-send` is its outside half.
+- Sound trace logs every play of the soundscape with its channel, distance, loudness, map and weather to `testzone_sound_trace.log`.
+  Its `vol_eff` and `vol_music` fields are the console sliders from 2026-11-27, and earlier logs hold the script multipliers under the same names.
 - Development sets the log level and flush for every logger in `TZ_LOGGERS` and resets every option.

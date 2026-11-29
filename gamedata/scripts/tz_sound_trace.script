@@ -2,7 +2,7 @@
 
 local RegisterScriptCallback, ResetTimeEvent, CreateTimeEvent, RemoveTimeEvent =
     RegisterScriptCallback, ResetTimeEvent, CreateTimeEvent, RemoveTimeEvent
-local level, db, pairs, tostring, type, GetEvent = level, db, pairs, tostring, type, GetEvent
+local level, db, pairs, tostring, type, GetEvent, get_console = level, db, pairs, tostring, type, GetEvent, get_console
 local string_format, table_concat, table_sort, time_global = string.format, table.concat, table.sort, time_global
 local math_ceil, math_min = math.ceil, math.min
 
@@ -95,11 +95,10 @@ local function _format_top(by_channel)
     return table_concat(parts, " ")
 end
 
---- The effects and music sliders as "vol_eff= vol_music=", "-" on an exe without the readers (level_script.cpp:1082-1101).
+--- The effects and music sliders as "vol_eff= vol_music=", the console values the player sets (xr_ioc_cmd.cpp:1225-1226).
 local function _format_volumes()
-    local eff = type(level.get_snd_volume) == "function" and string_format("%.2f", level.get_snd_volume()) or "-"
-    local music = type(level.get_music_volume) == "function" and string_format("%.2f", level.get_music_volume()) or "-"
-    return "vol_eff=" .. eff .. " vol_music=" .. music
+    local console = get_console()
+    return string_format("vol_eff=%.2f vol_music=%.2f", console:get_float("snd_volume_eff"), console:get_float("snd_volume_music"))
 end
 
 --- Write the running summary of one map and weather state.
