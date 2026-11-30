@@ -52,6 +52,7 @@
     - Changed AnimationTool's posture to the pose and moving keys, and the selected motion now shows above the note.
     - Changed good and bad in AnimationTool and SoundTool into thumbs-up and thumbs-down keys beside the note's plus key.
     - Changed AnimationTool to browse any folder for a playlist, as SoundTool does. Its shipped playlists stay at the root.
+    - Added a path box under the list of AnimationTool and SoundTool. Paste a folder or a playlist path and press Enter to open it.
     - Rewrote the manual of each tool.
 
   Development

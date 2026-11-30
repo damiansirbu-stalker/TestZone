@@ -47,7 +47,7 @@ local LOUD_CHARS = 56
 local DECOR = { statics = { "hdr_tool", "scr_list_rim", "scr_list_glass", "list_line", "scr_display_rim", "scr_display_glass",
     "verdict_box_t", "verdict_box_b", "verdict_box_l", "verdict_box_r", "scr_sel_rim", "scr_sel_glass", "scr_note_rim", "scr_note_glass",
     "icon_good", "icon_bad", "note_plus_h", "note_plus_v", "scr_feed_rim", "scr_feed_glass", "scr_dist_rim", "scr_dist_glass", "scr_height_rim", "scr_height_glass",
-    "scr_min_dist_rim", "scr_min_dist_glass", "scr_max_dist_rim", "scr_max_dist_glass" } }
+    "scr_min_dist_rim", "scr_min_dist_glass", "scr_max_dist_rim", "scr_max_dist_glass", "scr_path_rim", "scr_path_glass" } }
 -- The volume keys: the playback volume each later play starts at, stepped between these bounds; a one-shot keeps the volume it started with.
 local GAIN_STEP, GAIN_MIN, GAIN_MAX = 0.1, 0.1, 1.0
 -- While a play sounds, the lamps refresh this often, in seconds, so green turns red when it ends by itself.
@@ -678,7 +678,7 @@ function tz_sound_tool_wnd:get_layout()
         { kind = "text", names = { "lbl_path", "lbl_now", "lbl_place", "lbl_loud", "sel_line", "lbl_height", "lbl_height_unit",
             "lbl_falloff", "lbl_falloff_dash", "lbl_falloff_unit", "lbl_falloff_hint" } },
         { kind = "static", names = { "lamp_green", "lamp_red" } },
-        { kind = "edit", names = { "note", "box_dist", "box_height", "box_min_dist", "box_max_dist" } },
+        { kind = "edit", names = { "note", "box_dist", "box_height", "box_min_dist", "box_max_dist", "box_path" } },
         { kind = "button", names = { "btn_help", "btn_vol_down", "btn_vol_up", "btn_prior", "btn_play", "btn_next", "btn_stop", "btn_good", "btn_bad", "btn_note", "btn_rescan" } },
         { kind = "button", names = presets },
     }
@@ -698,7 +698,7 @@ function tz_sound_tool_wnd:init_controls()
     self.list:ShowSelectedItem(true)
     self.lbl_path, self.lbl_now, self.lbl_place, self.lbl_loud, self.sel_line = ui.lbl_path, ui.lbl_now, ui.lbl_place, ui.lbl_loud, ui.sel_line
     self.note, self.box_dist, self.box_height = ui.note, ui.box_dist, ui.box_height
-    self.box_min_dist, self.box_max_dist = ui.box_min_dist, ui.box_max_dist
+    self.box_min_dist, self.box_max_dist, self.box_path = ui.box_min_dist, ui.box_max_dist, ui.box_path
     self.feed_rows = xcui.get_controls(ui, xcui.get_names("feed_row_", FEED_MAX))
     self.mode_keys, self.mode_lits = {}, {}
     for _, group in ipairs(GROUP_ORDER) do
@@ -729,6 +729,7 @@ function tz_sound_tool_wnd:init_callbacks()
     self:AddCallback("btn_bad", ui_events.BUTTON_CLICKED, function() self:add_verdict("bad") end, self)
     self:AddCallback("btn_note", ui_events.BUTTON_CLICKED, function() self:add_verdict(VERDICT_NOTE) end, self)
     self:AddCallback("btn_rescan", ui_events.BUTTON_CLICKED, self.update_indexes, self)
+    self:AddCallback("box_path", ui_events.EDIT_TEXT_COMMIT, self.show_path, self)
 end
 
 --- Replace the list with these entries; each entry is { label, on_select }, and list index i maps to entries[i + 1].
@@ -832,8 +833,18 @@ function tz_sound_tool_wnd:show_folder(dir)
     self:render()
 end
 
-function tz_sound_tool_wnd:show_playlist(path)
-    if not self:show_pool(function() return _load_playlist(path) end, self.dir) then log.warn("[SOUNDTOOL] could not read playlist %s", path) end
+--- @param back_dir string|nil The folder ".." returns to, else the folder on screen
+function tz_sound_tool_wnd:show_playlist(path, back_dir)
+    if not self:show_pool(function() return _load_playlist(path) end, back_dir or self.dir) then log.warn("[SOUNDTOOL] could not read playlist %s", path) end
+end
+
+--- Enter in the path box: a folder opens in the disk browser, a .txt playlist opens with ".." back to its folder, anything else only logs.
+function tz_sound_tool_wnd:show_path()
+    local text = self.box_path:GetText()
+    local path, kind = tz_ui.parse_path(text)
+    if kind == tz_ui.PATH_FOLDER then return self:show_folder(path) end
+    if kind == tz_ui.PATH_FILE and _get_extension(path) == EXT_TXT then return self:show_playlist(path, path:match("^(.*\\)")) end
+    log.warn("[SOUNDTOOL] path box: no folder or .txt playlist at %s", text)
 end
 
 --- Fill the list with a pool's labels, frame-spread by xslice so xsound.length never builds them all at once; on_filled runs once every row is in.

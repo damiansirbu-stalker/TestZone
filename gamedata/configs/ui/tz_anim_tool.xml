@@ -24,11 +24,15 @@
 	<btn_reset x="863" y="124" width="134" height="30" frame_mode="1"><texture>tz_rkey_end</texture><text font="letterica16" align="c" vert_align="c" r="175" g="180" b="190">reset</text></btn_reset>
 
 	<!-- LIST: the source file on the first line, then the rows. Sized only here: its scrollbar is placed once. -->
-	<scr_list_rim x="728" y="162" width="269" height="262" stretch="1"><texture r="50" g="50" b="50" a="255">ui_inGame2_white_rect</texture></scr_list_rim>
-	<scr_list_glass x="729.5" y="163.5" width="266" height="259" stretch="1"><texture r="20" g="23" b="27" a="255">ui_inGame2_white_rect</texture></scr_list_glass>
+	<scr_list_rim x="728" y="162" width="269" height="228" stretch="1"><texture r="50" g="50" b="50" a="255">ui_inGame2_white_rect</texture></scr_list_rim>
+	<scr_list_glass x="729.5" y="163.5" width="266" height="225" stretch="1"><texture r="20" g="23" b="27" a="255">ui_inGame2_white_rect</texture></scr_list_glass>
 	<lbl_path x="738" y="166" width="249" height="20"><text font="letterica16" align="l" vert_align="c" r="76" g="130" b="128"></text></lbl_path>
 	<list_line x="732" y="188" width="261" height="1" stretch="1"><texture r="36" g="70" b="68" a="255">ui_inGame2_white_rect</texture></list_line>
-	<list x="731" y="192" width="263" height="228" item_height="20" can_select="1"><font font="letterica16" r="120" g="205" b="200"/></list>
+	<list x="731" y="192" width="263" height="194" item_height="20" can_select="1"><font font="letterica16" r="120" g="205" b="200"/></list>
+	<!-- PATH: paste a folder or a .tsv or .txt playlist, Enter opens it. -->
+	<scr_path_rim x="728" y="395" width="269" height="29" stretch="1"><texture r="50" g="50" b="50" a="255">ui_inGame2_white_rect</texture></scr_path_rim>
+	<scr_path_glass x="729.5" y="396.5" width="266" height="26" stretch="1"><texture r="20" g="23" b="27" a="255">ui_inGame2_white_rect</texture></scr_path_glass>
+	<box_path x="728" y="395" width="269" height="29"><text x="8" font="letterica16" vert_align="c" align="l" r="190" g="190" b="186"/></box_path>
 
 	<!-- POSTURE: two toggles, the lit one shows its diode. TRANSPORT: prev, play, next, stop. -->
 	<btn_pose x="728" y="434" width="135" height="30" frame_mode="1"><texture>tz_rkey_start</texture><text font="letterica16" align="c" vert_align="c" r="175" g="180" b="190">pose</text></btn_pose>

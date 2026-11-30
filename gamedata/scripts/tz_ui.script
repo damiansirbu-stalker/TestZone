@@ -5,6 +5,8 @@ local string_format, table_concat, table_sort, tonumber, tostring, select = stri
 
 --- The bevelled body every tool window sits on, in draw order: the outer line, the opaque panel, the light top-left and dark bottom-right edges.
 PANEL = { "panel_outer", "panel_body", "panel_light_t", "panel_light_l", "panel_shade_b", "panel_shade_r" }
+--- What parse_path found at a pasted path.
+PATH_FILE, PATH_FOLDER = "file", "folder"
 
 -- Lamp tints as r, g, b, a: a lit lamp shows its texture as drawn; the unlit one stays opaque at about a third of its brightness.
 local LAMP_LIT, LAMP_DIM = { 255, 255, 255, 255 }, { 90, 90, 90, 255 }
@@ -62,6 +64,19 @@ function get_browse_rows(dir, exts)
         if is_listed[(files[i]:match("%.([^%.]+)$") or ""):lower()] then rows[#rows + 1] = { label = files[i], path = dir .. files[i] } end
     end
     return rows, files
+end
+
+--- A pasted path as a tool opens it: spaces and the quotes of Explorer's "Copy as path" dropped, forward slashes turned back.
+--- @param text string What the path box holds
+--- @return string|nil The file path, or the folder in xfs.format_dir form; nil when nothing exists there
+--- @return string|nil PATH_FILE or PATH_FOLDER
+function parse_path(text)
+    local path = (text or ""):match('^%s*"?(.-)"?%s*$'):gsub("/", "\\")
+    if path == "" then return nil end
+    if xfs.is_file(path) then return path, PATH_FILE end
+    local dir = xfs.format_dir(path)
+    if xfs.is_folder(dir:sub(1, -2)) then return dir, PATH_FOLDER end
+    return nil
 end
 
 --- The tool's file for this game run, named by the launch time os.time() - os.clock(), since os.clock counts from process start (luajit lib_os.c:122-126).

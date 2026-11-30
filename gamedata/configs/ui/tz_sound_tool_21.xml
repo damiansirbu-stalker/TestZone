@@ -19,6 +19,10 @@
 	<lbl_path x="309.7" y="137" width="168" height="20"><text font="letterica16" align="l" vert_align="c" r="140" g="95" b="55"></text></lbl_path>
 	<list_line x="306.3" y="159" width="174.9" height="1" stretch="1"><texture r="75" g="50" b="30" a="255">ui_inGame2_white_rect</texture></list_line>
 	<list x="305.7" y="163" width="176" height="454" item_height="20" can_select="1"><font font="letterica16" r="210" g="140" b="80"/></list>
+	<!-- PATH: paste a folder or a .txt playlist, Enter opens it. -->
+	<scr_path_rim x="304" y="627" width="179.4" height="29" stretch="1"><texture r="50" g="50" b="50" a="255">ui_inGame2_white_rect</texture></scr_path_rim>
+	<scr_path_glass x="304.9" y="628.5" width="177.7" height="26" stretch="1"><texture r="20" g="23" b="27" a="255">ui_inGame2_white_rect</texture></scr_path_glass>
+	<box_path x="304" y="627" width="179.4" height="29"><text x="8" font="letterica16" vert_align="c" align="l" r="190" g="190" b="186"/></box_path>
 
 	<!-- DISPLAY: now, place, loudness. -->
 	<scr_display_rim x="494.9" y="133" width="225.1" height="92" stretch="1"><texture r="50" g="50" b="50" a="255">ui_inGame2_white_rect</texture></scr_display_rim>

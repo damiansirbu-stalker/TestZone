@@ -91,6 +91,7 @@ Layout:
 - A tool reads playlists: a `.txt` of one item per line or a `.tsv` whose first column is the item, a `;` line a comment.
   `[browse files]` at the root opens the logs folder, and `..` climbs to the drive list, through `tz_ui.get_browse_rows()`.
   AnimationTool lists `.tsv` and `.txt` files, SoundTool `.txt` and its folders of `.ogg`.
+  A pasted folder or playlist opens on Enter in the path box under the list, through `tz_ui.parse_path()`, which drops the quotes of Explorer's "Copy as path".
 - A tool writes one file per game run in the logs folder through `tz_ui.write_line()`: `<tool>_<launch date>_<launch time>.txt`, every line tab-separated as time, source (the playlist, the pool or the level), what was pressed, the item, the tool's own details, the note last.
   The launch time is `os.time() - os.clock()`, since `os.clock` counts from process start, so every Lua state of one run finds the same file.
 - AnimationTool and MovieTool dock right and GeoTool left, and the world stays visible beside them. SoundTool fills the middle.
