@@ -45,6 +45,7 @@
       The camera rides in a creature's eyes, chases it, circles it, flies a smooth path through keys you set, or flies free. Depth of field, filters, handheld shake and a letterbox finish the look.
       Its keys carry symbols with their names under them, grouped on framed panels, and a popup says what each key does.
       A screen shows every setting it changed and another what your last presses did, and reset puts it all back.
+      When the filmed creature dies, its death can play in slow motion, and the camera moves on to its killer or the nearest fighter.
     - Changed AnimationTool, GeoTool and SoundTool into devices built from the game's textures, each with a screen color and keys that set it apart.
       Every tool has the same title row, a green lamp while it runs something, a red lamp when it stops, and an info key that opens its manual.
     - Changed the 3 windows to keep their shape on 4:3, 16:9 and 21:9 screens. AnimationTool docks right, GeoTool docks left and SoundTool sits in the middle.
@@ -65,7 +66,8 @@
 
   Console commands
     - Added tz_commands for testing and filming, run through run_string in debug mode.
-      The stalker arena keeps NPCs of 2 factions fighting on a ring. The mutant arena sends waves of mutants at you. Both arenas write testzone_arena.log.
+      The stalker arena keeps NPCs of 2 enemy factions fighting on a ring, the second side joining 8 seconds after the first, even with the game slowed.
+      The mutant arena sends waves of mutants at you. Both arenas write testzone_arena.log.
       If you need to stay alive, the life pump holds your health, stamina and psy health up and damps every hit.
       The actor drive holds you in place or circles you, while the actor aim turns you to a mutant.
       You also get kits, spawns, weather, time, teleports to a smart terrain or a stash, and the unlocks for the north and fast travel in the same set.

@@ -4,7 +4,7 @@
 local pairs, type, tostring, string_format, table_concat, getfenv = pairs, type, tostring, string.format, table.concat, getfenv
 local math_random, math_cos, math_sin, math_pi, math_rad, math_floor, math_sqrt =
     math.random, math.cos, math.sin, math.pi, math.rad, math.floor, math.sqrt
-local time_global, alife, level, ini_sys = time_global, alife, level, ini_sys
+local time_global, time_continual, alife, level, ini_sys = time_global, time_continual, alife, level, ini_sys
 local IsStalker, IsMonster = IsStalker, IsMonster
 local news_manager, xinventory, xstash, xlevel, xobject =
     news_manager, xinventory, xstash, xlevel, xobject
@@ -46,7 +46,7 @@ local ARENA_SPREAD_DEG = 25
 -- One spawn or one outfit step per firing, so 40 combatants arrive over seconds instead of in one frame.
 local ARENA_DRAIN_SEC  = 0.1
 local ARENA_SHUFFLE_SEC = 90
--- The second side waits, giving the first a quiet window: AlifeTactics Attachments mounts only with no enemy.
+-- The second side waits this many real milliseconds, a quiet window for AlifeTactics Attachments, which mounts only with no enemy.
 local ARENA_HOLD_MS    = 8000
 -- Only the alive this close to the centre count toward a side, so a fleer 100m out is replaced.
 local ARENA_ZONE_M     = 60
@@ -325,7 +325,7 @@ local function _spawn_combatant(side)
     local se = alife():create(pool.secs[math_random(#pool.secs)], pos, lvid, _arena.gvid)
     if not se then return false end
     _arena.spawned[se.id] = { side = side, dead_seen = false, queued = false, gun_id = nil }
-    if not _arena.hold_at then _arena.hold_at = time_global() + ARENA_HOLD_MS end
+    if not _arena.hold_at then _arena.hold_at = time_continual() + ARENA_HOLD_MS end
     return true
 end
 
@@ -587,7 +587,7 @@ local function _add_spawn_orders(alive_a, alive_b, total)
     local second = (first == "a") and "b" or "a"
     local alive = { a = alive_a, b = alive_b }
     room = _add_side_orders(first, half - alive[first] - _get_queued_count(first), room)
-    if _arena.hold_at and time_global() >= _arena.hold_at then
+    if _arena.hold_at and time_continual() >= _arena.hold_at then
         _add_side_orders(second, half - alive[second] - _get_queued_count(second), room)
     end
 end

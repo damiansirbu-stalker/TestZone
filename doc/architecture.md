@@ -150,7 +150,8 @@ Each MCM tab is one component, in tab order.
   Rays on the mutant's collision shape find both, and the look alone is eased in Lua.
   Path flies a Catmull-Rom curve through keys taken from the current view (`device().cam_pos`, `cam_dir`), eased over the whole path; Free is the engine's `demo_record`.
   The player stays put until the target walks past two thirds of the online radius, then rides 10 m above it to keep it online.
-  On death the camera holds 5 s on the body, then moves to the killer or the nearest of the same kind. Depth of field, a `.ppe` filter, a cyclic camera shake and a letterbox drawn as a render dialog make the look.
+  On death the camera holds 1.5 s of real time on the body, then follows the killer, else the nearest creature with an enemy selected (`xcombat.get_best_enemy`).
+  With kill slow lit, that death plays at a quarter speed for 2 s of real time, which carries into the next shot. A pause wins, and a stop or reset puts the set speed back. Depth of field, a `.ppe` filter, a cyclic camera shake and a letterbox drawn as a render dialog make the look.
   Reset, a save, a level change, the main menu or the player's death ends every mode and puts back the camera, film, time scale, lens and look.
   Reset also puts back fov, calm and the player's view, and keeps the path keys.
   Prev and next step through the target's squad, or to the nearest creature when it is alone. Squad jumps to the next squad's leader.

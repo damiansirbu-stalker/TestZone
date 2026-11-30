@@ -39,7 +39,10 @@ local FACE_PROBE, FACE_MARGIN = 1.5, 0.1
 local TOP_SPOTS = { { 0, 0 }, { 0.1, 0 }, { -0.1, 0 }, { 0, 0.1 }, { 0, -0.1 } }
 -- The player stays put until the target passes this share of the online radius, then rides FOLLOW_HEIGHT above it.
 local FOLLOW_SHARE, FOLLOW_HEIGHT, FOLLOW_SLACK_SQR = 2 / 3, 10, 0.04
-local DEATH_HOLD_MS = 5000
+-- On the target's death the camera holds on the body this long in real milliseconds, then follows the killer or the nearest fighter.
+local DEATH_HOLD_MS = 1500
+-- Kill slow motion: the time scale while the target dies and how long it lasts in real milliseconds; a montage's speed ramp, done live.
+local KILL_SLOW_SCALE, KILL_SLOW_MS = 0.25, 2000
 local FOV_START, FOV_STEP, FOV_MIN, FOV_MAX = 55, 5, 20, 120
 -- The time scale ladder the slow and fast keys step through.
 local TIME_STEPS = { 1, 0.5, 0.25, 0.1 }
@@ -78,7 +81,7 @@ local REPORTS = { film = "film", freeze = "time", time_down = "time", time_up = 
     chase = "shot", orbit = "shot", freecam = "shot", path = "shot", view = "view", prev = "target", next = "target", squad = "target",
     death = "death", key_add = "keys", key_clear = "keys", loop = "loop", look_at = "look_at", fov_down = "fov", fov_up = "fov",
     smooth_down = "calm", smooth_up = "calm", dof = "dof", filter = "filter", shake = "shake", bars = "bars" }
-local INFO_NAMES = { death = "death cam", look_at = "look at", keys = "path keys" }
+local INFO_NAMES = { death = "kill slow", look_at = "look at", keys = "path keys" }
 -- The status screen: the newest lines of what happened, the time first.
 local STATUS_MAX, STATUS_CHARS = 2, 32
 -- The popup's rest delay and check period, on real time so a paused game never holds it (ui_dosimeter.script:30-39).
@@ -91,7 +94,7 @@ local _shot = nil
 local _target_id = nil
 local _is_freecam = false
 local _cam_mode = nil
-local _is_death_cam = true
+local _is_kill_slow = true
 local _fov, _calm = FOV_START, CALM_START
 local _time_i, _is_frozen = 1, false
 local _keys = {}
@@ -488,6 +491,7 @@ local _update_shot, _stop_freecam
 local function _stop_shot()
     if not _shot then return end
     UnregisterScriptCallback("actor_on_update", _update_shot)
+    if _shot.slow_until then _apply_time() end
     _show_head()
     if level.present() and db.actor then level.remove_cam_custom_position_direction() end
     get_console():execute(string_format("%s %.1f", CMD_FOV, _shot.fov_was))
@@ -538,24 +542,60 @@ local function _start_shot(mode, obj)
     _render_window()
 end
 
+--- The filmable creature nearest pos that has an enemy selected right now, so the camera stays with the fight; nil when nobody fights.
+local function _find_nearest_fighter(pos, skip_id)
+    local best, best_dist_sqr
+    for id, st in pairs(db.storage) do
+        local obj = st.object
+        if id ~= skip_id and _is_filmable(obj) and xcombat.get_best_enemy(obj) then
+            local dist_sqr = obj:position():distance_to_sqr(pos)
+            if not best_dist_sqr or dist_sqr < best_dist_sqr then best, best_dist_sqr = obj, dist_sqr end
+        end
+    end
+    return best
+end
+
+--- Who the camera follows after a death: the killer, else the nearest fighter, else the nearest of the same kind, else anyone near.
 local function _find_next_after_death(obj)
     local killer = _shot.killer_id and xobject.get_go(_shot.killer_id)
     if _is_filmable(killer) then return killer end
     local pos, id = obj:position(), obj:id()
-    return _find_nearest(pos, id, IsStalker(obj)) or _find_nearest(pos, id, nil)
+    return _find_nearest_fighter(pos, id) or _find_nearest(pos, id, IsStalker(obj)) or _find_nearest(pos, id, nil)
 end
 
--- A dead target: hold on the body while the death cam runs, then hand off or stop; true while the frame should go on.
+--- Kill slow motion: the game runs at KILL_SLOW_SCALE for KILL_SLOW_MS of real time; a pause the user set wins.
+local function _start_kill_slow(now)
+    if _is_frozen then return end
+    _shot.slow_until = now + KILL_SLOW_MS
+    get_console():execute(string_format("%s %.3f", CMD_TIME, KILL_SLOW_SCALE))
+end
+
+--- The end of kill slow motion: the speed the user set comes back.
+local function _check_kill_slow(now)
+    if not (_shot.slow_until and now >= _shot.slow_until) then return end
+    _shot.slow_until = nil
+    _apply_time()
+end
+
+-- A dead target: a short hold on the body, in slow motion when kill slow is lit, then the next fighter or a stop; true while the frame goes on.
 local function _check_target(obj, now)
     if not obj then
         _stop_shot()
         return false
     end
     if obj:alive() then return true end
-    if _is_death_cam and not _shot.death_until then _shot.death_until = now + DEATH_HOLD_MS end
-    if _is_death_cam and now < _shot.death_until then return true end
+    if not _shot.death_until then
+        _shot.death_until = now + DEATH_HOLD_MS
+        if _is_kill_slow then _start_kill_slow(now) end
+    end
+    if now < _shot.death_until then return true end
     local next_obj = _find_next_after_death(obj)
-    if next_obj then _start_shot(_mode, next_obj) else _stop_shot() end
+    if not next_obj then
+        _stop_shot()
+        return false
+    end
+    _log_status("target " .. _get_name(next_obj))
+    _start_shot(_mode, next_obj)
     return false
 end
 
@@ -563,6 +603,7 @@ end
 _update_shot = function()
     if not (_shot and db.actor) then return end
     local now = _get_now()
+    _check_kill_slow(now)
     local obj = _get_target()
     if _mode ~= MODE_PATH and not _check_target(obj, now) then return end
     if _mode == MODE_POV then _update_pov(obj)
@@ -879,7 +920,7 @@ function tz_movie_tool_wnd:init_callbacks()
     self:bind_click("btn_loop", function() _is_loop = not _is_loop; self:render() end)
     self:bind_click("btn_look_at", function() _is_look_at = not _is_look_at; self:render() end)
     self:bind_click("btn_key_clear", function() _clear_path_keys() end)
-    self:bind_click("btn_death", function() _is_death_cam = not _is_death_cam; self:render() end)
+    self:bind_click("btn_death", function() _is_kill_slow = not _is_kill_slow; self:render() end)
     self:bind_click("btn_reset", function()
         self:reset_all()
         _log_status("everything back to normal")
@@ -944,7 +985,7 @@ end
 function tz_movie_tool_wnd:reset_all()
     _stop_all()
     _fov, _calm = FOV_START, CALM_START
-    _is_loop, _is_look_at, _is_death_cam = false, false, true
+    _is_loop, _is_look_at, _is_kill_slow = false, false, true
     if _cam_mode and _cam_mode ~= 1 then _set_cam_mode(1) end
     self:render()
 end
@@ -970,7 +1011,7 @@ function tz_movie_tool_wnd:get_info_values()
         target = xcui.get_clipped(obj and _get_name(obj) or "none, aim at one", 24),
         shot = _is_freecam and "free" or _mode or "none",
         view = VIEWS[_cam_mode] or "game",
-        death = _get_on_off(_is_death_cam),
+        death = _get_on_off(_is_kill_slow),
         look_at = _get_on_off(_is_look_at),
         keys = tostring(#_keys),
         loop = _get_on_off(_is_loop),
@@ -995,7 +1036,7 @@ function tz_movie_tool_wnd:render()
     local ui = self.ui
     self:render_info()
     local states = { film = _film ~= nil, freeze = _is_frozen, pov = _mode == MODE_POV, chase = _mode == MODE_CHASE, orbit = _mode == MODE_ORBIT,
-        freecam = _is_freecam, path = _mode == MODE_PATH, loop = _is_loop, look_at = _is_look_at, death = _is_death_cam, dof = _dof ~= nil,
+        freecam = _is_freecam, path = _mode == MODE_PATH, loop = _is_loop, look_at = _is_look_at, death = _is_kill_slow, dof = _dof ~= nil,
         filter = _filter_i > 0, shake = _is_shake, bars = _bars ~= nil }
     for i = 1, #TOGGLES do self:render_toggle(TOGGLES[i], states[TOGGLES[i]]) end
     tz_ui.render_lamps(ui, _film ~= nil or _mode ~= nil or _is_freecam)

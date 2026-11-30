@@ -29,7 +29,7 @@
 	<info_shot x="894.9" y="118" width="36.6" height="17"><text font="letterica16" align="l" vert_align="c" r="25" g="28" b="22"></text></info_shot>
 	<info_name_view x="932.6" y="118" width="35.4" height="17"><text font="letterica16" align="l" vert_align="c" r="74" g="82" b="66">view</text></info_name_view>
 	<info_view x="968" y="118" width="36.6" height="17"><text font="letterica16" align="l" vert_align="c" r="25" g="28" b="22"></text></info_view>
-	<info_name_death x="859.4" y="135" width="35.4" height="17"><text font="letterica16" align="l" vert_align="c" r="74" g="82" b="66">death cam</text></info_name_death>
+	<info_name_death x="859.4" y="135" width="35.4" height="17"><text font="letterica16" align="l" vert_align="c" r="74" g="82" b="66">kill slow</text></info_name_death>
 	<info_death x="894.9" y="135" width="36.6" height="17"><text font="letterica16" align="l" vert_align="c" r="25" g="28" b="22"></text></info_death>
 	<info_name_look_at x="932.6" y="135" width="35.4" height="17"><text font="letterica16" align="l" vert_align="c" r="74" g="82" b="66">look at</text></info_name_look_at>
 	<info_look_at x="968" y="135" width="36.6" height="17"><text font="letterica16" align="l" vert_align="c" r="25" g="28" b="22"></text></info_look_at>
@@ -117,7 +117,7 @@
 	<label_squad x="931.7" y="448" width="36.7" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">squad</text></label_squad>
 	<icon_squad x="945.5" y="424" width="9.1" height="16" stretch="1"><texture x="384" y="320" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_squad>
 	<btn_squad x="931.7" y="417" width="36.7" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_squad>
-	<label_death x="968.4" y="448" width="36.7" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">death cam</text></label_death>
+	<label_death x="968.4" y="448" width="36.7" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">kill slow</text></label_death>
 	<icon_death x="982.2" y="424" width="9.1" height="16" stretch="1"><texture x="0" y="192" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_death>
 	<btn_death x="968.4" y="417" width="36.7" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_death>
 	<lit_death x="972.5" y="428" width="4.6" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_death>
