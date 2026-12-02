@@ -47,7 +47,7 @@ local LOUD_CHARS = 56
 local DECOR = { statics = { "hdr_tool", "scr_list_rim", "scr_list_glass", "list_line", "scr_display_rim", "scr_display_glass",
     "verdict_box_t", "verdict_box_b", "verdict_box_l", "verdict_box_r", "scr_sel_rim", "scr_sel_glass", "scr_note_rim", "scr_note_glass",
     "icon_good", "icon_bad", "note_plus_h", "note_plus_v", "scr_feed_rim", "scr_feed_glass", "scr_dist_rim", "scr_dist_glass", "scr_height_rim", "scr_height_glass",
-    "scr_min_dist_rim", "scr_min_dist_glass", "scr_max_dist_rim", "scr_max_dist_glass", "scr_path_rim", "scr_path_glass" } }
+    "scr_min_dist_rim", "scr_min_dist_glass", "scr_max_dist_rim", "scr_max_dist_glass" } }
 -- The volume keys: the playback volume each later play starts at, stepped between these bounds; a one-shot keeps the volume it started with.
 local GAIN_STEP, GAIN_MIN, GAIN_MAX = 0.1, 0.1, 1.0
 -- While a play sounds, the lamps refresh this often, in seconds, so green turns red when it ends by itself.
@@ -675,7 +675,7 @@ function tz_sound_tool_wnd:get_layout()
         { kind = "static", names = DECOR.statics },
         { kind = "text", names = xcui.get_names("feed_row_", FEED_MAX) },
         { kind = "list", names = { "list" } },
-        { kind = "text", names = { "lbl_path", "lbl_now", "lbl_place", "lbl_loud", "sel_line", "lbl_height", "lbl_height_unit",
+        { kind = "text", names = { "lbl_now", "lbl_place", "lbl_loud", "sel_line", "lbl_height", "lbl_height_unit",
             "lbl_falloff", "lbl_falloff_dash", "lbl_falloff_unit", "lbl_falloff_hint" } },
         { kind = "static", names = { "lamp_green", "lamp_red" } },
         { kind = "edit", names = { "note", "box_dist", "box_height", "box_min_dist", "box_max_dist", "box_path" } },
@@ -696,7 +696,7 @@ function tz_sound_tool_wnd:init_controls()
     self.ui = ui
     self.list = ui.list
     self.list:ShowSelectedItem(true)
-    self.lbl_path, self.lbl_now, self.lbl_place, self.lbl_loud, self.sel_line = ui.lbl_path, ui.lbl_now, ui.lbl_place, ui.lbl_loud, ui.sel_line
+    self.lbl_now, self.lbl_place, self.lbl_loud, self.sel_line = ui.lbl_now, ui.lbl_place, ui.lbl_loud, ui.sel_line
     self.note, self.box_dist, self.box_height = ui.note, ui.box_dist, ui.box_height
     self.box_min_dist, self.box_max_dist, self.box_path = ui.box_min_dist, ui.box_max_dist, ui.box_path
     self.feed_rows = xcui.get_controls(ui, xcui.get_names("feed_row_", FEED_MAX))
@@ -741,7 +741,7 @@ function tz_sound_tool_wnd:set_entries(entries, title)
     for i = 1, #entries do
         if entries[i].label then self.list:AddTextItem(entries[i].label) end
     end
-    self.lbl_path:SetText(title)
+    self.box_path:SetText(title)
 end
 
 function tz_sound_tool_wnd:select_row()

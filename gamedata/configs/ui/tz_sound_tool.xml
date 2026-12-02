@@ -13,16 +13,13 @@
 	<btn_help x="853" y="101" width="19" height="19"><texture_e>ui_pda2_info2</texture_e><texture_d>ui_pda2_info2</texture_d><texture_t>ui_pda2_info2</texture_t><texture_h>ui_pda2_info2</texture_h></btn_help>
 	<btn_rescan x="368" y="97" width="60" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_loop</texture></btn_rescan>
 
-	<!-- LIST: the location on the first line, then the rows; root, a pool, or a folder on disk. Sized only here: its scrollbar is placed once. -->
-	<scr_list_rim x="148" y="133" width="314" height="488" stretch="1"><texture r="50" g="50" b="50" a="255">ui_inGame2_white_rect</texture></scr_list_rim>
-	<scr_list_glass x="149.5" y="134.5" width="311" height="485" stretch="1"><texture r="20" g="23" b="27" a="255">ui_inGame2_white_rect</texture></scr_list_glass>
-	<lbl_path x="158" y="137" width="294" height="20"><text font="letterica16" align="l" vert_align="c" r="140" g="95" b="55"></text></lbl_path>
+	<!-- LIST: the location on the first line, then the rows; root, a pool, or a folder on disk. Sized only here: its scrollbar is placed once.
+	     The location line is the path box: paste a folder or a .txt playlist over it, Enter opens it. -->
+	<scr_list_rim x="148" y="133" width="314" height="523" stretch="1"><texture r="50" g="50" b="50" a="255">ui_inGame2_white_rect</texture></scr_list_rim>
+	<scr_list_glass x="149.5" y="134.5" width="311" height="520" stretch="1"><texture r="20" g="23" b="27" a="255">ui_inGame2_white_rect</texture></scr_list_glass>
+	<box_path x="152" y="136" width="306" height="22"><text x="6" font="letterica16" vert_align="c" align="l" r="140" g="95" b="55"/></box_path>
 	<list_line x="152" y="159" width="306" height="1" stretch="1"><texture r="75" g="50" b="30" a="255">ui_inGame2_white_rect</texture></list_line>
-	<list x="151" y="163" width="308" height="454" item_height="20" can_select="1"><font font="letterica16" r="210" g="140" b="80"/></list>
-	<!-- PATH: paste a folder or a .txt playlist, Enter opens it. -->
-	<scr_path_rim x="148" y="627" width="314" height="29" stretch="1"><texture r="50" g="50" b="50" a="255">ui_inGame2_white_rect</texture></scr_path_rim>
-	<scr_path_glass x="149.5" y="628.5" width="311" height="26" stretch="1"><texture r="20" g="23" b="27" a="255">ui_inGame2_white_rect</texture></scr_path_glass>
-	<box_path x="148" y="627" width="314" height="29"><text x="8" font="letterica16" vert_align="c" align="l" r="190" g="190" b="186"/></box_path>
+	<list x="151" y="163" width="308" height="489" item_height="20" can_select="1"><font font="letterica16" r="210" g="140" b="80"/></list>
 
 	<!-- DISPLAY: now, place, loudness. -->
 	<scr_display_rim x="482" y="133" width="394" height="92" stretch="1"><texture r="50" g="50" b="50" a="255">ui_inGame2_white_rect</texture></scr_display_rim>

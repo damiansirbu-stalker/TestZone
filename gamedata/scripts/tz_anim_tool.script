@@ -50,7 +50,7 @@ local FEED_MAX, FEED_CHARS = 2, 30
 -- Decor the window draws and never touches again: the panel frame, the screens' rim and glass, the lines and the verdict box.
 local DECOR = { statics = { "hdr_tool", "scr_display_rim", "scr_display_glass", "scr_list_rim", "scr_list_glass", "list_line",
     "verdict_box_t", "verdict_box_b", "verdict_box_l", "verdict_box_r", "scr_sel_rim", "scr_sel_glass", "scr_snote_rim", "scr_snote_glass",
-    "icon_good", "icon_bad", "note_plus_h", "note_plus_v", "scr_feed_rim", "scr_feed_glass", "scr_path_rim", "scr_path_glass" } }
+    "icon_good", "icon_bad", "note_plus_h", "note_plus_v", "scr_feed_rim", "scr_feed_glass" } }
 
 local COL_MOTION, COL_STATE, COL_NAME = "motion", "state", "name"
 local COL_CATEGORY, COL_VERDICT = "category", "verdict"
@@ -233,7 +233,7 @@ function tz_anim_tool_wnd:get_layout()
         { kind = "static", names = DECOR.statics },
         { kind = "text", names = xcui.get_names("feed_row_", FEED_MAX) },
         { kind = "list", names = { "list" } },
-        { kind = "text", names = { "lbl_path", "lbl_now", "lbl_mode", "sel_line" } },
+        { kind = "text", names = { "lbl_now", "lbl_mode", "sel_line" } },
         { kind = "static", names = { "lamp_green", "lamp_red" } },
         { kind = "edit", names = { "snote", "box_path" } },
         { kind = "button", names = { "btn_select", "btn_reset", "btn_prior", "btn_play", "btn_stop", "btn_next",
@@ -254,7 +254,7 @@ function tz_anim_tool_wnd:init_controls()
     self.ui = ui
     self.list = ui.list
     self.list:ShowSelectedItem(true)
-    self.lbl_path, self.lbl_now, self.lbl_mode, self.sel_line = ui.lbl_path, ui.lbl_now, ui.lbl_mode, ui.sel_line
+    self.lbl_now, self.lbl_mode, self.sel_line = ui.lbl_now, ui.lbl_mode, ui.sel_line
     self.snote, self.box_path = ui.snote, ui.box_path
     self.feed_rows = xcui.get_controls(ui, xcui.get_names("feed_row_", FEED_MAX))
     self.mode_keys, self.mode_lits = {}, {}
@@ -353,16 +353,16 @@ function tz_anim_tool_wnd:render_modes()
     end
 end
 
---- The list's first line: the playlist folder, the prop picker, or the open playlist and its row count.
+--- The list's first line, the path box: the playlist folder, the prop picker, or the open playlist and its row count.
 function tz_anim_tool_wnd:render_path()
     if _view == VIEW_ROOT then
-        self.lbl_path:SetText("configs\\testzone\\anim")
+        self.box_path:SetText("configs\\testzone\\anim")
     elseif _view == VIEW_FOLDER then
-        self.lbl_path:SetText(_dir == "" and "drives" or _dir)
+        self.box_path:SetText(_dir == "" and "drives" or _dir)
     elseif _view == VIEW_PROP then
-        self.lbl_path:SetText("props")
+        self.box_path:SetText("props")
     else
-        self.lbl_path:SetText(string_format("%s    (%d)", _row and _row.label or "?", _row and #_row.pool or 0))
+        self.box_path:SetText(string_format("%s    (%d)", _row and _row.label or "?", _row and #_row.pool or 0))
     end
 end
 
