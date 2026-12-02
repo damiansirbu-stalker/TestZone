@@ -144,6 +144,8 @@ Each MCM tab is one component, in tab order.
 - MovieTool holds its key. Film hides the HUD with `hud_draw 0` and `show_all_ui`, turns on god mode, and answers no to every `on_enemy_eval` on the player.
   Time steps `time_factor` down to 0.1 and `freeze_time` stops it; camera moves run on `time_continual`, so they keep moving in a frozen world.
   The camera modes POV, Chase, Orbit and Path drive the custom camera through `level.set_cam_custom_position_direction` each frame while one runs, smoothed by the engine's own camera filter (xray `EffectorBobbing.cpp:131-168`).
+  A shot opens at the player's own `fov` until a fov key sets one, and the player's value comes back when it stops.
+  Chase sits over a stalker's right shoulder and looks at his best enemy, read every 250 ms of real time, when it stands ahead of him, else ahead. A mutant is chased from behind and above.
   POV looks along the head bone axis that points where the creature faces, picked once per target from `matrix():setHPB(bone_direction)`, with the horizon level, so every skeleton works without a table.
   A stalker's POV sits at his eyes, the midpoint of his model's `eye_left` and `eye_right`, 2 cm ahead, with his head hidden.
   The eyes are read as an offset in the head bone's frame before the hide, because hiding pulls the eye bones in.
@@ -151,10 +153,14 @@ Each MCM tab is one component, in tab order.
   Rays on the mutant's collision shape find both, and the look alone is eased in Lua.
   Path flies a Catmull-Rom curve through keys taken from the current view (`device().cam_pos`, `cam_dir`), eased over the whole path; Free is the engine's `demo_record`.
   The player stays put until the target walks past two thirds of the online radius, then rides 10 m above it to keep it online.
-  On death the camera holds 1.5 s of real time on the body, then follows the killer, else the nearest creature with an enemy selected (`xcombat.get_best_enemy`).
-  With kill slow lit, that death plays at a quarter speed for 2 s of real time, which carries into the next shot. A pause wins, and a stop or reset puts the set speed back. Depth of field, a `.ppe` filter, a cyclic camera shake and a letterbox drawn as a render dialog make the look.
+  On death, or when a stalker filmed standing goes down in vanilla's wounded state (`xcreature.is_wounded`), the camera holds 1.5 s of real time on the body, and a target gone offline ends the shot.
+  It then follows the killer, else the nearest standing creature with an enemy selected (`xcombat.get_best_enemy`). A down stalker has no killer, so he hands off to that fighter.
+  With kill slow lit, that death plays at a quarter speed for 2 s of real time, which carries into the next shot. A pause wins, and a stop or reset puts the set speed back.
+  A failing engine call can make the crash-save hook save the game, and the save ends the shot midway, so a shot change reads the shot's fields before the head goes back.
+  Depth of field, a `.ppe` filter, a cyclic camera shake and a letterbox drawn as a render dialog make the look.
   Reset, a save, a level change, the main menu or the player's death ends every mode and puts back the camera, film, time scale, lens and look.
   Reset also puts back fov, calm and the player's view, and keeps the path keys.
+  A camera key films the creature under the crosshair, else the nearest one with an enemy selected, else the nearest one.
   Prev and next step through the target's squad, or to the nearest creature when it is alone. Squad jumps to the next squad's leader.
   Screenshot checks the screenshots folder after the shot and says whether the game saved a file.
   `hud_draw 0` leaves a mod's custom statics and render dialogs drawn, since `CUIGameCustom::Render` draws them unconditionally (xray `UIGameCustom.cpp:90-119`).

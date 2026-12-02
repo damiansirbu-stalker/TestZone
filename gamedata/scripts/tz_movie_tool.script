@@ -43,11 +43,14 @@ local FOLLOW_SHARE, FOLLOW_HEIGHT, FOLLOW_SLACK_SQR = 2 / 3, 10, 0.04
 local DEATH_HOLD_MS = 1500
 -- Kill slow motion: the time scale while the target dies and how long it lasts in real milliseconds; a montage's speed ramp, done live.
 local KILL_SLOW_SCALE, KILL_SLOW_MS = 0.25, 2000
-local FOV_START, FOV_STEP, FOV_MIN, FOV_MAX = 55, 5, 20, 120
+-- A shot opens at the player's own fov until a fov key sets one.
+local FOV_STEP, FOV_MIN, FOV_MAX = 5, 20, 120
 -- The time scale ladder the slow and fast keys step through.
 local TIME_STEPS = { 1, 0.5, 0.25, 0.1 }
 -- Chase: metres behind and above the target, and how far ahead of it the camera looks.
 local CHASE_BACK, CHASE_UP, CHASE_AHEAD = 4, 1.8, 3
+-- Chase on a stalker sits over his right shoulder: metres behind, right and up; whom he fights is read again every ENEMY_PERIOD_MS of real time.
+local SHOULDER_BACK, SHOULDER_RIGHT, SHOULDER_UP, ENEMY_PERIOD_MS = 1.8, 0.6, 1.7, 250
 -- Orbit: radius and height in metres, seconds per lap on real time.
 local ORBIT_RADIUS, ORBIT_UP, ORBIT_LAP_S = 5, 1.6, 20
 -- Where the camera aims on a target: this far above its position.
@@ -95,7 +98,7 @@ local _target_id = nil
 local _is_freecam = false
 local _cam_mode = nil
 local _is_kill_slow = true
-local _fov, _calm = FOV_START, CALM_START
+local _fov, _calm = nil, CALM_START
 local _time_i, _is_frozen = 1, false
 local _keys = {}
 local _is_loop, _is_look_at = false, false
@@ -239,11 +242,13 @@ local function _hide_head(obj)
     if _shot.head_was then obj:set_bone_visible(bone, false, true) end
 end
 
-local function _show_head()
-    if not (_shot and _shot.head) then return end
-    local obj = xobject.get_go(_shot.head_id)
-    if obj then obj:set_bone_visible(_shot.head, _shot.head_was ~= false, true) end
-    _shot.head = nil
+--- The head back on the shot's target; the shot's fields are read first, since a failing engine call can trigger a save that ends the shot midway.
+local function _show_head(shot)
+    local bone, is_visible = shot.head, shot.head_was ~= false
+    if not bone then return end
+    shot.head = nil
+    local obj = xobject.get_go(shot.head_id)
+    if obj then obj:set_bone_visible(bone, is_visible, true) end
 end
 
 -- The signed bone axis closest to the creature's facing: with three axes at right angles, the right one wins even with the head turned.
@@ -369,14 +374,35 @@ local function _update_pov(obj)
     _apply_camera(pos, vector():set(_shot.look:getH(), _shot.look:getP(), 0), CALM_NONE)
 end
 
-local function _update_chase(obj)
-    local facing = vector():set(obj:direction())
-    facing.y = 0
-    facing:normalize()
-    local pos = vector():set(obj:position()):mad(facing, -CHASE_BACK)
-    pos.y = pos.y + CHASE_UP
-    local point = _get_aim_point(obj):mad(facing, CHASE_AHEAD)
-    _apply_camera(pos, _get_look_hpb(pos, point), _calm)
+--- Whom the target fights, read again every ENEMY_PERIOD_MS; nil when nobody.
+local function _get_target_enemy(obj, now)
+    if now >= _shot.enemy_next then
+        _shot.enemy_next = now + ENEMY_PERIOD_MS
+        local enemy = xcombat.get_best_enemy(obj)
+        _shot.enemy_id = enemy and enemy:id()
+    end
+    return _shot.enemy_id and xobject.get_go(_shot.enemy_id)
+end
+
+--- Where the shoulder camera looks: the target's enemy when it stands ahead of him, else ahead of him.
+local function _get_shoulder_point(obj, facing, now)
+    local enemy = _get_target_enemy(obj, now)
+    if enemy and vector():set(enemy:position()):sub(obj:position()):dotproduct(facing) > 0 then return _get_aim_point(enemy) end
+    return _get_aim_point(obj):mad(facing, CHASE_AHEAD)
+end
+
+--- A stalker is chased over his right shoulder, looking at whom he fights; a mutant from behind and above.
+local function _update_chase(obj, now)
+    local facing, origin = _get_level_facing(obj), obj:position()
+    if not _shot.is_stalker then
+        local pos = vector():set(origin):mad(facing, -CHASE_BACK)
+        pos.y = pos.y + CHASE_UP
+        return _apply_camera(pos, _get_look_hpb(pos, _get_aim_point(obj):mad(facing, CHASE_AHEAD)), _calm)
+    end
+    local right = vector():set(facing.z, 0, -facing.x)
+    local pos = vector():set(origin):mad(facing, -SHOULDER_BACK):mad(right, SHOULDER_RIGHT)
+    pos.y = pos.y + SHOULDER_UP
+    _apply_camera(pos, _get_look_hpb(pos, _get_shoulder_point(obj, facing, now)), _calm)
 end
 
 local function _update_orbit(obj, now)
@@ -489,17 +515,18 @@ local _update_shot, _stop_freecam
 
 --- End the running camera mode; the release waits for a live level and actor, since the engine reads Actor() unchecked (xray level_script.cpp:1031-1032).
 local function _stop_shot()
-    if not _shot then return end
-    UnregisterScriptCallback("actor_on_update", _update_shot)
-    if _shot.slow_until then _apply_time() end
-    _show_head()
-    if level.present() and db.actor then level.remove_cam_custom_position_direction() end
-    get_console():execute(string_format("%s %.1f", CMD_FOV, _shot.fov_was))
-    get_console():execute(string_format("%s %.3f", CMD_NEAR, _shot.near_was))
-    local obj = _get_target()
-    if obj and db.actor and _shot.is_following then db.actor:set_actor_position(obj:position()) end
-    log.info("[SHOT] stop mode=%s", _mode)
+    local shot, mode = _shot, _mode
+    if not shot then return end
     _shot, _mode = nil, nil
+    UnregisterScriptCallback("actor_on_update", _update_shot)
+    if shot.slow_until then _apply_time() end
+    _show_head(shot)
+    if level.present() and db.actor then level.remove_cam_custom_position_direction() end
+    get_console():execute(string_format("%s %.1f", CMD_FOV, shot.fov_was))
+    get_console():execute(string_format("%s %.3f", CMD_NEAR, shot.near_was))
+    local obj = _get_target()
+    if obj and db.actor and shot.is_following then db.actor:set_actor_position(obj:position()) end
+    log.info("[SHOT] stop mode=%s", mode)
     _render_window()
 end
 
@@ -513,7 +540,8 @@ local function _start_shot(mode, obj)
         if not bone then return _show_tip("MovieTool: no camera bone on " .. _get_name(obj)) end
     end
     if _shot then
-        _show_head()
+        _show_head(_shot)
+        if not _shot then return end
     else
         _stop_freecam()
         _start_film()
@@ -524,6 +552,8 @@ local function _start_shot(mode, obj)
     _mode = mode
     if obj then _target_id = obj:id() end
     _shot.start, _shot.angle, _shot.death_until, _shot.killer_id = _get_now(), 0, nil, nil
+    _shot.can_go_down = obj ~= nil and not xcreature.is_wounded(obj, obj:id())
+    _shot.is_stalker, _shot.enemy_id, _shot.enemy_next = obj ~= nil and IsStalker(obj), nil, 0
     if mode == MODE_ORBIT then
         local offset = vector():set(device().cam_pos):sub(obj:position())
         _shot.angle = math_atan2(offset.z, offset.x)
@@ -531,23 +561,23 @@ local function _start_shot(mode, obj)
     if mode == MODE_POV then
         _shot.bone_id, _shot.head_id = bone_id, obj:id()
         _shot.axis, _shot.axis_sign = _compute_forward_axis(obj, bone_id)
-        _shot.top_offset, _shot.face_ahead, _shot.look, _shot.is_stalker = _find_head_top(obj), _find_face_ahead(obj), nil, IsStalker(obj)
+        _shot.top_offset, _shot.face_ahead, _shot.look = _find_head_top(obj), _find_face_ahead(obj), nil
         _shot.eye_offset = _find_eye_offset(obj)
         log.info("[SHOT] pov head top=%.2f ahead=%.2f", _shot.top_offset, _shot.face_ahead)
         if IS_HEAD_CAMERA[bone] and IsStalker(obj) then _hide_head(obj) end
     end
     get_console():execute(string_format("%s %.3f", CMD_NEAR, mode == MODE_POV and POV_NEAR or _shot.near_was))
-    get_console():execute(string_format("%s %.1f", CMD_FOV, _fov))
+    get_console():execute(string_format("%s %.1f", CMD_FOV, _fov or _shot.fov_was))
     log.info("[SHOT] mode=%s target=%s", mode, obj and _get_name(obj) or "-")
     _render_window()
 end
 
---- The filmable creature nearest pos that has an enemy selected right now, so the camera stays with the fight; nil when nobody fights.
+--- The filmable creature nearest pos that stands with an enemy selected right now, so the camera stays with the fight; nil when nobody fights.
 local function _find_nearest_fighter(pos, skip_id)
     local best, best_dist_sqr
     for id, st in pairs(db.storage) do
         local obj = st.object
-        if id ~= skip_id and _is_filmable(obj) and xcombat.get_best_enemy(obj) then
+        if id ~= skip_id and _is_filmable(obj) and not xcreature.is_wounded(obj, id) and xcombat.get_best_enemy(obj) then
             local dist_sqr = obj:position():distance_to_sqr(pos)
             if not best_dist_sqr or dist_sqr < best_dist_sqr then best, best_dist_sqr = obj, dist_sqr end
         end
@@ -577,16 +607,18 @@ local function _check_kill_slow(now)
     _apply_time()
 end
 
--- A dead target: a short hold on the body, in slow motion when kill slow is lit, then the next fighter or a stop; true while the frame goes on.
+-- A target dead or down wounded: a short hold on the body, slowed when kill slow is lit, then the next fighter or a stop; true while the frame goes on.
 local function _check_target(obj, now)
     if not obj then
         _stop_shot()
         return false
     end
-    if obj:alive() then return true end
     if not _shot.death_until then
+        local is_dead = not obj:alive()
+        if not (is_dead or (_shot.can_go_down and xcreature.is_wounded(obj, _target_id))) then return true end
         _shot.death_until = now + DEATH_HOLD_MS
         if _is_kill_slow then _start_kill_slow(now) end
+        log.info("[DEATH] target=%s dead=%s slow=%s", _get_name(obj), tostring(is_dead), tostring(_shot.slow_until ~= nil))
     end
     if now < _shot.death_until then return true end
     local next_obj = _find_next_after_death(obj)
@@ -607,7 +639,7 @@ _update_shot = function()
     local obj = _get_target()
     if _mode ~= MODE_PATH and not _check_target(obj, now) then return end
     if _mode == MODE_POV then _update_pov(obj)
-    elseif _mode == MODE_CHASE then _update_chase(obj)
+    elseif _mode == MODE_CHASE then _update_chase(obj, now)
     elseif _mode == MODE_ORBIT then _update_orbit(obj, now)
     elseif not _update_path(obj, now) then return _stop_shot() end
     if obj and (_mode ~= MODE_PATH or _is_look_at) then _apply_follow(obj) end
@@ -632,7 +664,7 @@ local function _select_target_neighbor(delta, is_squad)
         return nearest and _start_shot(_mode, nearest)
     end
     local i = _find_index(members, function(member) return member:id() == obj:id() end)
-    if i then _start_shot(_mode, _get_neighbor(members, i, delta)) end
+    _start_shot(_mode, i and _get_neighbor(members, i, delta) or members[1])
 end
 
 local function _set_killer(victim, who)
@@ -736,10 +768,13 @@ local function _stop_all()
     _render_window()
 end
 
+--- The creature under the crosshair, else the nearest one in a fight, else the nearest one.
 local function _get_aimed()
     local obj = level.get_target_obj and level.get_target_obj()
     if _is_filmable(obj) then return obj end
-    return db.actor and _find_nearest(db.actor:position(), nil, nil)
+    if not db.actor then return nil end
+    local pos = db.actor:position()
+    return _find_nearest_fighter(pos, nil) or _find_nearest(pos, nil, nil)
 end
 
 -- Hotkeys while a shot runs with the window closed; each press stops at this handler.
@@ -971,7 +1006,7 @@ function tz_movie_tool_wnd:run_screenshot()
 end
 
 function tz_movie_tool_wnd:update_fov(delta)
-    _fov = math_max(FOV_MIN, math_min(FOV_MAX, _fov + delta))
+    _fov = math_max(FOV_MIN, math_min(FOV_MAX, (_fov or get_console():get_float(CMD_FOV)) + delta))
     if _shot then get_console():execute(string_format("%s %.1f", CMD_FOV, _fov)) end
     self:render()
 end
@@ -984,7 +1019,7 @@ end
 --- Reset puts back every setting the tool changed, the view and the lens too; the path keys stay, since they are work.
 function tz_movie_tool_wnd:reset_all()
     _stop_all()
-    _fov, _calm = FOV_START, CALM_START
+    _fov, _calm = nil, CALM_START
     _is_loop, _is_look_at, _is_kill_slow = false, false, true
     if _cam_mode and _cam_mode ~= 1 then _set_cam_mode(1) end
     self:render()
@@ -1015,7 +1050,7 @@ function tz_movie_tool_wnd:get_info_values()
         look_at = _get_on_off(_is_look_at),
         keys = tostring(#_keys),
         loop = _get_on_off(_is_loop),
-        fov = tostring(_fov),
+        fov = _fov and tostring(_fov) or "game",
         calm = tostring(_calm),
         dof = _get_on_off(_dof),
         filter = filter and filter:gsub("%.ppe$", "") or "off",
