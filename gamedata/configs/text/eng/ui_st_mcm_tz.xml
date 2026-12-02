@@ -256,7 +256,7 @@ How often the open window reads every check.</text>
         <text>TestZone</text>
     </string>
     <string id="ui_mcm_tz_movietool_desc">
-        <text>MovieTool films the Zone. It hides the HUD and keeps NPCs from fighting you, slows or freezes time, and moves the camera: in a creature's eyes, behind it, around it, along a path of keys you set, or freely.</text>
+        <text>MovieTool films the Zone. It hides the HUD and keeps NPCs from fighting you, slows or freezes time, and moves the camera: in a creature's eyes, over a stalker's shoulder, around it, along a path of keys you set, or freely. A death can play in slow motion before the camera moves to the next fighter.</text>
     </string>
     <string id="ui_mcm_tz_movietool_movie_key">
         <text>Open key</text>
@@ -265,7 +265,7 @@ How often the open window reads every check.</text>
         <text>Opens the MovieTool window. Esc closes it, and a running shot keeps going.</text>
     </string>
     <string id="ui_mcm_tz_movietool_info">
-        <text>Notes go to one file per game run in the logs folder, movie_tool and the launch time, one tab-separated line each.</text>
+        <text>Each shot, its target and every death go to testzone_movie.log in the logs folder.</text>
     </string>
 
     <!-- ==================== SOUNDTOOL TAB ==================== -->
