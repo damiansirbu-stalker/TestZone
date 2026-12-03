@@ -276,7 +276,7 @@ How often the open window reads every check.</text>
         <text>TestZone</text>
     </string>
     <string id="ui_mcm_tz_soundtool_desc">
-        <text>SoundTool plays channels, DiegeticDread categories, NPC voice and any .ogg on disk, and writes your notes to its file in the logs folder.</text>
+        <text>SoundTool plays channels, DiegeticDread categories, NPC voice and any .ogg on disk, and writes your notes to its file in the logs folder. A game sound plays as in the game, and a playlist row can name how any other sound plays.</text>
     </string>
     <string id="ui_mcm_tz_soundtool_soundtool_key">
         <text>Open key</text>
