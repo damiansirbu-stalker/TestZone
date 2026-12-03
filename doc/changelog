@@ -35,7 +35,7 @@
       Every sound also plays at the ear or in front of you at a preset or typed distance, with a height and a falloff override, and shows its measured loudness and its own falloff.
       An MCM Mute option that holds through loads silences the soundscape, weapons and music while you listen. A playlist note above an entry shows beside it on the screen.
       It browses any folder and opens playlists of game paths, absolute paths or paths next to the playlist. Files from outside the game are copied into the sounds folder for the session.
-    - Added play settings to playlists. A tab after an entry, such as 3d 30 h0, makes game play that entry at that distance and height.
+    - Added play settings to playlists. A tab after an entry sets how game plays it: as a channel, as a dread category or as voice the way the game does, or at a fixed distance and height such as 3d 30 h0.
       An absolute path to a file the game loads now plays through game the way the game does. NPC voice plays through game 2.5 m in front of you at head height.
     - Replaced the review players of DiegeticAmbience and DiegeticDread, and logged to testzone.log.
     - Added the sound trace. It logs every sound the soundscape plays, with its channel, its distance from you, the map and the weather, to testzone_sound_trace.log.

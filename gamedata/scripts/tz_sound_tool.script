@@ -458,8 +458,13 @@ local function _load_row_sources(row)
     return copied, failed
 end
 
---- A row's play setting, the text after a tab: "3d <distance m> [h<height m>]", else nil.
+--- A row's play setting, the text after a tab: "as voice", "as dread <category>", "as <channel>" or "3d <distance m> [h<height m>]", else nil.
 local function _parse_play_setting(text)
+    if text:lower():match("^as%s+voice") then return VOICE_PLAY end
+    local category = text:lower():match("^as%s+dread%s+(%S+)")
+    if category then return { dread = category } end
+    local channel = text:lower():match("^as%s+(%S+)")
+    if channel then return { channel = channel } end
     local dist = tonumber(text:lower():match("^3d%s+([%d%.]+)"))
     if not dist or dist <= 0 then return nil end
     return { dist = dist, height = tonumber(text:lower():match("h(%-?[%d%.]+)")) or 0 }
@@ -605,11 +610,33 @@ local function _play_dread(item, row, gain)
         text = string_format("dread %.2f | %.0f m | h%g | vol x%.2f", dread, dist or 0, height, gain) }
 end
 
+--- One play of the item's own file through the game play its row names: a channel's roll and volume, or a dread category's.
+local function _play_as(item, play, gain)
+    if play.dread then
+        local categories = _is_dread_available() and dd_sound_metadata.categories
+        local rows = categories and categories[play.dread]
+        if rows and rows[1] then return _play_dread(item, rows[1], gain) end
+        return nil, { volume = gain, text = "as dread " .. play.dread .. ": no such category loaded" }
+    end
+    for i = 1, #_channel_rows do
+        local row = _channel_rows[i]
+        if row.record.name:lower() == play.channel then
+            if row.is_bed then return _play_bed_channel(item, row, gain) end
+            return _play_lua_channel(item, row, gain)
+        end
+    end
+    return nil, { volume = gain, text = "as " .. play.channel .. ": no such channel loaded" }
+end
+
 --- One play the way the item's producer plays it; the roll comes back for the screen and the notes line.
 local function _play_game(item, gain)
     local producer = item.producer
     local kind, row = producer.kind, producer.row
-    local setting = item.play or (kind == KIND_VOICE and VOICE_PLAY) or nil
+    local play = item.play
+    if play and (play.channel or play.dread) then
+        return _play_as(item, play, gain)
+    end
+    local setting = play or (kind == KIND_VOICE and VOICE_PLAY) or nil
     if setting then
         local pos = _compute_front_pos(setting.dist, setting.height)
         local handle = pos and _run_own_play(xsound.play_at, item.path, { position = pos, volume = gain })
