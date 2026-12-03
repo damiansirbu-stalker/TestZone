@@ -137,7 +137,8 @@ Each MCM tab is one component, in tab order.
 - SoundTool holds its key. The window plays channels, dread categories, voice and any `.ogg` on disk, and writes good, bad or a note for the selected sound to the SoundTool file of the run (`add_verdict`), as AnimationTool does for a motion.
   It names each file's producer, the X-Ray or vanilla code that plays it: a channel, the dread director, a script theme, a thunder strike, an NPC voice or a creature.
   `game` replays a game file the way its producer does, each click its own roll: a channel through xsound's copy of vanilla's channel play, dread through `dd_director.play_sound()`, an actor theme 2D at 0.8.
-  An outside file gets no `game`, and shows where it would play. 2D plays at the ear, and 3D camera-forward at a preset or typed distance, with a height, and a falloff the two boxes override when both are filled.
+  An outside file gets no `game` unless its playlist row carries a play setting or it is an NPC voice line, which plays 2.5 m out at head height, and it shows where it would play.
+  A playlist opens with `game` lit. 2D plays at the ear, and 3D camera-forward at a preset or typed distance, with a height, and a falloff the two boxes override when both are filled.
   The MCM option `soundtool_mute` vetoes every play the seven engine sound seams reach, and the tool's own plays pass under a flag. It holds xray's level music factor at 0, which is never saved, and stops the actor's looped wind and rain.
   `on_game_start` applies it before any bed, wind or music starts, so a save and load with it on silences what was already playing, and an option change applies it at once. A level change or a load lifts it at `actor_on_net_destroy`, so the main menu keeps its music, and the next load applies it again.
   The channel index is xsound's one walk of the channel root. The theme and thunder indexes walk `script_sound.ltx` and `thunderbolts.ltx` once per open, and the open line logs their cost.

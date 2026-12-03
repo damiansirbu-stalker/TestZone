@@ -864,7 +864,9 @@ function tz_sound_tool_wnd:show_folder(dir)
 end
 
 --- @param back_dir string|nil The folder ".." returns to, else the folder on screen
+--- A playlist opens with game lit, so every row plays as the game plays it, or at its own setting.
 function tz_sound_tool_wnd:show_playlist(path, back_dir)
+    self.mode_group = GROUP_GAME
     if not self:show_pool(function() return _load_playlist(path) end, back_dir or self.dir) then log.warn("[SOUNDTOOL] could not read playlist %s", path) end
 end
 

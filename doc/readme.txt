@@ -72,6 +72,7 @@ SoundTool:
   It plays a sound the way the game code that owns it does, or at the ear or a set distance, with its loudness and falloff
   An MCM Mute option silences the soundscape, weapons and music while you listen; save and load with it on to silence what was already playing
   It browses any folder and opens playlists, and every note goes to the SoundTool file of this game run
+  A playlist opens in game mode, and a row can carry its own distance and height after a tab, so every sound in it plays as in the game
   A sound trace logs every sound the soundscape plays, with its channel, distance, map and weather
 MovieTool:
   A window on Insert for filming: film mode hides the HUD, turns on god mode and keeps stalkers from fighting you, and time slows or freezes
