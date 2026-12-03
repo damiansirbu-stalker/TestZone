@@ -28,6 +28,8 @@ local LEVEL_AMBIENT = "environment\\ambients\\%s.ltx"
 local BED_LIFT = 10
 -- A theme of type actor plays 2D at the ear at this volume (anomaly/sound_theme.script:489-491).
 local ACTOR_THEME_VOLUME = 0.8
+-- An NPC line plays at the speaker, 2.5 m out at head height: vanilla's voice min distance (sound-manager voice profile).
+local VOICE_PLAY = { dist = 2.5, height = 1.6 }
 -- The 3D presets, where the Diegetic mods' plays sit: beds, the near tenth, the median, the far end, the farthest channel, the farthest bed.
 local DIST_PRESETS = { 3, 15, 40, 60, 100, 200 }
 local DIST_FIRST = 40
@@ -362,7 +364,7 @@ local function _build_other_producer(key)
     if _thunder[key] then return { kind = KIND_THUNDER, label = "thunder strike", reason = "game: thunder waits on its phase" } end
     if key:sub(1, #VOICE_ROOT) == VOICE_ROOT then
         local community, category = key:match("^characters_voice\\human\\([^\\]+)\\([^\\]+)\\")
-        return { kind = KIND_VOICE, label = string_format("voice %s/%s", community or "?", category or "?"), reason = "game: voice, phase 3" }
+        return { kind = KIND_VOICE, label = string_format("voice %s/%s", community or "?", category or "?") }
     end
     if key:sub(1, #CREATURE_ROOT) == CREATURE_ROOT then
         return { kind = KIND_CREATURE, label = "creature " .. (key:match("^monsters\\([^\\]+)\\") or "?"), reason = "game: creature, phase 3" }
@@ -394,7 +396,7 @@ local function _find_producer(item)
     else
         producer = { kind = KIND_NONE, label = "unknown, the path holds no gamedata\\sounds" }
     end
-    if item.source then
+    if item.source and producer.kind ~= KIND_VOICE then
         producer.label = "would play as: " .. producer.label
         producer.reason = "game: external file"
     end
@@ -415,9 +417,18 @@ local function _build_game_item(key, channel)
 end
 
 --- Resolve one playlist line: absolute, then known under $game_sounds$, then under the base folder, then a divider or unclaimed.
+--- An absolute path whose key below gamedata\sounds the game knows resolves to the game's own file.
 local function _resolve_line(line, base_dir, comment)
     local bare = line:gsub("/", "\\"):gsub("%.[oO][gG][gG]$", "")
-    if _is_absolute(bare) then return _build_source_item(bare .. ".ogg", comment) end
+    if _is_absolute(bare) then
+        local key = _get_source_key(bare .. ".ogg")
+        if key and _is_sound_known(key) then
+            local item = _build_game_item(key)
+            item.comment = comment
+            return item
+        end
+        return _build_source_item(bare .. ".ogg", comment)
+    end
     local key = xsound.format_key(bare)
     if _is_sound_known(key) then
         local item = _build_game_item(key)
@@ -447,7 +458,15 @@ local function _load_row_sources(row)
     return copied, failed
 end
 
+--- A row's play setting, the text after a tab: "3d <distance m> [h<height m>]", else nil.
+local function _parse_play_setting(text)
+    local dist = tonumber(text:lower():match("^3d%s+([%d%.]+)"))
+    if not dist or dist <= 0 then return nil end
+    return { dist = dist, height = tonumber(text:lower():match("h(%-?[%d%.]+)")) or 0 }
+end
+
 --- A playlist from any absolute path. A "; base: <folder>" line moves the relative base, and the comment right above an entry is that entry's.
+--- A tab after an entry starts its play setting, which `game` plays.
 local function _load_playlist(path)
     local data = xfs.read_file(path)
     if not data then return nil end
@@ -461,7 +480,10 @@ local function _load_playlist(path)
         elseif line:sub(1, 1) == ";" then
             comment = line:match("^;%s*(.-)$")
         elseif line ~= "" then
-            items[#items + 1] = _resolve_line(line, base_dir, comment)
+            local entry, setting = line:match("^([^\t]-)%s*\t%s*(.-)$")
+            local item = _resolve_line(entry or line, base_dir, comment)
+            item.play = setting and _parse_play_setting(setting) or nil
+            items[#items + 1] = item
             comment = nil
         end
     end
@@ -504,6 +526,7 @@ end
 --- True when the item has a producer the tool can replay: a deployed dread row, a channel, or an actor theme, and the file is the game's own.
 local function _can_play_game(item)
     if not _is_playable(item) then return false end
+    if item.play then return true end
     local producer = item.producer
     return producer.reason == nil and (producer.kind ~= KIND_DREAD or _is_dread_available())
 end
@@ -586,6 +609,13 @@ end
 local function _play_game(item, gain)
     local producer = item.producer
     local kind, row = producer.kind, producer.row
+    local setting = item.play or (kind == KIND_VOICE and VOICE_PLAY) or nil
+    if setting then
+        local pos = _compute_front_pos(setting.dist, setting.height)
+        local handle = pos and _run_own_play(xsound.play_at, item.path, { position = pos, volume = gain })
+        return handle, { dist = math_sqrt(setting.dist * setting.dist + setting.height * setting.height), volume = gain,
+            text = string_format("%s | 3D | %g m | h%g | vol %.2f", item.play and "row" or "voice", setting.dist, setting.height, gain) }
+    end
     if kind == KIND_DREAD then return _play_dread(item, row, gain) end
     if kind == KIND_CHANNEL and row.is_lua then return _play_lua_channel(item, row, gain) end
     if kind == KIND_CHANNEL then return _play_bed_channel(item, row, gain) end
