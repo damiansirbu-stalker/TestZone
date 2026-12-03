@@ -458,11 +458,13 @@ local function _load_row_sources(row)
     return copied, failed
 end
 
---- A row's play setting, the text after a tab: "as voice", "as dread <category>", "as <channel>" or "3d <distance m> [h<height m>]", else nil.
+--- A row's play setting, the text after a tab: "as voice", "as dread <category>", "as bed <channel>", "as <channel>" or "3d <m> [h<m>]", else nil.
 local function _parse_play_setting(text)
     if text:lower():match("^as%s+voice") then return VOICE_PLAY end
     local category = text:lower():match("^as%s+dread%s+(%S+)")
     if category then return { dread = category } end
+    local bed = text:lower():match("^as%s+bed%s+(%S+)")
+    if bed then return { channel = bed, bed = true } end
     local channel = text:lower():match("^as%s+(%S+)")
     if channel then return { channel = channel } end
     local dist = tonumber(text:lower():match("^3d%s+([%d%.]+)"))
@@ -618,14 +620,11 @@ local function _play_as(item, play, gain)
         if rows and rows[1] then return _play_dread(item, rows[1], gain) end
         return nil, { volume = gain, text = "as dread " .. play.dread .. ": no such category loaded" }
     end
-    for i = 1, #_channel_rows do
-        local row = _channel_rows[i]
-        if row.record.name:lower() == play.channel then
-            if row.is_bed then return _play_bed_channel(item, row, gain) end
-            return _play_lua_channel(item, row, gain)
-        end
-    end
-    return nil, { volume = gain, text = "as " .. play.channel .. ": no such channel loaded" }
+    local record = xsound.get_channel_index().channels[play.channel]
+    if not record then return nil, { volume = gain, text = "as " .. play.channel .. ": no such channel" } end
+    local row = { record = record }
+    if play.bed then return _play_bed_channel(item, row, gain) end
+    return _play_lua_channel(item, row, gain)
 end
 
 --- One play the way the item's producer plays it; the roll comes back for the screen and the notes line.

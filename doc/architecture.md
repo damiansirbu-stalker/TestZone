@@ -89,7 +89,7 @@ Layout:
 - A list box is sized only in XML. Its scrollbar is placed once, when the list is built.
 - A tool reopens where it closed: its view, selected row and scroll, kept in the script until the Lua state is rebuilt, which a save load and a level change both do. SoundTool rebuilds an open pool from its recipe, which copies its outside files again.
 - A tool reads playlists: a `.txt` of one item per line or a `.tsv` whose first column is the item, a `;` line a comment.
-  In SoundTool a tab after the item starts its play setting, which `game` plays: `as <channel>` through that channel's play, `as dread <category>` through the director's, `as voice` as an NPC line, `3d <m> h<m>` at a fixed spot. A bed channel the current level does not play plays as a call. An absolute path to a file the game loads plays as that game file.
+  In SoundTool a tab after the item starts its play setting, which `game` plays: `as <channel>` through that channel's play, `as bed <channel>` through the engine's bed roll, `as dread <category>` through the director's, `as voice` as an NPC line, `3d <m> h<m>` at a fixed spot. A channel another mod switches off still plays by its own settings. An absolute path to a file the game loads plays as that game file.
   `[browse files]` at the root opens the logs folder, and `..` climbs to the drive list, through `tz_ui.get_browse_rows()`.
   AnimationTool lists `.tsv` and `.txt` files, SoundTool `.txt` and its folders of `.ogg`.
   The list's first line is the path box, which shows where the list is. A folder or playlist pasted over it opens on Enter, through `tz_ui.parse_path()`, which drops the quotes of Explorer's "Copy as path".
