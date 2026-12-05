@@ -73,7 +73,7 @@ local WEAPONS = {
 
 -- show_commands catalog: group, param-name signature, and a runnable example per command; getfenv lists any missing here.
 local CATALOG = {
-    { "combat", "start_arena",       "count, dist, shuffle", "16, 45, 90" },
+    { "combat", "start_arena",       "count, dist, shuffle, gun", '16, 45, 90, "rifle"' },
     { "combat", "stop_arena",        "",                     "" },
     { "combat", "spawn_mutant",      "species, count, dist", '"boar", 3' },
     { "combat", "clear_mutants",     "",                     "" },
@@ -205,7 +205,7 @@ local ARENA_GEAR_PROFILES = {
 local _arena = { on = false, want = 0, dist = 0, shuffle_sec = 0, shuffle_at = 0,
                  center_lvid = nil, center_pos = nil, gvid = nil, side_dir = 0,
                  side_a = nil, side_b = nil, band = nil, first = "b", hold_at = nil, round = 0, gap_logged = false,
-                 pools = {}, gear = {}, spawn_q = {}, outfit_q = {}, spawned = {} }
+                 pools = {}, gear = {}, spawn_q = {}, outfit_q = {}, spawned = {}, gun = nil }
 
 local _lifepump = { on = false, threshold = LIFEPUMP_THRESHOLD, damp = LIFEPUMP_DAMP, topups = 0 }
 
@@ -443,7 +443,7 @@ local function _apply_arena_outfit(id, rec)
     local heal = HEAL_KEPT
     if health.split_heal then heal = (math_random() < 0.5) and HEAL_MEDKIT or HEAL_NONE end
     local removed = _remove_carried_items(id, heal == HEAL_NONE)
-    local gun_key = ARENA_GUNS[math_random(#ARENA_GUNS)]
+    local gun_key = _arena.gun or ARENA_GUNS[math_random(#ARENA_GUNS)]
     local kit = ARENA_KITS[gun_key]
     local gun = xinventory.create_item(kit[1], id)
     for _ = 1, AMMO_BOXES do xinventory.create_item(kit[2], id) end
@@ -989,11 +989,14 @@ function clear_npcs(radius)
 end
 
 --- Keep count combatants fighting half against half on a ring, a new hostile faction pair and range band every shuffle seconds (default 90, 0 = off).
---- Each combatant is outfitted on coming online: a random kit gun, AP ammo, an attachment, a gear profile, and a health band, logged to testzone_arena.log.
-function start_arena(count, dist, shuffle)
+--- Each combatant is outfitted on coming online: a kit gun of the class gun names (else rolled), AP ammo, an attachment, gear and a health band.
+--- @param gun string|nil one of ARENA_GUNS, for an equal-weapons fight
+function start_arena(count, dist, shuffle, gun)
     local actor = db.actor
     if not actor then return _show_tip("Not in game") end
     if not count or count < 2 then return _show_tip("arena: pass a count like start_arena(16)") end
+    if gun ~= nil and not ARENA_KITS[gun] then return _show_tip("arena: gun is one of " .. table_concat(ARENA_GUNS, ", ")) end
+    _arena.gun = gun
     if _arena.on then log.info("[RESTART] released=%d", _release_arena()) end
     _arena.pools = _build_arena_pools()
     if #_arena.pools < 2 then return _show_tip("arena: fewer than 2 faction pools") end
@@ -1015,7 +1018,7 @@ function start_arena(count, dist, shuffle)
     RemoveTimeEvent("tz_arena", "drain")
     CreateTimeEvent("tz_arena", "tick", 1, _update_arena)
     CreateTimeEvent("tz_arena", "drain", ARENA_DRAIN_SEC, _run_arena_drain)
-    log.info("[START] count=%d dist=%d shuffle=%d pools=%d", count, _arena.dist, _arena.shuffle_sec, #_arena.pools)
+    log.info("[START] count=%d dist=%d shuffle=%d pools=%d gun=%s", count, _arena.dist, _arena.shuffle_sec, #_arena.pools, gun or "random")
     _show_tip(string_format("arena: %d combatants @%dm", count, _arena.dist))
 end
 
