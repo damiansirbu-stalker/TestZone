@@ -989,12 +989,13 @@ function tz_movie_tool_wnd:select_next_weather()
 end
 
 --- The window closes, the screenshot runs a moment later so the window is not in it, then a check of the folder says whether a file came.
+--- The command carries an argument because a bare one only prints its status (XR_IOConsole.cpp:732-744); normal mode ignores the name.
 function tz_movie_tool_wnd:run_screenshot()
     self:hide()
     local folder = getFS():update_path("$screenshots$", ""):gsub("\\$", "")
     local _, before = xfs.read_disk_entries(folder)
     CreateTimeEvent("tz_movie_tool", "screenshot", 0.2, function()
-        get_console():execute("screenshot")
+        get_console():execute("screenshot tz")
         CreateTimeEvent("tz_movie_tool", "screenshot_check", 1, function()
             local _, after = xfs.read_disk_entries(folder)
             _log_status(#after > #before and ("screenshot saved in " .. folder) or "screenshot failed: the game wrote no file")
