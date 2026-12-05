@@ -93,6 +93,9 @@ local CATALOG = {
     { "warp",   "teleport_to_stash", "",                     "" },
     { "unlock", "enable_north",      "",                     "" },
     { "unlock", "enable_travel",     "",                     "" },
+    { "view",   "write_screenshot",  "",                     "" },
+    { "actor",  "start_actor_ignore", "",                    "" },
+    { "actor",  "stop_actor_ignore", "",                     "" },
     { "help",   "show_commands",     "",                     "" },
 }
 
@@ -208,6 +211,8 @@ local _arena = { on = false, want = 0, dist = 0, shuffle_sec = 0, shuffle_at = 0
                  pools = {}, gear = {}, spawn_q = {}, outfit_q = {}, spawned = {}, gun = nil }
 
 local _lifepump = { on = false, threshold = LIFEPUMP_THRESHOLD, damp = LIFEPUMP_DAMP, topups = 0 }
+
+local _actor_ignore_n = 0
 
 local _drive = { on = false, mode = DRIVE_MODE_STAND, anchor = nil, radius = 0, period = 0, start_at = 0 }
 local _drive_v = vector()
@@ -907,6 +912,29 @@ local function _start_saved_stroll()
     _run_stroll_stop()
 end
 
+-- Every stalker that asks whether the player is an enemy gets no, through vanilla's override flags (xr_combat_ignore.script:84-87).
+local function _apply_actor_ignore(_, enemy, flags)
+    if enemy and db.actor and enemy:id() == db.actor:id() then
+        flags.override = true
+        flags.result = false
+    end
+end
+
+--- Write a screenshot of the frame now and return its path, so a remote session can open the image; the game writes it inside the command.
+--- @return string|nil the new file under $screenshots$, or nil when the game wrote none
+function write_screenshot()
+    local folder = (getFS():update_path("$screenshots$", ""):gsub("[/\\]$", ""))
+    local _, before = xfs.read_disk_entries(folder)
+    local seen = {}
+    for i = 1, #before do seen[before[i]] = true end
+    get_console():execute("screenshot tz")
+    local _, after = xfs.read_disk_entries(folder)
+    for i = 1, #after do
+        if not seen[after[i]] then return folder .. "\\" .. after[i] end
+    end
+    return nil
+end
+
 --- Give the actor a keyed kit; guns include ammo, or use the money and rank keys, or a raw item section.
 function add_kit(what, amount)
     local actor = db.actor
@@ -1063,6 +1091,19 @@ function stop_mutant_arena()
     _marena.on = false
     RemoveTimeEvent("tz_marena", "tick")
     clear_mutants()
+end
+
+--- Keep every stalker from taking the player as an enemy until the matching stop; holders count, so MovieTool's film and a probe can share it.
+function start_actor_ignore()
+    _actor_ignore_n = _actor_ignore_n + 1
+    if _actor_ignore_n == 1 then RegisterScriptCallback("on_enemy_eval", _apply_actor_ignore) end
+end
+
+--- Release one hold of start_actor_ignore; the last release lets stalkers take the player as an enemy again.
+function stop_actor_ignore()
+    if _actor_ignore_n == 0 then return end
+    _actor_ignore_n = _actor_ignore_n - 1
+    if _actor_ignore_n == 0 then UnregisterScriptCallback("on_enemy_eval", _apply_actor_ignore) end
 end
 
 --- Keep the tester alive: pin health/power/bleeding/radiation/psy_health every frame and damp each hit.

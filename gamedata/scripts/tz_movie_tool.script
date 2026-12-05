@@ -175,14 +175,6 @@ local function _find_head_bone(obj)
     return nil
 end
 
---- While filming, every NPC that asks whether the player is an enemy gets no (xr_combat_ignore.script:84-87).
-local function _apply_actor_veto(_, enemy, flags)
-    if enemy and db.actor and enemy:id() == db.actor:id() then
-        flags.override = true
-        flags.result = false
-    end
-end
-
 --- Film: the HUD and weapon hidden, god mode on, and no NPC takes the player as an enemy.
 local function _start_film()
     if _film or not db.actor then return end
@@ -192,13 +184,13 @@ local function _start_film()
     console:execute(CMD_HUD .. " 0")
     show_all_ui(false)
     db.actor:hide_weapon()
-    RegisterScriptCallback("on_enemy_eval", _apply_actor_veto)
+    tz_commands.start_actor_ignore()
     log.info("[FILM] on")
 end
 
 local function _stop_film()
     if not _film then return end
-    UnregisterScriptCallback("on_enemy_eval", _apply_actor_veto)
+    tz_commands.stop_actor_ignore()
     local console = get_console()
     console:execute(CMD_GOD .. (_film.god and " on" or " off"))
     console:execute(CMD_HUD .. (_film.hud and " 1" or " 0"))
