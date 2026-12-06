@@ -73,7 +73,8 @@ Saved game state and the target mods stay as the tool found them.
 - A review tool leaves saved game state untouched. MovieTool's scene keys change the world on purpose: hour + moves the clock and weather sets the weather.
 - A tool stops only the plays it started. SoundTool stops its handles and leaves every other sound playing.
 - `on_key_press` fires before the UI takes the key. `Check_UI()` guards every open path, and a key typed into a note box opens no second window.
-- A tool logs to `testzone.log` under its logger. A trace writes a separate file.
+- A tool logs to `testzone.log` under its logger. A trace writes a separate file: `testzone_remote.log` (the remote), `testzone_sound_trace.log` (Sound trace),
+  `testzone_arena.log` and `testzone_stroll.log` (the arena and stroll commands), `testzone_movie.log` (MovieTool), `testzone_perception.log` (Perception), `testzone_loadgen.log` (the load generator).
 - An MCM key carries its feature's prefix: `geo_`, `soundtool_`, `movie_`, `perception_`, `profiler_`, `remote_`. A key with no prefix sits on the main tab.
 - The remote runs code from a folder. It starts only with `-dbg`, a level loaded and the Remote switch on, and it never moves into xlibs.
 - A reload refuses a module that declares a class, one an unlocalizer rewrites, and any module while `lua_use_functor_cache` is on, since each would keep old code running.
@@ -171,7 +172,7 @@ Each MCM tab is one component, in tab order.
   Prev and next step through the target's squad, or to the nearest creature when it is alone. Squad jumps to the next squad's leader.
   Screenshot checks the screenshots folder after the shot and says whether the game saved a file.
   `hud_draw 0` leaves a mod's custom statics and render dialogs drawn, since `CUIGameCustom::Render` draws them unconditionally (xray `UIGameCustom.cpp:90-119`).
-- Remote holds the switch for the folder spool, written to `testzone_remote.log`. `stalker-manager.sh testzone-send` is its outside half.
 - Sound trace logs every play of the soundscape with its channel, distance, loudness, map and weather to `testzone_sound_trace.log`.
   Its `vol_eff` and `vol_music` fields are the console sliders from 2026-11-27, and earlier logs hold the script multipliers under the same names.
+- Remote holds the switch for the folder spool, written to `testzone_remote.log`. `stalker-manager.sh testzone-send` is its outside half.
 - Development sets the log level and flush for every logger in `TZ_LOGGERS` and resets every option.
