@@ -67,6 +67,7 @@ GeoTool:
   A window on a key you bind, with your position and every place check live at your spot
   The checks: nearest smart terrain and base owner, the indoor, roof and underground tests, emission and shelter cover, rain and sky light
   A note saves the spot and every reading to the GeoTool file of this game run
+  A ring on the ground at a radius you type and a distance under the crosshair show how far an area reaches
 SoundTool:
   A window on End that plays channels, dread categories, NPC voice and any .ogg on disk
   It plays a sound the way the game code that owns it does, or at the ear or a set distance, with its loudness and falloff

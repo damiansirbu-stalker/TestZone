@@ -28,6 +28,7 @@
     - Added GeoTool. Its open key shows your position in a dosimeter's digits and every place check, live while the window is open.
       The checks are the nearest smart terrain and base owner, the indoor, roof and underground tests, emission and shelter cover, rain and sky light.
       A note saves the spot with every reading to the GeoTool file of the game run, and the text says when a check reads the spot wrong.
+      A ring on the ground at a radius you type, and a distance under the crosshair, show how far an area reaches.
 
   SoundTool
     - Added SoundTool on End. It plays the game's channels, DiegeticDread categories, NPC voice and any .ogg on disk, and writes good, bad and your notes on the selected sound to the SoundTool file of the game run.

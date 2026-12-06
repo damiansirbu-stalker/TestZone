@@ -1,7 +1,8 @@
 --- tz_geo_tool: GeoTool - every place check live at your spot, and notes with the position and the readings, into one file. Settings in MCM TestZone > GeoTool.
 
 local string_format, table_concat = string.format, table.concat
-local tostring, ipairs, math_floor, math_abs = tostring, ipairs, math.floor, math.abs
+local tostring, tonumber, ipairs, math_floor, math_abs = tostring, tonumber, ipairs, math.floor, math.abs
+local math_min, math_max, math_cos, math_sin, math_pi = math.min, math.max, math.cos, math.sin, math.pi
 local os_date, RegisterScriptCallback = os.date, RegisterScriptCallback
 
 -- The prefix of this tool's file per game run in the logs folder (tz_ui.write_line).
@@ -23,13 +24,30 @@ local WALL_NEAR, BASE_OWNER_RADIUS = 5, 80
 local AXES, AXIS_DIGITS, AXIS_MAX = 3, 4, 9999
 -- Decor the window draws and never touches again: the panel frame, the screens' rim and glass.
 local DECOR = { statics = { "hdr_tool", "scr_position_rim", "scr_position_glass", "lbl_axis_1", "lbl_axis_2", "lbl_axis_3",
-    "scr_readings_rim", "scr_readings_glass", "scr_note_rim", "scr_note_glass", "note_plus_h", "note_plus_v",
-    "scr_feed_rim", "scr_feed_glass" } }
+    "scr_readings_rim", "scr_readings_glass", "scr_radius_rim", "scr_radius_glass", "lbl_radius_unit", "scr_note_rim", "scr_note_glass",
+    "note_plus_h", "note_plus_v", "scr_feed_rim", "scr_feed_glass" } }
+
+-- The ring: default and limits of its radius in metres, a point every RING_SPACING m, lifted RING_LIFT m so the line clears the grass.
+local RING_RADIUS_DEFAULT, RING_RADIUS_MIN, RING_RADIUS_MAX = 25, 5, 100
+local RING_SPACING, RING_LIFT = 1.5, 0.15
+-- Where a point off the walking grid casts its ray down from, above the ring's centre, and how far the ray reaches.
+local RING_RAY_UP, RING_RAY_RANGE = 3, 30
+-- GeoTool's block of debug line ids, one per ring point; a 100 m ring needs 419.
+local RING_ID_BASE = 61000
+local RING_COLOR = fcolor():set(1, 0.6, 0.1, 1)
+-- The walking grid's id for no cell at a spot, u32 -1 (xray level_graph.cpp:280).
+local INVALID_VERTEX = 4294967295
+-- The crosshair readout's refresh period in seconds.
+local RANGE_PERIOD = 0.1
+local CMD_HUD = "hud_draw"
 
 local _readings = {}
 local _feed = {}
 local _box = nil
 local _live_on = false
+local _ring = nil
+local _radius = RING_RADIUS_DEFAULT
+local _range = nil
 
 local function _get_setting(key)
     return tz_mcm.get_config("geo_" .. key)
@@ -144,6 +162,75 @@ local function _write_record(kind, payload)
     return true
 end
 
+--- The ground under x, z: the walking grid's cell there, else a short ray down from above the ring's centre; nil when neither finds ground.
+local function _find_ground_y(x, z, center_y)
+    local probe = vector():set(x, center_y, z)
+    local vertex = level.vertex_id(probe)
+    if vertex ~= INVALID_VERTEX then return level.vertex_position(vertex).y end
+    probe.y = center_y + RING_RAY_UP
+    local dist = _get_ray_distance(probe, vector():set(0, -1, 0), RING_RAY_RANGE)
+    return dist and probe.y - dist
+end
+
+local function _clear_ring()
+    if not _ring then return end
+    for i = 1, #_ring.ids do debug_render.remove_object(_ring.ids[i]) end
+    _ring = nil
+end
+
+local function _add_ring_line(id, point_a, point_b)
+    local line = debug_render.add_object(id, DBG_ScriptObject.line):cast_dbg_line()
+    line.point_a, line.point_b, line.color, line.visible = point_a, point_b, RING_COLOR, true
+end
+
+--- The ring at radius around center, each point on the ground and a gap where none is found; false when the exe draws no lines.
+local function _render_ring(center, radius)
+    _clear_ring()
+    if not (debug_render and debug_render.add_object) then return false end
+    local count = math_floor(2 * math_pi * radius / RING_SPACING + 0.5)
+    local ids, prev, point, has_prev = {}, vector(), vector(), false
+    for i = 0, count do
+        local angle = i / count * 2 * math_pi
+        local x, z = center.x + radius * math_cos(angle), center.z + radius * math_sin(angle)
+        local ground_y = _find_ground_y(x, z, center.y)
+        if ground_y then point:set(x, ground_y + RING_LIFT, z) end
+        if ground_y and has_prev then
+            ids[#ids + 1] = RING_ID_BASE + i
+            _add_ring_line(RING_ID_BASE + i, prev, point)
+        end
+        if ground_y then prev:set(point) end
+        has_prev = ground_y ~= nil
+    end
+    _ring = { center = vector():set(center), radius = radius, ids = ids }
+    return true
+end
+
+--- One readout tick: the crosshair's distance, or a dash when the pick hits nothing in reach; hidden while the HUD is off, as MovieTool's film sets it.
+local function _update_range()
+    if not _range then return true end
+    ResetTimeEvent(EV, "range", RANGE_PERIOD)
+    local text = _range.ui.range_text
+    local is_hud_on = get_console():get_bool(CMD_HUD)
+    text:Show(is_hud_on)
+    if not is_hud_on then return false end
+    local dist = level.get_target_dist and level.get_target_dist() or 0
+    text:TextControl():SetText(dist > 0 and string_format("%.0f m", dist) or "-")
+    return false
+end
+
+local function _set_range(is_on)
+    local hud = get_hud()
+    if is_on and not _range and hud then
+        _range = tz_geo_range_wnd()
+        hud:AddDialogToRender(_range)
+        CreateTimeEvent(EV, "range", 0, _update_range)
+    elseif not is_on and _range then
+        RemoveTimeEvent(EV, "range")
+        if hud then hud:RemoveDialogToRender(_range) end
+        _range = nil
+    end
+end
+
 --- One live tick for the open window; it re-arms first and stops once the window closes.
 --- Time events keep running while a dialog is open (tz_anim.script:205, tested with its window open).
 local function _update_live()
@@ -185,7 +272,18 @@ end
 local function _on_actor_destroy()
     RemoveTimeEvent(EV, "live")
     _live_on = false
+    _set_range(false)
+    _clear_ring()
     Unregister_UI("tz_geo_tool_wnd")
+end
+
+class "tz_geo_range_wnd" (CUIScriptWnd)
+
+function tz_geo_range_wnd:__init() super()
+    self:SetWndRect(Frect():set(0, 0, 1024, 768))
+    local xml = CScriptXmlInit()
+    xml:ParseFile("tz_geo_tool.xml")
+    self.ui = xcui.build(xml, self, { { kind = "static", names = { "range_text" } } })
 end
 
 class "tz_geo_tool_wnd" (CUIScriptWnd)
@@ -215,8 +313,9 @@ function tz_geo_tool_wnd:get_layout()
         { kind = "text", names = xcui.get_names("reading_value_", #CHECK_ORDER) },
         { kind = "static", names = { "lamp_green", "lamp_red" } },
         { kind = "text", names = { "note_tint" } },
-        { kind = "edit", names = { "note" } },
-        { kind = "button", names = { "btn_note", "btn_help" } },
+        { kind = "edit", names = { "note", "box_radius" } },
+        { kind = "button", names = { "btn_note", "btn_help", "btn_ring", "btn_range" } },
+        { kind = "static", names = { "lit_ring", "lit_range" } },
         { kind = "text", names = xcui.get_names("feed_row_", FEED_MAX) },
     }
 end
@@ -226,8 +325,9 @@ function tz_geo_tool_wnd:init_controls()
     xml:ParseFile("tz_geo_tool.xml")
     local ui = xcui.build(xml, self, self:get_layout())
     self.ui = ui
-    self.lbl_where, self.note = ui.lbl_where, ui.note
+    self.lbl_where, self.note, self.box_radius = ui.lbl_where, ui.note, ui.box_radius
     ui.note_tint:SetText(" ")
+    self.box_radius:SetText(tostring(_radius))
     self.reading_names = xcui.get_controls(ui, xcui.get_names("reading_name_", #CHECK_ORDER))
     self.reading_values = xcui.get_controls(ui, xcui.get_names("reading_value_", #CHECK_ORDER))
     self.feed_rows = xcui.get_controls(ui, xcui.get_names("feed_row_", FEED_MAX))
@@ -241,6 +341,33 @@ end
 function tz_geo_tool_wnd:init_callbacks()
     self:AddCallback("btn_note", ui_events.BUTTON_CLICKED, self.add_note, self)
     self:AddCallback("btn_help", ui_events.BUTTON_CLICKED, self.show_help, self)
+    self:AddCallback("btn_ring", ui_events.BUTTON_CLICKED, self.select_ring, self)
+    self:AddCallback("btn_range", ui_events.BUTTON_CLICKED, self.select_range, self)
+    self:AddCallback("box_radius", ui_events.EDIT_TEXT_COMMIT, self.set_radius, self)
+end
+
+--- The ring on or off; it is drawn around where the player stands.
+function tz_geo_tool_wnd:select_ring()
+    if _ring then
+        _clear_ring()
+    elseif db.actor and not _render_ring(db.actor:position(), _radius) then
+        xcui.push_line(_feed, "this exe draws no lines", FEED_MAX, FEED_CHARS)
+    end
+    self:render()
+end
+
+function tz_geo_tool_wnd:select_range()
+    _set_range(not _range)
+    self:render()
+end
+
+--- The typed radius, kept within the limits; a lit ring redraws at it around the same centre.
+function tz_geo_tool_wnd:set_radius()
+    local value = tonumber(self.box_radius:GetText())
+    if value then _radius = math_max(RING_RADIUS_MIN, math_min(RING_RADIUS_MAX, math_floor(value + 0.5))) end
+    self.box_radius:SetText(tostring(_radius))
+    if _ring then _render_ring(_ring.center, _radius) end
+    self:render()
 end
 
 function tz_geo_tool_wnd:show_help()
@@ -277,6 +404,8 @@ function tz_geo_tool_wnd:render()
         self.reading_values[i]:SetText(data and data.reading or "")
     end
     xcui.set_lines(self.feed_rows, _feed)
+    self.ui.lit_ring:Show(_ring ~= nil)
+    self.ui.lit_range:Show(_range ~= nil)
     tz_ui.render_lamps(self.ui, _live_on)
 end
 
@@ -299,6 +428,10 @@ function add_note(text)
     if not db.actor then return end
     _update_readings(db.actor:position())
     local readings = _format_readings()
+    if _ring then
+        local center = _ring.center
+        readings = string_format("%s; ring=%d m at %.2f %.2f %.2f", readings, _ring.radius, center.x, center.y, center.z)
+    end
     _write_record("NOTE", (text and text ~= "") and ("note=" .. text .. "; " .. readings) or readings)
 end
 

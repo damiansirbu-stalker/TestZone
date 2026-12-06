@@ -1,12 +1,12 @@
 <!-- GeoTool, drawn in true 4:3 units and docked to the left edge. The _16 and _21 files are generated from this one; edit only this file. -->
 <w anchor="left">
 	<main x="0" y="0" width="1024" height="768"/>
-	<panel_outer x="11" y="16" width="301" height="418" stretch="1"><texture r="12" g="12" b="12" a="255">ui_inGame2_white_rect</texture></panel_outer>
-	<panel_body x="12" y="17" width="299" height="416" stretch="1"><texture r="40" g="41" b="40" a="255">ui_inGame2_white_rect</texture></panel_body>
+	<panel_outer x="11" y="16" width="301" height="456" stretch="1"><texture r="12" g="12" b="12" a="255">ui_inGame2_white_rect</texture></panel_outer>
+	<panel_body x="12" y="17" width="299" height="454" stretch="1"><texture r="40" g="41" b="40" a="255">ui_inGame2_white_rect</texture></panel_body>
 	<panel_light_t x="12" y="17" width="299" height="1" stretch="1"><texture r="92" g="93" b="90" a="255">ui_inGame2_white_rect</texture></panel_light_t>
-	<panel_light_l x="12" y="17" width="1" height="416" stretch="1"><texture r="92" g="93" b="90" a="255">ui_inGame2_white_rect</texture></panel_light_l>
-	<panel_shade_b x="12" y="431" width="299" height="2" stretch="1"><texture r="20" g="20" b="20" a="255">ui_inGame2_white_rect</texture></panel_shade_b>
-	<panel_shade_r x="309" y="17" width="2" height="416" stretch="1"><texture r="20" g="20" b="20" a="255">ui_inGame2_white_rect</texture></panel_shade_r>
+	<panel_light_l x="12" y="17" width="1" height="454" stretch="1"><texture r="92" g="93" b="90" a="255">ui_inGame2_white_rect</texture></panel_light_l>
+	<panel_shade_b x="12" y="469" width="299" height="2" stretch="1"><texture r="20" g="20" b="20" a="255">ui_inGame2_white_rect</texture></panel_shade_b>
+	<panel_shade_r x="309" y="17" width="2" height="454" stretch="1"><texture r="20" g="20" b="20" a="255">ui_inGame2_white_rect</texture></panel_shade_r>
 	<hdr_tool x="27" y="28" width="200" height="20"><text font="letterica18" align="l" vert_align="c" r="200" g="170" b="120">GeoTool</text></hdr_tool>
 	<lamp_green x="207" y="30" width="18" height="18" stretch="1"><texture>tz_lamp_green</texture></lamp_green>
 	<lamp_red x="231" y="30" width="18" height="18" stretch="1"><texture>tz_lamp_red</texture></lamp_red>
@@ -59,21 +59,34 @@
 	<reading_name_10 x="33" y="296" width="100" height="17"><text font="letterica16" align="l" vert_align="c" r="92" g="106" b="74"></text></reading_name_10>
 	<reading_value_10 x="137" y="296" width="155" height="17"><text font="letterica16" align="l" vert_align="c" r="28" g="36" b="24"></text></reading_value_10>
 
+	<!-- RANGE: ring draws a circle on the ground around you at the radius in the box, range shows the crosshair's distance; each lights its diode. -->
+	<btn_ring x="27" y="328" width="80" height="30" frame_mode="1"><texture>tz_rkey_start</texture><text font="letterica16" align="c" vert_align="c" r="175" g="180" b="190">ring</text></btn_ring>
+	<lit_ring x="34" y="339" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_ring>
+	<scr_radius_rim x="111" y="328" width="60" height="29" stretch="1"><texture r="50" g="50" b="50" a="255">ui_inGame2_white_rect</texture></scr_radius_rim>
+	<scr_radius_glass x="112.5" y="329.5" width="57" height="26" stretch="1"><texture r="20" g="23" b="27" a="255">ui_inGame2_white_rect</texture></scr_radius_glass>
+	<box_radius x="111" y="328" width="60" height="29"><text x="8" font="letterica16" vert_align="c" align="l" r="190" g="190" b="186"/></box_radius>
+	<lbl_radius_unit x="175" y="328" width="16" height="29"><text font="letterica16" align="l" vert_align="c" r="175" g="180" b="190">m</text></lbl_radius_unit>
+	<btn_range x="216" y="328" width="80" height="30" frame_mode="1"><texture>tz_rkey_end</texture><text font="letterica16" align="c" vert_align="c" r="175" g="180" b="190">range</text></btn_range>
+	<lit_range x="223" y="339" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_range>
+
 	<!-- NOTE: the typed text, saved with the spot and every reading. -->
-	<scr_note_rim x="27" y="328" width="221" height="29" stretch="1"><texture r="50" g="50" b="50" a="255">ui_inGame2_white_rect</texture></scr_note_rim>
-	<scr_note_glass x="28.5" y="329.5" width="218" height="26" stretch="1"><texture r="20" g="23" b="27" a="255">ui_inGame2_white_rect</texture></scr_note_glass>
+	<scr_note_rim x="27" y="366" width="221" height="29" stretch="1"><texture r="50" g="50" b="50" a="255">ui_inGame2_white_rect</texture></scr_note_rim>
+	<scr_note_glass x="28.5" y="367.5" width="218" height="26" stretch="1"><texture r="20" g="23" b="27" a="255">ui_inGame2_white_rect</texture></scr_note_glass>
 	<!-- An empty edit box draws its cursor in the font's last colour (xray UILines.cpp:392-396, UICustomEdit.cpp:251-259); this one-space text, drawn just before it, makes that colour light. -->
-	<note_tint x="27" y="328" width="221" height="29"><text font="letterica16" r="190" g="190" b="186"/></note_tint>
-	<note x="27" y="328" width="221" height="29"><text x="8" font="letterica16" vert_align="c" align="l" r="190" g="190" b="186"/></note>
-	<note_plus_h x="270" y="342" width="12" height="2" stretch="1"><texture r="175" g="180" b="190" a="255">ui_inGame2_white_rect</texture></note_plus_h>
-	<note_plus_v x="275" y="337" width="2" height="12" stretch="1"><texture r="175" g="180" b="190" a="255">ui_inGame2_white_rect</texture></note_plus_v>
-	<btn_note x="256" y="328" width="40" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_note>
+	<note_tint x="27" y="366" width="221" height="29"><text font="letterica16" r="190" g="190" b="186"/></note_tint>
+	<note x="27" y="366" width="221" height="29"><text x="8" font="letterica16" vert_align="c" align="l" r="190" g="190" b="186"/></note>
+	<note_plus_h x="270" y="380" width="12" height="2" stretch="1"><texture r="175" g="180" b="190" a="255">ui_inGame2_white_rect</texture></note_plus_h>
+	<note_plus_v x="275" y="375" width="2" height="12" stretch="1"><texture r="175" g="180" b="190" a="255">ui_inGame2_white_rect</texture></note_plus_v>
+	<btn_note x="256" y="366" width="40" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_note>
 
 	<!-- LAST LINES: the newest records written to this game run's GeoTool file. -->
-	<scr_feed_rim x="27" y="370" width="269" height="46" stretch="1"><texture r="50" g="50" b="50" a="255">ui_inGame2_white_rect</texture></scr_feed_rim>
-	<scr_feed_glass x="28.5" y="371.5" width="266" height="43" stretch="1"><texture r="112" g="130" b="88" a="255">ui_inGame2_white_rect</texture></scr_feed_glass>
-	<feed_row_1 x="33" y="373" width="257" height="20"><text font="letterica16" align="l" vert_align="c" r="28" g="36" b="24"></text></feed_row_1>
-	<feed_row_2 x="33" y="393" width="257" height="20"><text font="letterica16" align="l" vert_align="c" r="28" g="36" b="24"></text></feed_row_2>
+	<scr_feed_rim x="27" y="408" width="269" height="46" stretch="1"><texture r="50" g="50" b="50" a="255">ui_inGame2_white_rect</texture></scr_feed_rim>
+	<scr_feed_glass x="28.5" y="409.5" width="266" height="43" stretch="1"><texture r="112" g="130" b="88" a="255">ui_inGame2_white_rect</texture></scr_feed_glass>
+	<feed_row_1 x="33" y="411" width="257" height="20"><text font="letterica16" align="l" vert_align="c" r="28" g="36" b="24"></text></feed_row_1>
+	<feed_row_2 x="33" y="431" width="257" height="20"><text font="letterica16" align="l" vert_align="c" r="28" g="36" b="24"></text></feed_row_2>
+
+	<!-- RANGE READOUT: the crosshair's distance just under the screen centre, drawn on the HUD while range is lit. -->
+	<range_text anchor="center" x="432" y="398" width="160" height="22"><text font="letterica18" align="c" vert_align="c" r="235" g="235" b="230"></text></range_text>
 
 	<!-- HELP: the manual page the info key opens; tz_help sets the box height and moves Close under the text. -->
 	<help_background anchor="center" x="232" y="134" width="560" height="300" stretch="1"><texture r="20" g="23" b="27">ui_inGame2_white_rect</texture></help_background>

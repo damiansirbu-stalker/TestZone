@@ -134,6 +134,11 @@ Each MCM tab is one component, in tab order.
 - Perception traces what the stalkers and mutants near the actor hear, see, remember and fear, and whom they pick as enemy.
 - GeoTool holds its key and the refresh period. The window shows the position and every place check, refreshed while it is open.
   A note saves the spot with every reading to the GeoTool file of the run.
+  Ring draws a circle of `debug_render` lines on the ground around the player, one point every 1.5 m, at a radius of 5 to 100 m, 25 by default.
+  Each point sits on the walking grid's cell (`level.vertex_id`, `vertex_position`), else on a short ray down from 3 m above the centre, else the ring leaves a gap, so trees never lift it.
+  Its lines take ids from 61000, at most 419, and go on a toggle, a level change or a load. A 100 m ring costs about 1.8 ms once, measured at 0.2 ms per 48 points.
+  Range is a HUD window showing `level.get_target_dist()` every 0.1 s, a dash when it reads 0, and it hides while `hud_draw` is off, as MovieTool's film sets it.
+  A note made with the ring lit keeps its radius and centre.
 - SoundTool holds its key. The window plays channels, dread categories, voice and any `.ogg` on disk, and writes good, bad or a note for the selected sound to the SoundTool file of the run (`add_verdict`), as AnimationTool does for a motion.
   It names each file's producer, the X-Ray or vanilla code that plays it: a channel, the dread director, a script theme, a thunder strike, an NPC voice or a creature.
   `game` replays a game file the way its producer does, each click its own roll: a channel through xsound's copy of vanilla's channel play, dread through `dd_director.play_sound()`, an actor theme 2D at 0.8.
