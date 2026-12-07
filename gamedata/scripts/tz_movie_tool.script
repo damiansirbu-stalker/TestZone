@@ -585,14 +585,14 @@ local function _find_next_after_death(obj)
     return _find_nearest_fighter(pos, id) or _find_nearest(pos, id, IsStalker(obj)) or _find_nearest(pos, id, nil)
 end
 
---- Kill slow motion: the game runs at KILL_SLOW_SCALE for KILL_SLOW_MS of real time; a pause the user set wins.
+--- Kill slow motion: the game runs at KILL_SLOW_SCALE for KILL_SLOW_MS of real time; a pause Damian set wins.
 local function _start_kill_slow(now)
     if _is_frozen then return end
     _shot.slow_until = now + KILL_SLOW_MS
     get_console():execute(string_format("%s %.3f", CMD_TIME, KILL_SLOW_SCALE))
 end
 
---- The end of kill slow motion: the speed the user set comes back.
+--- The end of kill slow motion: the speed Damian set comes back.
 local function _check_kill_slow(now)
     if not (_shot.slow_until and now >= _shot.slow_until) then return end
     _shot.slow_until = nil

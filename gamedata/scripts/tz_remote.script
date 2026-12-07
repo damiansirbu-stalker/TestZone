@@ -104,7 +104,7 @@ local function _format_values(count, values)
 end
 
 --- Compile and run one dropped file under xpcall, with a started record first and the result after.
---- @novalidate(security.dynamic_code, reason:"the dev inbox runs files the user drops in appdata, gated on -dbg and the Remote switch")
+--- @novalidate(security.dynamic_code, reason:"the dev inbox runs files Damian drops in appdata, gated on -dbg and the Remote switch")
 local function _run_text(name, text)
     _write_result(name, STATUS_STARTED, "")
     local chunk, compile_error = loadstring(text, "@" .. name .. LUA_EXT)
