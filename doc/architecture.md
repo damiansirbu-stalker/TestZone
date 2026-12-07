@@ -1,12 +1,12 @@
 # TestZone architecture
 
 TestZone is the development bench for the mod family. It watches engine callbacks, runs scans, traces perception and sound, and hosts the review tools that curate animations, sounds and places.
-The user runs it at the desk. It adds no gameplay, and it ships beside the mods it inspects.
+Damian runs it at the desk. It adds no gameplay, and it ships beside the mods it inspects.
 
 ## Glossary
 
-- A tool is a game UI window the user opens on a key to review content and log a call or note: AnimationTool, GeoTool, SoundTool.
-- A trace is a feature that logs what the game does while the user plays, with a separate MCM tab and log file: the watcher, the perception trace, the sound trace.
+- A tool is a game UI window Damian opens on a key to review content and log a call or note: AnimationTool, GeoTool, SoundTool.
+- A trace is a feature that logs what the game does while Damian plays, with a separate MCM tab and log file: the watcher, the perception trace, the sound trace.
 - A target mod is the mod a tool or trace reaches into, such as the dread mod for SoundTool.
 - A device is the in-game object a tool is drawn as: one kit of vanilla textures with a case, screens, keys and lamps.
 - A base layout is a tool's `configs/ui/<tool>.xml`, drawn in true 4:3 units with `anchor=` on its root.
@@ -20,7 +20,7 @@ Saved game state and the target mods stay as the tool found them.
 
 ## Principles
 
-- Dev-only. A tool or trace serves the user at the desk, and it may reach into a target mod's internals.
+- Dev-only. A tool or trace serves Damian at the desk, and it may reach into a target mod's internals.
 - Guard every reach. A call into a target mod checks that the mod is present first. An absent mod leaves that part of the tool dead.
 - Each feature owns an MCM prefix and tab, a logger in `TZ_LOGGERS`, and an output file.
 - Common code goes to xlibs. File system work is `xfs`, window building is `xcui`, and timers and slicing are `xslice`.
@@ -42,7 +42,7 @@ Saved game state and the target mods stay as the tool found them.
 ## Runtime
 
 - `on_key_press -> <tool>._on_key_press()`: when the key matches the tool's MCM bind, `_try_open()` returns on `Check_UI()`, else it shows the window and calls `Register_UI()`.
-- In a tool window the user picks an item, then plays, steps or tags it. Each tag, call or note appends one line to the tool's file, and the bottom screen shows the last two.
+- In a tool window Damian picks an item, then plays, steps or tags it. Each tag, call or note appends one line to the tool's file, and the bottom screen shows the last two.
 - Esc with no edit box focused closes the window. `hide()` stops what the tool started and calls `Unregister_UI()`.
 - `actor_on_net_destroy` cleans up what a window or trace holds.
 - The stroll is a state machine whose state lives in the save. `start_stroll()` stores the route under `m_data.tz_stroll`, and each stop runs warp, clear, hour, weather, hold.
