@@ -159,6 +159,8 @@ Each MCM tab is one component, in tab order.
   The eyes are read as an offset in the head bone's frame before the hide, because hiding pulls the eye bones in.
   A mutant's model has no eye bones. Its POV is locked to the head with no X-Ray smoothing, above the head top and ahead of the face.
   Rays on the mutant's collision shape find both, and the look alone is eased in Lua.
+  With the window closed, the mouse turns the POV view off the head's look, up to 70 degrees sideways and 45 up or down, at the player's `mouse_sens`.
+  `on_before_mouse_move` returns true for those moves, so the player's own view stays still, and a new target or a stop puts the look back on the head.
   Path flies a Catmull-Rom curve through keys taken from the current view (`device().cam_pos`, `cam_dir`), eased over the whole path; Free is the engine's `demo_record`.
   The player stays put until the target walks past two thirds of the online radius, then rides 10 m above it to keep it online.
   On death, or when a stalker filmed standing goes down in vanilla's wounded state (`xcreature.is_wounded`), the camera holds 1.5 s of real time on the body, and a target gone offline ends the shot.

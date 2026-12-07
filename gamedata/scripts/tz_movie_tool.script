@@ -51,6 +51,8 @@ local TIME_STEPS = { 1, 0.5, 0.25, 0.1 }
 local CHASE_BACK, CHASE_UP, CHASE_AHEAD = 4, 1.8, 3
 -- Chase on a stalker sits over his right shoulder: metres behind, right and up; whom he fights is read again every ENEMY_PERIOD_MS of real time.
 local SHOULDER_BACK, SHOULDER_RIGHT, SHOULDER_UP, ENEMY_PERIOD_MS = 1.8, 0.6, 1.7, 250
+-- POV free look: the mouse turns the view off the head's look by up to these radians, at the player's mouse_sens over the divisor.
+local LOOK_MAX_YAW, LOOK_MAX_PITCH, LOOK_SENS_DIVISOR, CMD_MOUSE_SENS = math.rad(70), math.rad(45), 50, "mouse_sens"
 -- Orbit: radius and height in metres, seconds per lap on real time.
 local ORBIT_RADIUS, ORBIT_UP, ORBIT_LAP_S = 5, 1.6, 20
 -- Where the camera aims on a target: this far above its position.
@@ -340,6 +342,12 @@ local function _update_look(look, target, delta_ms)
     return look:add(vector():set(target):sub(look):mul(alpha)):normalize()
 end
 
+--- The POV look turned by the mouse's free-look offsets.
+local function _apply_free_look(hpb)
+    hpb.x, hpb.y = hpb.x - _shot.look_yaw, hpb.y - _shot.look_pitch
+    return hpb
+end
+
 --- A stalker's camera sits at his own eyes, the midpoint of his model's eye bones, with the engine's smoothing; without eye bones it rides his head top.
 local function _update_stalker_pov(obj, hpb, fwd)
     local pos
@@ -351,7 +359,7 @@ local function _update_stalker_pov(obj, hpb, fwd)
         pos = vector():set(obj:bone_position(_shot.bone_id)):mad(fwd, FORWARD_OFFSET)
         pos.y = pos.y + _shot.top_offset
     end
-    _apply_camera(pos, hpb, _calm)
+    _apply_camera(pos, _apply_free_look(hpb), _calm)
 end
 
 --- A mutant's camera is locked to the head, since a trailing camera enters its body; it has no eye bones, so it rides above its head and ahead of its face.
@@ -363,7 +371,7 @@ local function _update_pov(obj)
     _shot.look_at_ms = now
     local pos = vector():set(obj:bone_position(_shot.bone_id)):mad(_get_level_facing(obj), _shot.face_ahead or FORWARD_OFFSET)
     pos.y = pos.y + (_shot.top_offset or TOP_FALLBACK)
-    _apply_camera(pos, vector():set(_shot.look:getH(), _shot.look:getP(), 0), CALM_NONE)
+    _apply_camera(pos, _apply_free_look(vector():set(_shot.look:getH(), _shot.look:getP(), 0)), CALM_NONE)
 end
 
 --- Whom the target fights, read again every ENEMY_PERIOD_MS; nil when nobody.
@@ -544,6 +552,8 @@ local function _start_shot(mode, obj)
     _mode = mode
     if obj then _target_id = obj:id() end
     _shot.start, _shot.angle, _shot.death_until, _shot.killer_id = _get_now(), 0, nil, nil
+    _shot.look_yaw, _shot.look_pitch = 0, 0
+    _shot.look_scale = get_console():get_float(CMD_MOUSE_SENS) / LOOK_SENS_DIVISOR
     _shot.can_go_down = obj ~= nil and not xcreature.is_wounded(obj, obj:id())
     _shot.is_stalker, _shot.enemy_id, _shot.enemy_next = obj ~= nil and IsStalker(obj), nil, 0
     if mode == MODE_ORBIT then
@@ -783,6 +793,15 @@ local function _on_before_key_press(dik, _, _, flags)
     elseif dik == keys.DIK_MULTIPLY then _set_frozen(not _is_frozen)
     else return end
     flags.ret_value = false
+end
+
+-- Free look in POV with the window closed: the mouse turns the shot's view, clamped, and the player's own view stays still.
+local function _on_before_mouse_move(x, y, _, flags)
+    if _mode ~= MODE_POV or _is_window_open() then return end
+    local scale = _shot.look_scale
+    _shot.look_yaw = math_max(-LOOK_MAX_YAW, math_min(LOOK_MAX_YAW, _shot.look_yaw + x * scale))
+    _shot.look_pitch = math_max(-LOOK_MAX_PITCH, math_min(LOOK_MAX_PITCH, _shot.look_pitch + y * scale))
+    flags.ret_value = true
 end
 
 local function _try_open()
@@ -1086,6 +1105,7 @@ end
 function on_game_start()
     RegisterScriptCallback("on_key_press", _on_key_press)
     RegisterScriptCallback("on_before_key_press", _on_before_key_press)
+    RegisterScriptCallback("on_before_mouse_move", _on_before_mouse_move)
     RegisterScriptCallback("npc_on_death_callback", _set_killer)
     RegisterScriptCallback("monster_on_death_callback", _set_killer)
     RegisterScriptCallback("save_state", _on_leave)
