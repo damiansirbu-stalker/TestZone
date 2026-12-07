@@ -10,7 +10,7 @@ local news_manager, xinventory, xstash, xlevel, xobject =
     news_manager, xinventory, xstash, xlevel, xobject
 local xfs, getFS = xfs, getFS
 local RegisterScriptCallback, UnregisterScriptCallback = RegisterScriptCallback, UnregisterScriptCallback
-local table_remove, rawget, ini_file, str_explode = table.remove, rawget, ini_file, str_explode
+local table_remove, ini_file = table.remove, ini_file
 local IsWeapon, character_community = IsWeapon, character_community
 local game_relations, xprofiler, xcombat = game_relations, xprofiler, xcombat
 local game_graph, get_console = game_graph, get_console
@@ -46,7 +46,7 @@ local ARENA_SPREAD_DEG = 25
 -- One spawn or one outfit step per firing, so 40 combatants arrive over seconds instead of in one frame.
 local ARENA_DRAIN_SEC  = 0.1
 local ARENA_SHUFFLE_SEC = 90
--- The second side waits this many real milliseconds, a quiet window for AlifeTactics Attachments, which mounts only with no enemy.
+-- The second side waits this many real milliseconds, a quiet window before the fight starts.
 local ARENA_HOLD_MS    = 8000
 -- Only the alive this close to the centre count toward a side, so a fleer 100m out is replaced.
 local ARENA_ZONE_M     = 60
@@ -56,8 +56,6 @@ local ARENA_CAP_MULT   = 1.5
 local ARENA_OUTFIT_TRIES = 20
 -- Combatants ignore the tester, so the fight stays faction against faction.
 local ARENA_ACTOR_NEUTRAL = true
-local ARENA_GEAR_FILE  = "alifetactics\\at_gear_config.ltx"
-local ARENA_GEAR_SECTION = "at_gear"
 -- Heal modes of a spawn: the low band splits into a medkit half and a no-heal half; the rest keep their loadout.
 local HEAL_KEPT, HEAL_MEDKIT, HEAL_NONE = "kept", "medkit", "none"
 
@@ -126,7 +124,7 @@ local DRIVE_STRAFE_PERIOD = 6.0
 local DRIVE_MODE_STRAFE = "strafe"
 local DRIVE_MODE_STAND  = "stand"
 local DRIVE_MODE_PERCH  = "perch"
--- Above the 0.8m enemy-above threshold the perch-gated mutant moves read (at_mutants_config.ltx [premises] above_m).
+-- How far above the anchor the perch mode holds the tester, in metres.
 local DRIVE_PERCH_M     = 1.5
 
 -- spawn_mutant species words -> one plain spawn section each (squad_descr_default_mutants.ltx npc_random rosters).
@@ -174,7 +172,7 @@ local ARENA_BANDS = {
     { name = "mid",   min = 10, max = 18 },
     { name = "far",   min = 20, max = 35 },
 }
--- Low sits under the AlifeTactics hurt line 0.40 (at_maneuvers_config.ltx hurt_frac) and over vanilla's 0.20 wounded line (xr_wounded.script:510).
+-- Low sits over vanilla's 0.20 wounded line (xr_wounded.script:510).
 local ARENA_HEALTH = {
     { name = "full", weight = 50, min = 1.0,  max = 1.0 },
     { name = "mid",  weight = 25, min = 0.45, max = 0.6 },
@@ -190,25 +188,13 @@ local ARENA_KITS = {
 }
 local ARENA_GUNS = { "pistol", "shotgun", "smg", "rifle", "sniper" }
 local ARENA_MEDKITS = { "medkit", "medkit_army", "medkit_scientic" }
--- Heal items stripped from the no-heal half (at_healing.script:44 plus vanilla bandage).
+-- Heal items stripped from the no-heal half.
 local ARENA_HEAL_ITEMS = { medkit = true, medkit_army = true, medkit_scientic = true, medkit_script = true, bandage = true }
--- The artefact classes of at_gear_config.ltx; plate, binoc and nvg are read beside them.
-local ARENA_GEAR_CLASSES = { "gravi", "thermal", "chemical", "electro", "special" }
-local ARENA_GEAR_KEYS = { "gravi", "thermal", "chemical", "electro", "special", "plate", "binoc", "nvg" }
--- Gear profiles: none is the control, same_class tests strongest-wins, two_classes two effects at once.
-local ARENA_GEAR_PROFILES = {
-    { name = "none",        weight = 20 },
-    { name = "one",         weight = 35 },
-    { name = "same_class",  weight = 15 },
-    { name = "two_classes", weight = 10 },
-    { name = "plate",       weight = 10 },
-    { name = "optics",      weight = 10 },
-}
 
 local _arena = { on = false, want = 0, dist = 0, shuffle_sec = 0, shuffle_at = 0,
                  center_lvid = nil, center_pos = nil, gvid = nil, side_dir = 0,
                  side_a = nil, side_b = nil, band = nil, first = "b", hold_at = nil, round = 0, gap_logged = false,
-                 pools = {}, gear = {}, spawn_q = {}, outfit_q = {}, spawned = {}, gun = nil }
+                 pools = {}, spawn_q = {}, outfit_q = {}, spawned = {}, gun = nil }
 
 local _lifepump = { on = false, threshold = LIFEPUMP_THRESHOLD, damp = LIFEPUMP_DAMP, topups = 0 }
 
@@ -263,28 +249,6 @@ local function _build_arena_pools()
         if community and #secs > 0 then pools[#pools + 1] = { word = word, community = community, secs = secs } end
     end
     return pools
-end
-
--- One gear key's sections from the AlifeTactics config, kept only where the section exists.
-local function _get_gear_list(ini, key)
-    local list = {}
-    local raw = ini:r_string_ex(ARENA_GEAR_SECTION, key)
-    if not raw then return list end
-    local parts = str_explode(raw, ",")
-    for i = 1, #parts do
-        if ini_sys:section_exist(parts[i]) then list[#list + 1] = parts[i] end
-    end
-    return list
-end
-
--- The AlifeTactics gear class lists, live from its config so modded rows count; an absent file leaves every list empty.
-local function _load_arena_gear()
-    local gear = {}
-    local ini = ini_file(ARENA_GEAR_FILE)
-    for i = 1, #ARENA_GEAR_KEYS do
-        gear[ARENA_GEAR_KEYS[i]] = _get_gear_list(ini, ARENA_GEAR_KEYS[i])
-    end
-    return gear
 end
 
 local function _find_arena_pos(angle)
@@ -346,7 +310,7 @@ local function _release_arena()
     return released
 end
 
--- A carried gun: a wpn_ weapon (grenade sections are grenade_), not the knife, not the binoculars Gear reads as optics.
+-- A carried gun: a wpn_ weapon (grenade sections are grenade_), not the knife, not the binoculars.
 local function _is_gun(item)
     if not IsWeapon(item) then return false end
     local sec = item:section()
@@ -363,65 +327,6 @@ local function _remove_carried_items(id, with_heal)
     return #doomed
 end
 
--- The first AP box the gun's ammo_class lists, by AlifeTactics' own AP set (at_ammo.script:12); nil without AlifeTactics.
-local function _find_ap_ammo(wsec)
-    local ammo_mod = rawget(_G, "at_ammo")
-    local ap = ammo_mod and ammo_mod.AP_SECTIONS
-    local raw = ap and ini_sys:r_string_ex(wsec, "ammo_class")
-    if not raw then return nil end
-    local parts = str_explode(raw, ",")
-    for i = 1, #parts do
-        if ap[parts[i]] then return parts[i] end
-    end
-    return nil
-end
-
--- Gear profile pickers: list is a random artefact class, other the next class along; each returns the sections to add.
-local ARENA_GEAR_PICKERS = {
-    none = function() return {} end,
-    one = function(_, list)
-        if #list == 0 then return {} end
-        return { list[math_random(#list)] }
-    end,
-    same_class = function(_, list)
-        if #list < 2 then return {} end
-        local i = math_random(#list)
-        return { list[i], list[(i % #list) + 1] }
-    end,
-    two_classes = function(_, list, other)
-        local picks = {}
-        if #list > 0 then picks[#picks + 1] = list[math_random(#list)] end
-        if #other > 0 then picks[#picks + 1] = other[math_random(#other)] end
-        return picks
-    end,
-    plate = function(gear)
-        if #gear.plate == 0 then return {} end
-        return { gear.plate[math_random(#gear.plate)] }
-    end,
-    optics = function(gear)
-        local picks, roll = {}, math_random(3)
-        if roll ~= 2 and #gear.binoc > 0 then picks[#picks + 1] = gear.binoc[math_random(#gear.binoc)] end
-        if roll ~= 1 and #gear.nvg > 0 then picks[#picks + 1] = gear.nvg[math_random(#gear.nvg)] end
-        return picks
-    end,
-}
-
--- Add one gear profile's items; returns the profile and the "section:tier" list for the log.
-local function _add_arena_gear(id)
-    local profile = _select_weighted(ARENA_GEAR_PROFILES).name
-    local gear = _arena.gear
-    local ci = math_random(#ARENA_GEAR_CLASSES)
-    local list = gear[ARENA_GEAR_CLASSES[ci]]
-    local other = gear[ARENA_GEAR_CLASSES[(ci % #ARENA_GEAR_CLASSES) + 1]]
-    local picks = ARENA_GEAR_PICKERS[profile](gear, list, other)
-    local shown = {}
-    for i = 1, #picks do
-        xinventory.create_item(picks[i], id)
-        shown[i] = string_format("%s:%s", picks[i], tostring(ini_sys:r_float_ex(picks[i], "tier") or "-"))
-    end
-    return profile, table_concat(shown, ",")
-end
-
 -- Set one combatant neutral toward the tester. xlibs has no relation setter, so the bound call is used.
 -- @novalidate(conventions.raw_engine_call, reason:"no xlibs relation setter; set_relation is bound at script_game_object_script3.cpp:354")
 local function _set_actor_neutral(npc)
@@ -431,13 +336,13 @@ local function _set_actor_neutral(npc)
 end
 
 -- Clear the hidden first-aid charge, which heals with no item (xr_eat_medkit.script:136), for the no-heal half.
--- AlifeTactics rolls it at npc_on_net_spawn (at_healing.script:262-277), at least one drain firing before this runs.
+-- Anomaly gives it to half the stalkers at registration (xr_eat_medkit.script:36-43), before this runs.
 local function _clear_healing_charge(id, name)
     if not name then return end
     se_save_var(id, name, "healing_charge", nil)
 end
 
--- Outfit step 1: strip, kit, gear, health band, heal half, and calm toward the tester; queues step 2 for the attachment.
+-- Outfit step 1: strip, kit, health band, heal half, and calm toward the tester; queues step 2 for the attachment.
 local function _apply_arena_outfit(id, rec)
     local npc = xobject.get_go(id)
     if not npc then return end
@@ -452,19 +357,15 @@ local function _apply_arena_outfit(id, rec)
     local kit = ARENA_KITS[gun_key]
     local gun = xinventory.create_item(kit[1], id)
     for _ = 1, AMMO_BOXES do xinventory.create_item(kit[2], id) end
-    local ap = _find_ap_ammo(kit[1])
-    if ap then xinventory.create_item(ap, id) end
     if heal == HEAL_MEDKIT then xinventory.create_item(ARENA_MEDKITS[math_random(#ARENA_MEDKITS)], id) end
     if heal == HEAL_NONE then _clear_healing_charge(id, name) end
-    local profile, shown = _add_arena_gear(id)
     npc:set_health_ex(health.min + math_random() * (health.max - health.min))
     if ARENA_ACTOR_NEUTRAL then _set_actor_neutral(npc) end
     rec.gun_id = gun and gun.id
     timer:stop()
     local comm, rank, hp = character_community(npc), npc:character_rank(), xcombat.get_health_frac(npc)
-    log.info("[SPAWN] id=%d %s comm=%s rank=%d side=%s gun=%s ap=%s health=%s(%.2f) heal=%s removed=%d gear=%s(%s) [%.2fms]",
-        id, tostring(name), tostring(comm), rank, rec.side, gun_key, tostring(ap), health.name, hp, heal, removed,
-        profile, shown, timer:get_ms())
+    log.info("[SPAWN] id=%d %s comm=%s rank=%d side=%s gun=%s health=%s(%.2f) heal=%s removed=%d [%.2fms]",
+        id, tostring(name), tostring(comm), rank, rec.side, gun_key, health.name, hp, heal, removed, timer:get_ms())
     if rec.gun_id then _arena.outfit_q[#_arena.outfit_q + 1] = { id = id, step = 2, tries = 0 } end
 end
 
@@ -1017,7 +918,7 @@ function clear_npcs(radius)
 end
 
 --- Keep count combatants fighting half against half on a ring, a new hostile faction pair and range band every shuffle seconds (default 90, 0 = off).
---- Each combatant is outfitted on coming online: a kit gun of the class gun names (else rolled), AP ammo, an attachment, gear and a health band.
+--- Each combatant is outfitted on coming online: a kit gun of the class gun names (else rolled), an attachment and a health band.
 --- @param gun string|nil one of ARENA_GUNS, for an equal-weapons fight
 function start_arena(count, dist, shuffle, gun)
     local actor = db.actor
@@ -1028,7 +929,6 @@ function start_arena(count, dist, shuffle, gun)
     if _arena.on then log.info("[RESTART] released=%d", _release_arena()) end
     _arena.pools = _build_arena_pools()
     if #_arena.pools < 2 then return _show_tip("arena: fewer than 2 faction pools") end
-    _arena.gear = _load_arena_gear()
     _arena.want = count
     _arena.dist = dist or ARENA_DIST
     _arena.shuffle_sec = shuffle or ARENA_SHUFFLE_SEC
@@ -1131,7 +1031,7 @@ function stop_lifepump()
 end
 
 --- Drive the tester unattended from his current spot: "stand" pins him there, "strafe" auto-circles it at radius m over period s.
---- "perch" pins him DRIVE_PERCH_M above it, the height a perch-gated mutant move reads; a running drive keeps its anchor.
+--- "perch" pins him DRIVE_PERCH_M above it; a running drive keeps its anchor.
 function start_actor_drive(mode, radius, period)
     local actor = db.actor
     if not actor then return _show_tip("Not in game") end
