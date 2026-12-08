@@ -50,9 +50,9 @@ end
 --- The position lets the offline join drop a play another mod vetoed: its replacement fires at the same spot in the same second.
 local function _get_spot(pos)
     local actor = db.actor
-    if not (pos and actor) then return "dist=- h=- at=-" end
+    if not (pos and actor) then return "dist=- height=- at=-" end
     local apos = actor:position()
-    return string_format("dist=%.0f h=%.0f at=%.1f,%.1f,%.1f", apos:distance_to(pos), pos.y - apos.y, pos.x, pos.y, pos.z)
+    return string_format("dist=%.0f height=%.0f at=%.1f,%.1f,%.1f", apos:distance_to(pos), pos.y - apos.y, pos.x, pos.y, pos.z)
 end
 
 --- The mix loudness of the 400 ms and 3 s before now, "-" while the meter warms up, and nothing on an exe without the meter.
@@ -169,15 +169,15 @@ local function _log_effect(file, pos)
 end
 
 local function _log_thunder(file, distance)
-    _log_play(HOOK_THUNDER, nil, file, string_format("dist=%.0f h=- at=-", distance or -1))
+    _log_play(HOOK_THUNDER, nil, file, string_format("dist=%.0f height=- at=-", distance or -1))
 end
 
 local function _log_rain(file)
-    _log_play(HOOK_RAIN, nil, file, "dist=- h=- at=-")
+    _log_play(HOOK_RAIN, nil, file, "dist=- height=- at=-")
 end
 
 local function _log_music(file)
-    _log_play(HOOK_MUSIC, nil, file, "dist=- h=- at=-")
+    _log_play(HOOK_MUSIC, nil, file, "dist=- height=- at=-")
 end
 
 local LISTENERS = {
