@@ -176,4 +176,9 @@ Each MCM tab is one component, in tab order.
 - Sound trace logs every play of the soundscape with its channel, distance, loudness, map and weather to `testzone_sound_trace.log`.
   Its `vol_eff` and `vol_music` fields are the console sliders from 2026-11-27, and earlier logs hold the script multipliers under the same names.
 - Remote holds the switch for the folder spool, written to `testzone_remote.log`. `stalker-manager.sh testzone-send` is its outside half.
+- `tz_commands.write_shot()` is the remote's screenshot. It shows a tag over the 16 nearest live stalkers and mutants within 100 m on screen, through the `shot_tag` nodes of `tz_movie_tool.xml`,
+  re-placed each frame from `game.world2ui`. After two frames it calls `write_screenshot()`, which copies the frame drawn with those tags, then writes the record and closes.
+  A stalker's tag shows `<id> <name> <community> <hp%> <m>` over his head bone, a mutant's `<id> <section> <hp%> <m>` 1 m over its position, since a missing bone warns under `-dbg`.
+  The record goes to `testzone.log` as `[SCREENSHOT] shot=<n> path=<file> cam=<x,y,z> level=<name>` and one `[SCREENSHOT] tag shot=<n> id=<id> x=<px> y=<px> d=<m> text=<tag>` per tag,
+  so the image joins every log on the engine id. `get_shot(id)` returns the record once, and `stalker-manager.sh testzone-shot` polls it and copies the shot.
 - Development sets the log level and flush for every logger in `TZ_LOGGERS` and resets every option.

@@ -56,6 +56,17 @@ local ARENA_CAP_MULT   = 1.5
 local ARENA_OUTFIT_TRIES = 20
 -- Combatants ignore the tester, so the fight stays faction against faction.
 local ARENA_ACTOR_NEUTRAL = true
+-- Tags for one screenshot: the nearest live creatures in reach, as many as at_hud has rows; tags exist only for the frames around a shot.
+local SHOT_TAG_RADIUS = 100
+local SHOT_TAG_CAP    = 16
+-- Frames the tags draw before the shot, so the back buffer the screenshot copies holds them (r__screenshot.cpp copies HW.pBaseRT).
+local SHOT_FRAMES     = 2
+-- A mutant has no common head bone and a missing bone warns under -dbg, so its tag sits this far above its position.
+local SHOT_MUTANT_TAG_M = 1.0
+local SHOT_HEAD_BONE  = "bip01_head"
+-- The tag sits this far above the head point, in UI units.
+local SHOT_TAG_LIFT   = 24
+local SCREEN_W, SCREEN_H, OFF_SCREEN = 1024, 768, -9999
 -- Heal modes of a spawn: the low band splits into a medkit half and a no-heal half; the rest keep their loadout.
 local HEAL_KEPT, HEAL_MEDKIT, HEAL_NONE = "kept", "medkit", "none"
 
@@ -821,6 +832,101 @@ local function _apply_actor_ignore(_, enemy, flags)
     end
 end
 
+local _shot, _shot_seq, _shot_results = nil, 0, {}
+
+local function _format_tag(obj, dist)
+    local hp = math_floor(obj.health * 100 + 0.5)
+    if IsStalker(obj) then
+        return string_format("%d %s %s %d%% %.0fm", obj:id(), obj:character_name(), obj:character_community(), hp, dist)
+    end
+    return string_format("%d %s %d%% %.0fm", obj:id(), obj:section(), hp, dist)
+end
+
+-- The screen point above a creature's head, nil off screen (game.world2ui returns x = -9999 there, level_script.cpp).
+--- @novalidate(conventions.bool_positional, reason:"game.world2ui is an engine bind with two positional booleans")
+local function _get_tag_point(obj)
+    local pos
+    if IsStalker(obj) then
+        pos = obj:bone_position(SHOT_HEAD_BONE)
+    else
+        pos = obj:position()
+        pos.y = pos.y + SHOT_MUTANT_TAG_M
+    end
+    local point = game.world2ui(pos, false, false)
+    if point.x == OFF_SCREEN or point.x < 0 or point.y < 0 or point.x > SCREEN_W or point.y > SCREEN_H then return nil end
+    return point
+end
+
+-- One tag for the creature, or nil when it is no live stalker or mutant, or sits off screen.
+local function _get_tag(obj, cam)
+    if not ((IsStalker(obj) or IsMonster(obj)) and obj:alive()) then return nil end
+    local point = _get_tag_point(obj)
+    if not point then return nil end
+    local dist = obj:position():distance_to(cam)
+    return { text = _format_tag(obj, dist), x = point.x, y = point.y, dist = dist, id = obj:id() }
+end
+
+-- The nearest live stalkers and mutants on screen, nearest first.
+local function _collect_tags(cam)
+    local tags = {}
+    level.iterate_nearest(cam, SHOT_TAG_RADIUS, function(obj)
+        tags[#tags + 1] = _get_tag(obj, cam)
+        return #tags >= SHOT_TAG_CAP
+    end)
+    return tags
+end
+
+local function _set_tag(wnd, i, tag)
+    local back, text = wnd.backs[i], wnd.texts[i]
+    back:Show(tag ~= nil)
+    text:Show(tag ~= nil)
+    if not tag then return end
+    local left = tag.x - back:GetWidth() / 2
+    back:SetWndPos(vector2():set(left, tag.y - SHOT_TAG_LIFT))
+    text:SetWndPos(vector2():set(left + 4, tag.y - SHOT_TAG_LIFT))
+    text:SetText(tag.text)
+end
+
+local function _set_tags(wnd, tags)
+    for i = 1, SHOT_TAG_CAP do _set_tag(wnd, i, tags[i]) end
+end
+
+local _update_shot_tags
+
+local function _stop_shot_tags()
+    UnregisterScriptCallback("actor_on_update", _update_shot_tags)
+    local hud = get_hud()
+    if hud and _shot then hud:RemoveDialogToRender(_shot.wnd) end
+    _shot = nil
+end
+
+-- The record of one shot: the file and camera, then one line per tag with its id and screen point, the join to every log by engine id.
+local function _write_shot_record(id, path, cam, tags)
+    local shot_log = xlog.get_logger("TestZone")
+    local lines = { string_format("[SCREENSHOT] shot=%d path=%s cam=%.1f,%.1f,%.1f level=%s",
+        id, tostring(path), cam.x, cam.y, cam.z, level.name()) }
+    for i = 1, #tags do
+        local tag = tags[i]
+        lines[#lines + 1] = string_format("[SCREENSHOT] tag shot=%d id=%d x=%.0f y=%.0f d=%.1f text=%s",
+            id, tag.id, tag.x, tag.y, tag.dist, tag.text)
+    end
+    for i = 1, #lines do shot_log.info(lines[i]) end
+    _shot_results[id] = table_concat(lines, "\n")
+end
+
+-- One frame of an open shot: the screenshot copies the frame drawn with the last placed tags, so the record names those tags.
+function _update_shot_tags()
+    if not _shot then return _stop_shot_tags() end
+    if _shot.frames >= SHOT_FRAMES then
+        _write_shot_record(_shot.id, write_screenshot(), _shot.cam, _shot.tags)
+        return _stop_shot_tags()
+    end
+    _shot.cam = vector():set(device().cam_pos)
+    _shot.tags = _collect_tags(_shot.cam)
+    _set_tags(_shot.wnd, _shot.tags)
+    _shot.frames = _shot.frames + 1
+end
+
 --- Write a screenshot of the frame now and return its path, so a remote session can open the image; the game writes it inside the command.
 --- @return string|nil the new file under $screenshots$, or nil when the game wrote none
 function write_screenshot()
@@ -834,6 +940,27 @@ function write_screenshot()
         if not seen[after[i]] then return folder .. "\\" .. after[i] end
     end
     return nil
+end
+
+--- Start a tagged screenshot and return its id; get_shot(id) returns its record once taken, a few frames later.
+--- @return number|nil the shot id, or nil and the reason when no level runs or a shot is open
+function write_shot()
+    if not (db.actor and level.present()) then return nil, "no level" end
+    if _shot then return nil, "a shot is open" end
+    local hud = get_hud()
+    if not hud then return nil, "no hud" end
+    _shot_seq = _shot_seq + 1
+    _shot = { id = _shot_seq, frames = 0, wnd = tz_shot_wnd() }
+    hud:AddDialogToRender(_shot.wnd)
+    RegisterScriptCallback("actor_on_update", _update_shot_tags)
+    return _shot_seq
+end
+
+--- The record of a taken shot, its [SCREENSHOT] lines, once; nil while it is not taken yet.
+function get_shot(id)
+    local record = _shot_results[id]
+    _shot_results[id] = nil
+    return record
 end
 
 --- Give the actor a keyed kit; guns include ammo, or use the money and rank keys, or a raw item section.
@@ -1231,4 +1358,21 @@ function on_game_start()
     RegisterScriptCallback("save_state", _save_stroll)
     RegisterScriptCallback("load_state", _load_stroll)
     RegisterScriptCallback("actor_on_first_update", _start_saved_stroll)
+    RegisterScriptCallback("actor_on_net_destroy", _stop_shot_tags)
+end
+
+class "tz_shot_wnd" (CUIScriptWnd)
+
+function tz_shot_wnd:__init() super()
+    self:SetWndRect(Frect():set(0, 0, SCREEN_W, SCREEN_H))
+    self:SetAutoDelete(true)
+    local xml = CScriptXmlInit()
+    xml:ParseFile("tz_movie_tool.xml")
+    self.backs, self.texts = {}, {}
+    for i = 1, SHOT_TAG_CAP do
+        self.backs[i] = xml:InitStatic("shot_tag_back", self)
+        self.texts[i] = xml:InitStatic("shot_tag", self):TextControl()
+        self.backs[i]:Show(false)
+        self.texts[i]:Show(false)
+    end
 end

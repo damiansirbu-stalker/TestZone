@@ -195,6 +195,9 @@
 	<bar_bottom anchor="center" x="-512" y="670" width="2048" height="98" stretch="1"><texture r="0" g="0" b="0" a="255">ui_inGame2_white_rect</texture></bar_bottom>
 
 	<!-- HELP: the manual page the info key opens; tz_help sets the box height and moves Close under the text. -->
+	<!-- SHOT TAGS: tz_commands.write_shot places one back and text per creature over its head for the frames around a screenshot. -->
+	<shot_tag_back anchor="center" x="0" y="0" width="260" height="20" stretch="1"><texture r="0" g="0" b="0" a="170">ui_inGame2_white_rect</texture></shot_tag_back>
+	<shot_tag anchor="center" x="0" y="0" width="252" height="20"><text font="letterica16" align="l" vert_align="c" r="255" g="230" b="90"></text></shot_tag>
 	<help_background anchor="center" x="232" y="134" width="560" height="300" stretch="1"><texture r="20" g="23" b="27">ui_inGame2_white_rect</texture></help_background>
 	<help_title anchor="center" x="252" y="146" width="520" height="22"><text font="letterica18" align="l" r="200" g="170" b="120"/></help_title>
 	<help_text anchor="center" x="252" y="178" width="520" height="40"><text font="letterica16" align="l" complex_mode="1" r="190" g="190" b="186"/></help_text>
