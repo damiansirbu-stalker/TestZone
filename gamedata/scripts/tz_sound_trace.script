@@ -41,9 +41,9 @@ end
 --- The level, weather state, hour and shelter every line carries; the shelter sets the base layer's volume (sound_ambient.script:147-163).
 --- The shelter reads 0 for an indoor channel in the open, 0.3 for an outdoor one under cover.
 local function _get_place_tag()
-    local state = xsound.get_ambient_state()
+    local ambient = xsound.get_curr_ambient()
     local env = GetEvent("underground") and "ug" or GetEvent("current_safe_cover") and "cover" or "open"
-    return string_format("lvl=%s state=%s hour=%d env=%s", tostring(level.name()), tostring(state), level.get_time_hours(), env)
+    return string_format("lvl=%s ambient=%s hour=%d env=%s", tostring(level.name()), tostring(ambient), level.get_time_hours(), env)
 end
 
 --- Distance and height from the actor to a play position, plus the position itself, or "-" for a play with no position.
@@ -72,8 +72,8 @@ end
 
 --- The map and weather state a summary is kept for.
 local function _get_stats_key()
-    local state = xsound.get_ambient_state()
-    return string_format("lvl=%s state=%s", tostring(level.name()), tostring(state))
+    local ambient = xsound.get_curr_ambient()
+    return string_format("lvl=%s ambient=%s", tostring(level.name()), tostring(ambient))
 end
 
 --- The middle value of a list of numbers, or nil when empty.
