@@ -7,7 +7,6 @@ Damian runs it at the desk. It adds no gameplay, and it ships beside the mods it
 
 - A tool is a game UI window Damian opens on a key to review content and log a call or note: AnimationTool, GeoTool, SoundTool.
 - A trace is a feature that logs what the game does while Damian plays, with a separate MCM tab and log file: the watcher, the perception trace, the sound trace.
-- A target mod is the mod a tool or trace reaches into, such as the dread mod for SoundTool.
 - A device is the in-game object a tool is drawn as: one kit of vanilla textures with a case, screens, keys and lamps.
 - A base layout is a tool's `configs/ui/<tool>.xml`, drawn in true 4:3 units with `anchor=` on its root.
 - A variant is the `_16` or `_21` copy of a base layout that `stalker-manager.sh ui-variants TestZone` writes. X-Ray loads it on a 16:9 or 21:9 screen.
@@ -15,13 +14,13 @@ Damian runs it at the desk. It adds no gameplay, and it ships beside the mods it
 ## Core model
 
 Each feature has an MCM home, a logger and an output file.
-A tool reads the game and its target mods, plays or forces content on demand, and appends lines to a file in the logs folder.
-Saved game state and the target mods stay as the tool found them.
+A tool reads the game, plays or forces content on demand, and appends lines to a file in the logs folder.
+Saved game state stays as the tool found it.
 
 ## Principles
 
-- Dev-only. A tool or trace serves Damian at the desk, and it may reach into a target mod's internals.
-- Guard every reach. A call into a target mod checks that the mod is present first. An absent mod leaves that part of the tool dead.
+- Dev-only. A tool or trace serves Damian at the desk or a session outside the game through the remote.
+- TestZone is the only code inside the game that serves a session outside it, and it uses only xray with the modded exes' Lua overlay, Anomaly, Lua and xlibs, never another mod.
 - Each feature owns an MCM prefix and tab, a logger in `TZ_LOGGERS`, and an output file.
 - Common code goes to xlibs. File system work is `xfs`, window building is `xcui`, and timers and slicing are `xslice`.
 
@@ -35,7 +34,7 @@ Saved game state and the target mods stay as the tool found them.
 - `tz_anim.script` is the animation bench AnimationTool plays through.
 - The traces are `tz_watcher.script`, `tz_perception.script` and `tz_sound_trace.script`.
 - The scans are `tz_scanner.script` and `tz_geometry.script`.
-- `tz_profiler.script`, `tz_loadgen.script` and `tz_loadgen_victim.script` are the profiler wraps and their test fixture.
+- `tz_profiler.script` holds the profiler wraps.
 - `tz_commands.script` and `tz_fx.script` are console benches run through `run_string`.
 - `tz_remote.script` is the outside channel: the folder spool and the module reload.
 
@@ -74,7 +73,7 @@ Saved game state and the target mods stay as the tool found them.
 - A tool stops only the plays it started. SoundTool stops its handles and leaves every other sound playing.
 - `on_key_press` fires before the UI takes the key. `Check_UI()` guards every open path, and a key typed into a note box opens no second window.
 - A tool logs to `testzone.log` under its logger. A trace writes a separate file: `testzone_remote.log` (the remote), `testzone_sound_trace.log` (Sound trace),
-  `testzone_arena.log` and `testzone_stroll.log` (the arena and stroll commands), `testzone_movie.log` (MovieTool), `testzone_perception.log` (Perception), `testzone_loadgen.log` (the load generator).
+  `testzone_arena.log` and `testzone_stroll.log` (the arena and stroll commands), `testzone_movie.log` (MovieTool), `testzone_perception.log` (Perception).
 - An MCM key carries its feature's prefix: `geo_`, `soundtool_`, `movie_`, `perception_`, `profiler_`, `remote_`. A key with no prefix sits on the main tab.
 - The remote runs code from a folder. It starts only with `-dbg`, a level loaded and the Remote switch on, and it never moves into xlibs.
 - A reload refuses a module that declares a class, one an unlocalizer rewrites, and any module while `lua_use_functor_cache` is on, since each would keep old code running.

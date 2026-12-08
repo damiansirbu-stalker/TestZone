@@ -84,7 +84,6 @@
     - Added tz_anim, an animation bench that plays a motion on the HUD, a mutant or an NPC, then logs whether it played.
     - Added AnimationTool on PgDn, a key MCM can change. This tool forces each candidate motion on the stalker you aim at, offers a prop picker, and logs your call on each motion.
     - Added tz_fx, console cyclers for post-process effects and ambient sound loops.
-    - Added tz_loadgen, a profiler fixture of 30 load cases. check_capture() reads the last JitProfiler capture and marks each case caught, missed or inconclusive.
 
   General
     - Added the modded exes check. The game stops at load with a message when it finds neither demonized 20250908 or newer nor AOEngine.

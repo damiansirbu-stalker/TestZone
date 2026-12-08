@@ -92,7 +92,6 @@ Console tools, run through run_string in debug mode:
   tz_anim - plays a motion on the HUD, a mutant or an NPC and logs whether it played
   AnimationTool, on PgDn - plays each motion of a playlist from any folder on the stalker you aim at
   tz_fx - cycles post-process effects and ambient sound loops
-  tz_loadgen - 30 load cases for checking what a JitProfiler capture caught or missed
 
 Requirements:
 Anomaly 1.5.3
