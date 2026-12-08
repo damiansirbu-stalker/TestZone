@@ -884,7 +884,7 @@ local function _set_tag(wnd, i, tag)
     local left = tag.x - back:GetWidth() / 2
     back:SetWndPos(vector2():set(left, tag.y - SHOT_TAG_LIFT))
     text:SetWndPos(vector2():set(left + 4, tag.y - SHOT_TAG_LIFT))
-    text:SetText(tag.text)
+    text:TextControl():SetText(tag.text)
 end
 
 local function _set_tags(wnd, tags)
@@ -1371,7 +1371,7 @@ function tz_shot_wnd:__init() super()
     self.backs, self.texts = {}, {}
     for i = 1, SHOT_TAG_CAP do
         self.backs[i] = xml:InitStatic("shot_tag_back", self)
-        self.texts[i] = xml:InitStatic("shot_tag", self):TextControl()
+        self.texts[i] = xml:InitStatic("shot_tag", self)
         self.backs[i]:Show(false)
         self.texts[i]:Show(false)
     end
