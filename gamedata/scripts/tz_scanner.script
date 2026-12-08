@@ -14,17 +14,6 @@ local _is_monster_faction = {
     ["monster_zombied"] = true, ["monster"] = true, ["zoo_monster"] = true,
 }
 
-local function _log_ap_squad(squad_id, data)
-    local se = xobject.get_se(squad_id)
-    if not se then return false, false end
-    local dst = tostring(data.scripted_target or "?")
-    local arr = data.arrived and "yes" or "no"
-    local rel = data.release_at and string_format("%.0f", data.release_at) or "nil"
-    log.info("[AP_SCAN] squad=%d faction=%s section=%s dst=%s arrived=%s release_at=%s",
-        squad_id, se.player_id or "?", se:section_name() or "?", dst, arr, rel)
-    return data.arrived or false, data.release_at ~= nil
-end
-
 function log_mutants()
     local by_species = {}
     local by_faction = {}
@@ -219,24 +208,6 @@ function log_stashes()
     log.info("=== END STASH SCAN ===")
 end
 
-function log_ap_squads()
-    if not ap_core_squad then log.info("[AP_SCAN] ap_core_squad not loaded"); return end
-    local scripted = ap_core_squad.get_scripted_squads()
-    if not scripted then log.info("[AP_SCAN] no scripted squads"); return end
-    local total, arrived, waiting = 0, 0, 0
-
-    for squad_id, data in pairs(scripted) do
-        total = total + 1
-        local arr, wait = _log_ap_squad(squad_id, data)
-        if arr then arrived = arrived + 1 end
-        if wait then waiting = waiting + 1 end
-    end
-
-    local marked = ap_core_squad.get_marked_count()
-    log.info("=== AP SCAN: scripted=%d arrived=%d waiting=%d marked=%d ===", total, arrived, waiting, marked)
-    log.info("=== END AP SCAN ===")
-end
-
 function log_world()
     local by_faction = {}
     local by_level = {}
@@ -272,5 +243,4 @@ function run_all()
     log_squads()
     log_smarts()
     log_stashes()
-    log_ap_squads()
 end

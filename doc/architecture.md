@@ -90,7 +90,7 @@ Layout:
 - A list box is sized only in XML. Its scrollbar is placed once, when the list is built.
 - A tool reopens where it closed: its view, selected row and scroll, kept in the script until the Lua state is rebuilt, which a save load and a level change both do. SoundTool rebuilds an open pool from its recipe, which copies its outside files again.
 - A tool reads playlists: a `.txt` of one item per line or a `.tsv` whose first column is the item, a `;` line a comment.
-  In SoundTool a tab after the item starts its play setting, which `game` plays: `as <channel>` through that channel's play, `as bed <channel>` through the engine's bed roll, `as dread <category>` through the director's, `as voice` as an NPC line, `3d <m> h<m>` at a fixed spot. A channel another mod switches off still plays by its own settings. An absolute path to a file the game loads plays as that game file.
+  In SoundTool a tab after the item starts its play setting, which `game` plays: `as <channel>` through that channel's play, `as bed <channel>` through the engine's bed roll, `as voice` as an NPC line, `3d <m> h<m>` at a fixed spot. A channel another mod switches off still plays by its own settings. An absolute path to a file the game loads plays as that game file.
   `[browse files]` at the root opens the logs folder, and `..` climbs to the drive list, through `tz_ui.get_browse_rows()`.
   AnimationTool lists `.tsv` and `.txt` files, SoundTool `.txt` and its folders of `.ogg`.
   The list's first line is the path box, which shows where the list is. A folder or playlist pasted over it opens on Enter, through `tz_ui.parse_path()`, which drops the quotes of Explorer's "Copy as path".
@@ -140,9 +140,9 @@ Each MCM tab is one component, in tab order.
   Its lines take ids from 61000, at most 419, and go on a toggle, a level change or a load. A 100 m ring costs about 1.8 ms once, measured at 0.2 ms per 48 points.
   Range is a HUD window showing `level.get_target_dist()` every 0.1 s, a dash when it reads 0, and it hides while `hud_draw` is off, as MovieTool's film sets it.
   A note made with the ring lit keeps its radius and centre.
-- SoundTool holds its key. The window plays channels, dread categories, voice and any `.ogg` on disk, and writes good, bad or a note for the selected sound to the SoundTool file of the run (`add_verdict`), as AnimationTool does for a motion.
-  It names each file's producer, the X-Ray or vanilla code that plays it: a channel, the dread director, a script theme, a thunder strike, an NPC voice or a creature.
-  `game` replays a game file the way its producer does, each click its own roll: a channel through xsound's copy of vanilla's channel play, dread through `dd_director.play_sound()`, an actor theme 2D at 0.8.
+- SoundTool holds its key. The window plays channels, voice and any `.ogg` on disk, and writes good, bad or a note for the selected sound to the SoundTool file of the run (`add_verdict`), as AnimationTool does for a motion.
+  It names each file's producer, the X-Ray or vanilla code that plays it: a channel, a script theme, a thunder strike, an NPC voice or a creature.
+  `game` replays a game file the way its producer does, each click its own roll: a channel through xsound's copy of vanilla's channel play, unfiltered (`xsound.play_at` `unfiltered`), an actor theme 2D at 0.8.
   An outside file gets no `game` unless its playlist row carries a play setting or it is an NPC voice line, which plays 2.5 m out at head height, and it shows where it would play.
   A playlist opens with `game` lit. 2D plays at the ear, and 3D camera-forward at a preset or typed distance, with a height, and a falloff the two boxes override when both are filled.
   The MCM option `soundtool_mute` vetoes every play the seven engine sound seams reach, and the tool's own plays pass under a flag. It holds xray's level music factor at 0, which is never saved, and stops the actor's looped wind and rain.

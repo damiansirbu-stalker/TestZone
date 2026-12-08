@@ -39,7 +39,7 @@ local function _build_index()
 end
 
 --- The level, weather state, hour and shelter every line carries; the shelter sets the base layer's volume (sound_ambient.script:147-163).
---- It reads the shelter as da_diag does (da_diag.script:140): 0 for an indoor channel in the open, 0.3 for an outdoor one under cover.
+--- The shelter reads 0 for an indoor channel in the open, 0.3 for an outdoor one under cover.
 local function _get_place_tag()
     local state = xsound.get_ambient_state()
     local env = GetEvent("underground") and "ug" or GetEvent("current_safe_cover") and "cover" or "open"

@@ -50,7 +50,7 @@ Main:
   Rate limiting - holds back a callback that fires faster than you can read it
   Periodic statistics - logs the top-firing callbacks at a set interval
   Mutant scan - mutant squads with species, faction, online state, smart terrain and commander
-  Level scan - the squads, smart terrains, stashes and AlifePlus squads on the current level
+  Level scan - the squads with their targets, smart terrains and stashes on the current level
   World scan - a squad census by faction and by level, with online and offline counts
   Geometry scan - smart terrain distances, stash density, base spacing and feature layout per level
   Timer queue watch - names the timer that broke the queue when every timer in the game stops
@@ -69,11 +69,11 @@ GeoTool:
   A note saves the spot and every reading to the GeoTool file of this game run
   A ring on the ground at a radius you type and a distance under the crosshair show how far an area reaches
 SoundTool:
-  A window on End that plays channels, dread categories, NPC voice and any .ogg on disk
+  A window on End that plays channels, NPC voice and any .ogg on disk
   It plays a sound the way the game code that owns it does, or at the ear or a set distance, with its loudness and falloff
   An MCM Mute option silences the soundscape, weapons and music while you listen; save and load with it on to silence what was already playing
   It browses any folder and opens playlists, and every note goes to the SoundTool file of this game run
-  A playlist opens in game mode: a game sound plays as in the game, and any other sound plays the way its row says after a tab, as a channel, a dread category, an NPC voice or at a fixed distance
+  A playlist opens in game mode: a game sound plays as in the game, and any other sound plays the way its row says after a tab, as a channel, an NPC voice or at a fixed distance
   A sound trace logs every sound the soundscape plays, with its channel, distance, map and weather
 MovieTool:
   A window on Insert for filming: film mode hides the HUD, turns on god mode and keeps stalkers from fighting you, and time slows or freezes

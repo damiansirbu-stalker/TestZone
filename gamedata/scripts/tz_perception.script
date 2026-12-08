@@ -96,10 +96,9 @@ local function _log_start()
     local xr_danger_module = rawget(_G, "xr_danger")
     local systems = {}
     for i = 1, #SYSTEMS do systems[#systems + 1] = SYSTEMS[i] .. "=" .. tostring(_config[SYSTEMS[i]]) end
-    log.info("START %s radius=%.0fm all_sources=%s mutants=%s build=%s at_danger=%s xr_danger.set_script_danger=%s add_to_binder=%s %s",
+    log.info("START %s radius=%.0fm all_sources=%s mutants=%s build=%s xr_danger.set_script_danger=%s add_to_binder=%s %s",
         table_concat(systems, " "), math_sqrt(_config.radius_sqr), tostring(_config.all_sources), tostring(_config.mutants),
         tostring(type(get_modded_exes_version) == "function" and get_modded_exes_version() or "?"),
-        tostring(rawget(_G, "at_danger") ~= nil),
         _get_owner_file(xr_danger_module and xr_danger_module.set_script_danger),
         _get_owner_file(xr_danger_module and xr_danger_module.add_to_binder), _get_env_tag())
     log.info("ENV sound_threshold=%.2f weapon=%.2f item=%.2f npc=%.2f hud_step_vol=%s",
@@ -184,12 +183,6 @@ local function _get_action_names(npc)
     if not (sub_planner and sub_planner:initialized()) then return owner, sub_name end
     local leaf = sub_planner:current_action_id()
     return owner, sub_name .. "/" .. (LEAF_NAME[leaf] or ("id" .. tostring(leaf)))
-end
-
-local function _get_grade(id)
-    local at_danger_module = rawget(_G, "at_danger")
-    if not (at_danger_module and at_danger_module.get_script_danger) then return "-" end
-    return tostring(at_danger_module.get_script_danger(id) or "-")
 end
 
 local function _get_moved(npc, rec)
@@ -301,9 +294,9 @@ local function _update_danger(npc, rec, id, tg)
     _stats.danger[type_name] = (_stats.danger[type_name] or 0) + 1
     _stats.owner[owner] = (_stats.owner[owner] or 0) + 1
     local st = db.storage[id]
-    log.info("DANGER npc=%d %s type=%s perceive=%s src=%d dist=%.1fm age=%dms flag=%s grade=%s owner=%s leaf=%s moved=%.1fm",
+    log.info("DANGER npc=%d %s type=%s perceive=%s src=%d dist=%.1fm age=%dms flag=%s owner=%s leaf=%s moved=%.1fm",
         id, npc:name(), type_name, PERCEIVE_NAME[perceive_type] or "?", src_id,
-        danger:position():distance_to(npc_pos), tg - danger:time(), tostring(st and st.danger_flag), _get_grade(id), owner, leaf,
+        danger:position():distance_to(npc_pos), tg - danger:time(), tostring(st and st.danger_flag), owner, leaf,
         npc_pos:distance_to(rec.origin))
 end
 
@@ -330,16 +323,15 @@ local function _get_angle_deg(a, b)
     return math_deg(math_acos(dot))
 end
 
---- While a scripted danger grade is live: where he looks and faces against the direction to the actor.
+--- While vanilla holds him in danger (xr_danger.script:51-55): where he looks and faces against the direction to the actor.
 local function _update_face(npc, id)
-    local grade = _get_grade(id)
-    if grade == "-" then return end
+    if not xr_danger.has_danger(npc) then return end
     local npc_pos = npc:position()
     local to_actor = vector():set(db.actor:position()):sub(npc_pos)
     local sight = npc:sight_params()
     local st = db.storage[id]
     local sm = st and st.state_mgr
-    log.info("FACE npc=%d grade=%s state=%s sight=%s sight_deg=%.0f body_deg=%.0f dist=%.1fm", id, grade,
+    log.info("FACE npc=%d state=%s sight=%s sight_deg=%.0f body_deg=%.0f dist=%.1fm", id,
         sm and tostring(sm.target_state) or "-", tostring(sight and sight.m_sight_type),
         sight and _get_angle_deg(sight.m_vector, to_actor) or -1, _get_angle_deg(npc:direction(), to_actor), to_actor:magnitude())
 end

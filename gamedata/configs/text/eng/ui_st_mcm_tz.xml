@@ -276,7 +276,7 @@ How often the open window reads every check.</text>
         <text>TestZone</text>
     </string>
     <string id="ui_mcm_tz_soundtool_desc">
-        <text>SoundTool plays channels, DiegeticDread categories, NPC voice and any .ogg on disk, and writes your notes to its file in the logs folder. A game sound plays as in the game, and a playlist row can name how any other sound plays.</text>
+        <text>SoundTool plays channels, NPC voice and any .ogg on disk, and writes your notes to its file in the logs folder. A game sound plays as in the game, and a playlist row can name how any other sound plays.</text>
     </string>
     <string id="ui_mcm_tz_soundtool_soundtool_key">
         <text>Open key</text>
@@ -314,7 +314,7 @@ How often the open window reads every check.</text>
         <text>Trace every script sound</text>
     </string>
     <string id="ui_mcm_tz_sound_trace_sound_trace_all_desc">
-        <text>The sound trace also logs script sounds outside the ambient channels, such as music, the interface and DiegeticDread's cues.</text>
+        <text>The sound trace also logs script sounds outside the ambient channels, such as music, the interface and the cues other mods play.</text>
     </string>
     <string id="ui_mcm_tz_sound_trace_info">
         <text>A run on plain Anomaly, GAMMA or the Diegetic mods compares line for line. Log output: logs/testzone_sound_trace.log</text>

@@ -6,7 +6,7 @@
 
   Main
     - Added Mutant scan, a periodic log of every mutant squad with its species, faction, online state, smart terrain and commander.
-    - Added Level scan, a periodic log of the squads, smart terrains, stashes and AlifePlus squads on the current level.
+    - Added Level scan, a periodic log of the squads with their targets, smart terrains and stashes on the current level.
     - Added World scan, a squad census by faction and by level, with online and offline counts.
     - Added Geometry scan, which logs smart terrain distances, stash density, base spacing and feature layout when a level loads, then periodically.
     - Added Timer queue watch, for the freeze where every timer in the game stops at once. This watch records the timer that broke the queue.
@@ -31,12 +31,12 @@
       A ring on the ground at a radius you type, and a distance under the crosshair, show how far an area reaches.
 
   SoundTool
-    - Added SoundTool on End. It plays the game's channels, DiegeticDread categories, NPC voice and any .ogg on disk, and writes good, bad and your notes on the selected sound to the SoundTool file of the game run.
-      It names the game code that plays each file. Game replays a channel, a dread sound or an actor theme the way that code does, a new random roll each click, with or without the Diegetic mods.
+    - Added SoundTool on End. It plays the game's channels, NPC voice and any .ogg on disk, and writes good, bad and your notes on the selected sound to the SoundTool file of the game run.
+      It names the game code that plays each file. Game replays a channel or an actor theme the way that code does, a new random roll each click, and no other mod's sound listener swaps the file.
       Every sound also plays at the ear or in front of you at a preset or typed distance, with a height and a falloff override, and shows its measured loudness and its own falloff.
       An MCM Mute option that holds through loads silences the soundscape, weapons and music while you listen. A playlist note above an entry shows beside it on the screen.
       It browses any folder and opens playlists of game paths, absolute paths or paths next to the playlist. Files from outside the game are copied into the sounds folder for the session.
-    - Added play settings to playlists. A tab after an entry sets how game plays it: as a channel, as a bed, as a dread category or as voice the way the game does, or at a fixed distance and height such as 3d 30 h0.
+    - Added play settings to playlists. A tab after an entry sets how game plays it: as a channel, as a bed or as voice the way the game does, or at a fixed distance and height such as 3d 30 h0.
       An absolute path to a file the game loads now plays through game the way the game does. NPC voice plays through game 2.5 m in front of you at head height.
     - Replaced the review players of DiegeticAmbience and DiegeticDread, and logged to testzone.log.
     - Added the sound trace. It logs every sound the soundscape plays, with its channel, its distance from you, the map and the weather, to testzone_sound_trace.log.

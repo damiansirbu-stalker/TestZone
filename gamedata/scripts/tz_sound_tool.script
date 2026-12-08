@@ -12,7 +12,6 @@ local SOUNDS_MOUNT = "$game_sounds$"
 local CACHE_DIR    = "sound_tool_cache"
 local FILL_QUEUE   = "tz_sound_fill"
 local FILL_STEP    = 15
-local DREAD_ROOT   = "zs\\"
 local NO_SOUND     = "ambient\\no_sound"
 local VOICE_MARK   = "\\voice\\audio\\"
 local VOICE_ROOT   = "characters_voice\\human\\"
@@ -39,7 +38,7 @@ local BLOB_BYTES = 4096
 local GROUP_GAME, GROUP_2D, GROUP_3D = "game", "2d", "3d"
 local GROUP_ORDER = { GROUP_GAME, GROUP_2D, GROUP_3D }
 -- Producer kinds, in the order the detection tries them.
-local KIND_DREAD, KIND_CHANNEL, KIND_THEME, KIND_THUNDER = "dread", "channel", "theme", "thunder"
+local KIND_CHANNEL, KIND_THEME, KIND_THUNDER = "channel", "theme", "thunder"
 local KIND_VOICE, KIND_CREATURE, KIND_NONE = "voice", "creature", "none"
 local THEME_ACTOR, THEME_NPC = "actor", "npc"
 -- The last-lines screen and the loudness row: the newest lines written, clipped to the row width.
@@ -66,8 +65,8 @@ local LABEL_RGB, LABEL_LIT_RGB = { 175, 180, 190 }, { 235, 240, 245 }
 
 local log = xlog.get_logger("TestZone.soundtool", { outfile = "testzone.log" })
 
--- The channel rows (an xsound channel record and how the presets schedule it), the dread categories, and the theme and thunder indexes.
-local _channel_rows, _row_of, _dread_categories = {}, {}, {}
+-- The channel rows (an xsound channel record and how the presets schedule it), and the theme and thunder indexes.
+local _channel_rows, _row_of = {}, {}
 local _themes, _thunder = nil, nil
 -- xray keeps each loaded sound source by name until exit (xray/xrSound/SoundRender_Core_SourceManager.cpp:8-31), so a cache name is never reused.
 local _cache, _cache_count, _is_cache_dirty, _cache_token = {}, 0, false, nil
@@ -311,29 +310,6 @@ local function _find_theme(key)
     return nil
 end
 
-local function _is_dread_available()
-    return dd_director ~= nil and dd_sound_metadata ~= nil
-end
-
-local function _build_dread_index()
-    _dread_categories = _is_dread_available() and xfs.read_folders(SOUNDS_MOUNT, DREAD_ROOT) or {}
-    table_sort(_dread_categories)
-end
-
-local function _get_dread_category(key)
-    return key:match("^zs\\([^\\]+)\\") or "?"
-end
-
---- The deployed DiegeticDread row of a zs key, or nil.
-local function _find_dread_row(key)
-    local categories = _is_dread_available() and dd_sound_metadata.categories
-    local rows = categories and categories[_get_dread_category(key)] or {}
-    for i = 1, #rows do
-        if rows[i].path == key then return rows[i] end
-    end
-    return nil
-end
-
 --- The record key of an outside file: its path below a gamedata\sounds folder, so a mod's own file finds its producer and row.
 local function _get_source_key(source)
     local rel = source:lower():match("\\gamedata\\sounds\\(.+)%.ogg$")
@@ -372,14 +348,8 @@ local function _build_other_producer(key)
     return { kind = KIND_NONE, label = "no indexed producer", reason = "game: no indexed producer" }
 end
 
---- The producer that plays a key, the first match in order: dread, channel, theme, thunder, voice, creature, else none.
+--- The producer that plays a key, the first match in order: channel, theme, thunder, voice, creature, else none.
 local function _find_key_producer(item, key)
-    if key:sub(1, #DREAD_ROOT) == DREAD_ROOT then
-        local row = _find_dread_row(key)
-        local category = _get_dread_category(key)
-        return { kind = KIND_DREAD, label = "dread " .. category, row = row, where = "category " .. category,
-            reason = not row and "dread: no deployed row" or nil }
-    end
     local rows = _find_channel_rows(key)
     if rows then return _build_channel_producer(item, rows) end
     return _build_other_producer(key)
@@ -458,11 +428,9 @@ local function _load_row_sources(row)
     return copied, failed
 end
 
---- A row's play setting, the text after a tab: "as voice", "as dread <category>", "as bed <channel>", "as <channel>" or "3d <m> [h<m>]", else nil.
+--- A row's play setting, the text after a tab: "as voice", "as bed <channel>", "as <channel>" or "3d <m> [h<m>]", else nil.
 local function _parse_play_setting(text)
     if text:lower():match("^as%s+voice") then return VOICE_PLAY end
-    local category = text:lower():match("^as%s+dread%s+(%S+)")
-    if category then return { dread = category } end
     local bed = text:lower():match("^as%s+bed%s+(%S+)")
     if bed then return { channel = bed, bed = true } end
     local channel = text:lower():match("^as%s+(%S+)")
@@ -508,14 +476,6 @@ local function _build_folder_row(dir)
     return { name = "folder " .. dir, items = items }
 end
 
-local function _build_dread_row(category)
-    local files = xfs.read_files(SOUNDS_MOUNT, DREAD_ROOT .. category .. "\\", ".ogg")
-    table_sort(files)
-    local items = {}
-    for i = 1, #files do items[i] = _build_game_item(DREAD_ROOT .. category .. "\\" .. files[i]:lower()) end
-    return { name = "dread " .. category, items = items }
-end
-
 local function _build_channel_row(row)
     local record = row.record
     local items = {}
@@ -530,12 +490,11 @@ local function _is_playable(item)
     return item ~= nil and not item.is_divider and item.path ~= nil
 end
 
---- True when the item has a producer the tool can replay: a deployed dread row, a channel, or an actor theme, and the file is the game's own.
+--- True when the item has a producer the tool can replay: a channel or an actor theme, and the file is the game's own.
 local function _can_play_game(item)
     if not _is_playable(item) then return false end
     if item.play then return true end
-    local producer = item.producer
-    return producer.reason == nil and (producer.kind ~= KIND_DREAD or _is_dread_available())
+    return item.producer.reason == nil
 end
 
 --- The mode an item plays in: the lit one, else 3D, which every item has.
@@ -574,14 +533,14 @@ local function _compute_front_pos(dist, height)
     return pos
 end
 
---- A Lua channel's play, vanilla's roll and volume through xsound, past DiegeticAmbience's shuffle when it is installed.
+--- A Lua channel's play, vanilla's roll and volume through xsound, unfiltered, so no mod's sound listener swaps or vetoes the file.
 local function _play_lua_channel(item, row, gain)
     local record = row.record
     local dist = xsound.compute_spawn_dist(record.min_dist, record.max_dist)
     local slider = (ui_options and ui_options.get("sound/environment/ambient_volume")) or 1
     local volume = xsound.compute_channel_volume(record, slider) * gain
-    local play = da_director and da_director.play_unfiltered or xsound.play_at
-    local handle = _run_own_play(play, item.path, { position = xsound.compute_spawn_pos(dist, record.height), volume = volume })
+    local handle = _run_own_play(xsound.play_at, item.path,
+        { position = xsound.compute_spawn_pos(dist, record.height), volume = volume, unfiltered = true })
     return handle, { dist = math_sqrt(dist * dist + record.height * record.height), volume = volume,
         text = string_format("lua | %.0f m | h%g | vol %.2f", dist, record.height, volume) }
 end
@@ -601,25 +560,8 @@ local function _play_bed_channel(item, row, gain)
         text = string_format("bed | %.0f m | h%d | vol %.2f%s", dist, BED_LIFT, gain, blob and "" or " | untyped") }
 end
 
---- A dread sound through the director's own roll at the live board dread, at its volume times the tool's.
-local function _play_dread(item, row, gain)
-    local board = dd_director.get_board()
-    local dread = board and board.dread or 0
-    local dist, handle = _run_own_play(dd_director.play_sound, item.path,
-        { ch_min = row.ch_min, ch_max = row.ch_max, height = row.h or 0, dread = dread, volume = gain })
-    local height = row.h or 0
-    return handle, { dist = dist and math_sqrt(dist * dist + height * height), volume = gain,
-        text = string_format("dread %.2f | %.0f m | h%g | vol x%.2f", dread, dist or 0, height, gain) }
-end
-
---- One play of the item's own file through the game play its row names: a channel's roll and volume, or a dread category's.
+--- One play of the item's own file through the channel play its row names: the channel's roll and volume.
 local function _play_as(item, play, gain)
-    if play.dread then
-        local categories = _is_dread_available() and dd_sound_metadata.categories
-        local rows = categories and categories[play.dread]
-        if rows and rows[1] then return _play_dread(item, rows[1], gain) end
-        return nil, { volume = gain, text = "as dread " .. play.dread .. ": no such category loaded" }
-    end
     local record = xsound.get_channel_index().channels[play.channel]
     if not record then return nil, { volume = gain, text = "as " .. play.channel .. ": no such channel" } end
     local row = { record = record }
@@ -632,7 +574,7 @@ local function _play_game(item, gain)
     local producer = item.producer
     local kind, row = producer.kind, producer.row
     local play = item.play
-    if play and (play.channel or play.dread) then
+    if play and play.channel then
         return _play_as(item, play, gain)
     end
     local setting = play or (kind == KIND_VOICE and VOICE_PLAY) or nil
@@ -642,7 +584,6 @@ local function _play_game(item, gain)
         return handle, { dist = math_sqrt(setting.dist * setting.dist + setting.height * setting.height), volume = gain,
             text = string_format("%s | 3D | %g m | h%g | vol %.2f", item.play and "row" or "voice", setting.dist, setting.height, gain) }
     end
-    if kind == KIND_DREAD then return _play_dread(item, row, gain) end
     if kind == KIND_CHANNEL and row.is_lua then return _play_lua_channel(item, row, gain) end
     if kind == KIND_CHANNEL then return _play_bed_channel(item, row, gain) end
     local volume = ACTOR_THEME_VOLUME * gain
@@ -680,14 +621,13 @@ local function _on_key_press(key)
     if key == tz_mcm.get_config("soundtool_key") then _try_open() end
 end
 
---- A level change or a load: stop the fill, the lamp watch and the tool's plays, and lift the dread silence.
+--- A level change or a load: stop the fill, the lamp watch and the tool's plays.
 --- The mute lifts too, so the main menu keeps its music; the next load applies the saved option again.
 local function _on_actor_destroy()
     xslice.stop_queue(FILL_QUEUE, true)
     RemoveTimeEvent(LAMP_EV, "lamps")
     _stop_plays()
     _set_muted(false)
-    if _is_dread_available() then dd_director.set_muted(false) end
     Unregister_UI("tz_sound_tool_wnd")
 end
 
@@ -716,10 +656,8 @@ function tz_sound_tool_wnd:__init() super()
     local started = os_clock()
     self:build_indexes()
     local index_ms = (os_clock() - started) * 1000
-    if _is_dread_available() then dd_director.set_muted(true) end
     self:show_view(kept)
-    log.info("[SOUNDTOOL] open: %d channels, %d dread categories, indexes %.1f ms, cleared %d cached files",
-        #_channel_rows, #_dread_categories, index_ms, cleared)
+    log.info("[SOUNDTOOL] open: %d channels, indexes %.1f ms, cleared %d cached files", #_channel_rows, index_ms, cleared)
 end
 
 --- The window's controls in draw order. Each lit outline comes before its key, so it sits under the key's open outline and never takes the click.
@@ -806,10 +744,6 @@ function tz_sound_tool_wnd:select_row()
     if entry and entry.on_select then entry.on_select() end
 end
 
-function tz_sound_tool_wnd:build_dread_entry(category)
-    return { label = "dread  " .. category .. "/", on_select = function() self:show_pool(function() return _build_dread_row(category) end, nil) end }
-end
-
 function tz_sound_tool_wnd:build_channel_entry(row)
     local record = row.record
     local label = string_format("%s%s  (%d)  %s", row.is_bed and "[bed] " or "", record.name, row.playable, _format_band(row))
@@ -850,10 +784,9 @@ function tz_sound_tool_wnd:show_view(kept)
     on_filled()
 end
 
---- Root: browse the disk, then every dread category when DiegeticDread is present, then every channel with a playable file.
+--- Root: browse the disk, then every channel with a playable file.
 function tz_sound_tool_wnd:show_root()
     local entries = { { label = "[browse files]", on_select = function() self:show_folder(tz_ui.get_logs_dir()) end } }
-    for i = 1, #_dread_categories do entries[#entries + 1] = self:build_dread_entry(_dread_categories[i]) end
     for i = 1, #_channel_rows do entries[#entries + 1] = self:build_channel_entry(_channel_rows[i]) end
     self.dir, self.row, self.items, self.index, self.view = nil, nil, nil, nil, { kind = VIEW_ROOT }
     self:set_entries(entries, "root")
@@ -1066,10 +999,9 @@ function tz_sound_tool_wnd:add_verdict(verdict)
     self:render()
 end
 
---- Build the channel rows, the dread categories and the theme and thunder indexes.
+--- Build the channel rows and the theme and thunder indexes.
 function tz_sound_tool_wnd:build_indexes()
     _build_channel_rows()
-    _build_dread_index()
     _build_producer_index()
 end
 
@@ -1143,7 +1075,7 @@ function tz_sound_tool_wnd:OnKeyboard(dik, action)
     return true
 end
 
---- Close: keep where it stood, stop the tool's own plays, empty the cache, lift the dread silence; the mute stays as it is.
+--- Close: keep where it stood, stop the tool's own plays, empty the cache; the mute stays as it is.
 function tz_sound_tool_wnd:hide()
     self:read_settings()
     _kept = { view = self.view, index = self.index, mode_group = self.mode_group, gain = self.gain, dist = self.dist,
@@ -1153,7 +1085,6 @@ function tz_sound_tool_wnd:hide()
     RemoveTimeEvent(LAMP_EV, "lamps")
     _stop_plays()
     log.info("[SOUNDTOOL] close: cleared %d cached files", _clear_cache())
-    if _is_dread_available() then dd_director.set_muted(false) end
     self:HideDialog()
     Unregister_UI("tz_sound_tool_wnd")
 end
