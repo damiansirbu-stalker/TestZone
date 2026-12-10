@@ -82,7 +82,7 @@ local WEAPONS = {
 
 -- show_commands catalog: group, param-name signature, and a runnable example per command; getfenv lists any missing here.
 local CATALOG = {
-    { "combat", "start_arena",       "count, dist, shuffle, gun", '16, 45, 90, "rifle"' },
+    { "combat", "start_arena",       "count, dist, shuffle, opts", '16, 45, 90, { gun = "rifle", health = "full" }' },
     { "combat", "stop_arena",        "",                     "" },
     { "combat", "spawn_mutant",      "species, count, dist", '"boar", 3' },
     { "combat", "clear_mutants",     "",                     "" },
@@ -189,6 +189,7 @@ local ARENA_HEALTH = {
     { name = "mid",  weight = 25, min = 0.45, max = 0.6 },
     { name = "low",  weight = 25, min = 0.25, max = 0.38, split_heal = true },
 }
+local ARENA_HEALTH_NAMES = { "full", "mid", "low" }
 -- Kit guns per weapon class, each taking an attachment: the Fort-12 and Saiga-12S take a silencer (w_fort.ltx, w_saiga.ltx), the PM and SPAS-12 none.
 local ARENA_KITS = {
     pistol  = { "wpn_fort",     "ammo_9x18_fmj" },
@@ -353,6 +354,14 @@ local function _clear_healing_charge(id, name)
     se_save_var(id, name, "healing_charge", nil)
 end
 
+-- The ARENA_HEALTH band of that name, or nil.
+local function _find_arena_health(name)
+    for _, band in ipairs(ARENA_HEALTH) do
+        if band.name == name then return band end
+    end
+    return nil
+end
+
 -- Outfit step 1: strip, kit, health band, heal half, and calm toward the tester; queues step 2 for the attachment.
 local function _apply_arena_outfit(id, rec)
     local npc = xobject.get_go(id)
@@ -360,7 +369,7 @@ local function _apply_arena_outfit(id, rec)
     if not npc:alive() then return end
     local name = npc:name()
     local timer = xprofiler.new():start()
-    local health = _select_weighted(ARENA_HEALTH)
+    local health = _arena.health or _select_weighted(ARENA_HEALTH)
     local heal = HEAL_KEPT
     if health.split_heal then heal = (math_random() < 0.5) and HEAL_MEDKIT or HEAL_NONE end
     local removed = _remove_carried_items(id, heal == HEAL_NONE)
@@ -1046,13 +1055,17 @@ end
 
 --- Keep count combatants fighting half against half on a ring, a new hostile faction pair and range band every shuffle seconds (default 90, 0 = off).
 --- Each combatant is outfitted on coming online: a kit gun of the class gun names (else rolled), an attachment and a health band.
---- @param gun string|nil one of ARENA_GUNS, for an equal-weapons fight
-function start_arena(count, dist, shuffle, gun)
+--- @param opts table|nil { gun = one of ARENA_GUNS for an equal-weapons fight, health = one ARENA_HEALTH band by name for every combatant }; nil rolls both
+function start_arena(count, dist, shuffle, opts)
     local actor = db.actor
     if not actor then return _show_tip("Not in game") end
     if not count or count < 2 then return _show_tip("arena: pass a count like start_arena(16)") end
+    if opts ~= nil and type(opts) ~= "table" then return _show_tip('arena: pass the 4th argument as a table like { gun = "rifle" }') end
+    local gun, health = opts and opts.gun, opts and opts.health
     if gun ~= nil and not ARENA_KITS[gun] then return _show_tip("arena: gun is one of " .. table_concat(ARENA_GUNS, ", ")) end
-    _arena.gun = gun
+    local band = _find_arena_health(health)
+    if health ~= nil and not band then return _show_tip("arena: health is one of " .. table_concat(ARENA_HEALTH_NAMES, ", ")) end
+    _arena.gun, _arena.health = gun, band
     if _arena.on then log.info("[RESTART] released=%d", _release_arena()) end
     _arena.pools = _build_arena_pools()
     if #_arena.pools < 2 then return _show_tip("arena: fewer than 2 faction pools") end
