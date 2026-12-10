@@ -148,6 +148,7 @@ Each MCM tab is one component, in tab order.
   `on_game_start` applies it before any bed, wind or music starts, so a save and load with it on silences what was already playing, and an option change applies it at once. A level change or a load lifts it at `actor_on_net_destroy`, so the main menu keeps its music, and the next load applies it again.
   The channel index is xsound's one walk of the channel root. The theme and thunder indexes walk `script_sound.ltx` and `thunderbolts.ltx` once per open, and the open line logs their cost.
   A file from outside the game is copied into `sounds/sound_tool_cache`, and the index rescans once per batch. The game plays only indexed names.
+  The first copy gives the folder its own mount, `$sound_tool_cache$` through `xfs.register_mount`, and a batch rescans that folder alone. An exe without `FS_Path` rescans `$game_sounds$`.
 - MovieTool holds its key. Film hides the HUD with `hud_draw 0` and `show_all_ui`, turns on god mode, and answers no to every `on_enemy_eval` on the player.
   Time steps `time_factor` down to 0.1 and `freeze_time` stops it; camera moves run on `time_continual`, so they keep moving in a frozen world.
   The camera modes POV, Chase, Orbit and Path drive the custom camera through `level.set_cam_custom_position_direction` each frame while one runs, smoothed by the engine's own camera filter (xray `EffectorBobbing.cpp:131-168`).

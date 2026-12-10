@@ -10,6 +10,7 @@ local OUTPUT_TOOL  = "sound_tool"
 local VERDICT_NOTE = "note"
 local SOUNDS_MOUNT = "$game_sounds$"
 local CACHE_DIR    = "sound_tool_cache"
+local CACHE_MOUNT  = "$sound_tool_cache$"
 local FILL_QUEUE   = "tz_sound_fill"
 local FILL_STEP    = 15
 local NO_SOUND     = "ambient\\no_sound"
@@ -70,6 +71,8 @@ local _channel_rows, _row_of = {}, {}
 local _themes, _thunder = nil, nil
 -- xray keeps each loaded sound source by name until exit (xray/xrSound/SoundRender_Core_SourceManager.cpp:8-31), so a cache name is never reused.
 local _cache, _cache_count, _is_cache_dirty, _cache_token = {}, 0, false, nil
+-- The mount a cache rescan walks: the cache folder alone once xfs.register_mount took it, nil on an exe without FS_Path.
+local _cache_mount = nil
 local _handles = {}
 local _feed = {}
 -- The mute: on, the own-play pass flag, and the plays it blocked.
@@ -107,7 +110,7 @@ local function _clear_cache()
     local _, files = xfs.read_disk_entries(dir)
     for i = 1, #files do xfs.remove_file(dir .. "\\" .. files[i]) end
     _cache, _is_cache_dirty = {}, false
-    if #files > 0 then xfs.update_index(SOUNDS_MOUNT) end
+    if #files > 0 then xfs.update_index(_cache_mount or SOUNDS_MOUNT) end
     return #files
 end
 
@@ -126,6 +129,7 @@ local function _add_cache_entry(source)
     local sounds_dir = _get_sounds_dir()
     xfs.create_folder(sounds_dir:sub(1, -2))
     xfs.create_folder(sounds_dir .. CACHE_DIR)
+    _cache_mount = _cache_mount or (xfs.register_mount(CACHE_MOUNT, SOUNDS_MOUNT, CACHE_DIR .. "\\") and CACHE_MOUNT) or nil
     local name = _build_cache_name(source)
     if not xfs.clone_file(source, sounds_dir .. name .. ".ogg") then log.warn("[SOUNDTOOL] copy failed: %s", source); return nil end
     _cache[key] = name
@@ -135,7 +139,7 @@ end
 
 local function _flush_cache()
     if not _is_cache_dirty then return end
-    xfs.update_index(SOUNDS_MOUNT)
+    xfs.update_index(_cache_mount or SOUNDS_MOUNT)
     _is_cache_dirty = false
 end
 
