@@ -661,7 +661,14 @@ function tz_sound_tool_wnd:__init() super()
     self:build_indexes()
     local index_ms = (os_clock() - started) * 1000
     self:show_view(kept)
+    self.tip = tz_ui.create_tip(self.ui, { "rescan", "vol_down", "vol_up", "prior", "play", "next", "stop", "note", "good", "bad" }, "st_tz_sound_hint_")
     log.info("[SOUNDTOOL] open: %d channels, indexes %.1f ms, cleared %d cached files", #_channel_rows, index_ms, cleared)
+end
+
+--- The window's own update runs only the popup check.
+function tz_sound_tool_wnd:Update()
+    CUIScriptWnd.Update(self)
+    tz_ui.update_tip(self.ui, self.tip)
 end
 
 --- The window's controls in draw order. Each lit outline comes before its key, so it sits under the key's open outline and never takes the click.
@@ -684,6 +691,7 @@ function tz_sound_tool_wnd:get_layout()
         spec[#spec + 1] = { kind = "line", names = { "lit_mode_" .. group } }
         spec[#spec + 1] = { kind = "button", names = { "btn_mode_" .. group } }
     end
+    spec[#spec + 1] = { kind = "static", names = { "tip_rim", "tip_glass", "tip_text" } }
     return spec
 end
 

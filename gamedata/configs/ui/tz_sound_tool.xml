@@ -95,6 +95,11 @@
 	<feed_row_1 x="492" y="592" width="374" height="19"><text font="letterica16" align="l" vert_align="c" r="210" g="140" b="80"></text></feed_row_1>
 	<feed_row_2 x="492" y="611" width="374" height="19"><text font="letterica16" align="l" vert_align="c" r="210" g="140" b="80"></text></feed_row_2>
 
+	<!-- POPUP: a key's word, placed by tz_ui under the key the cursor rests on. -->
+	<tip_rim x="0" y="0" width="92" height="22" stretch="1"><texture r="12" g="12" b="12" a="255">ui_inGame2_white_rect</texture></tip_rim>
+	<tip_glass x="1" y="1" width="90" height="20" stretch="1"><texture r="232" g="228" b="208" a="255">ui_inGame2_white_rect</texture></tip_glass>
+	<tip_text x="1" y="1" width="90" height="20"><text font="letterica16" align="c" vert_align="c" r="20" g="20" b="18"></text></tip_text>
+
 	<!-- HELP: the manual page the info key opens, from the screen top so the longest manual fits; tz_help sets the box height and moves Close under the text. -->
 	<help_background x="148" y="12" width="728" height="300" stretch="1"><texture r="20" g="23" b="27">ui_inGame2_white_rect</texture></help_background>
 	<help_title x="168" y="24" width="688" height="22"><text font="letterica18" align="l" r="200" g="170" b="120"/></help_title>

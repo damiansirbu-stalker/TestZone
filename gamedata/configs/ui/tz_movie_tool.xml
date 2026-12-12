@@ -50,138 +50,114 @@
 	<info_name_bars x="864" y="203" width="62" height="17"><text font="letterica16" align="l" vert_align="c" r="74" g="82" b="66">bars</text></info_name_bars>
 	<info_bars x="926" y="203" width="64" height="17"><text font="letterica16" align="l" vert_align="c" r="25" g="28" b="22"></text></info_bars>
 
-	<!-- KEYS BEGIN: one framed section per task, its gold caption on top, then keys with a glyph and a label under each; written by the key generator. -->
-	<box_scene_fill x="728" y="231" width="269" height="114" stretch="1"><texture r="48" g="49" b="47" a="255">ui_inGame2_white_rect</texture></box_scene_fill>
+	<!-- KEYS BEGIN: one framed plate per task, its gold caption on top, then rows of icon keys; written by tools/tz-icons.py. -->
+	<box_scene_fill x="728" y="231" width="269" height="128" stretch="1"><texture r="48" g="49" b="47" a="255">ui_inGame2_white_rect</texture></box_scene_fill>
 	<box_scene_t x="728" y="231" width="269" height="1" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_scene_t>
-	<box_scene_b x="728" y="344" width="269" height="1" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_scene_b>
-	<box_scene_l x="728" y="231" width="1" height="114" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_scene_l>
-	<box_scene_r x="996" y="231" width="1" height="114" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_scene_r>
+	<box_scene_b x="728" y="358" width="269" height="1" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_scene_b>
+	<box_scene_l x="728" y="231" width="1" height="128" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_scene_l>
+	<box_scene_r x="996" y="231" width="1" height="128" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_scene_r>
 	<cap_scene x="736" y="234" width="257" height="16"><text font="letterica16" align="l" vert_align="c" r="200" g="170" b="120">SCENE</text></cap_scene>
-	<label_film x="734" y="282" width="85.67" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">film</text></label_film>
-	<icon_film x="768.8" y="258" width="16" height="16" stretch="1"><texture x="64" y="128" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_film>
+	<icon_film x="768.83" y="258" width="16" height="16" stretch="1"><texture x="1" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_film>
 	<btn_film x="734" y="251" width="85.67" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_film>
 	<lit_film x="741" y="262" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_film>
-	<label_screenshot x="819.67" y="282" width="85.67" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">screenshot</text></label_screenshot>
-	<icon_screenshot x="854.5" y="258" width="16" height="16" stretch="1"><texture x="128" y="128" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_screenshot>
+	<icon_screenshot x="854.5" y="258" width="16" height="16" stretch="1"><texture x="33" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_screenshot>
 	<btn_screenshot x="819.67" y="251" width="85.67" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_screenshot>
-	<label_reset x="905.34" y="282" width="85.67" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">reset</text></label_reset>
-	<icon_reset x="940.2" y="258" width="16" height="16" stretch="1"><texture x="0" y="64" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_reset>
-	<btn_reset x="905.34" y="251" width="85.67" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_reset>
-	<label_freeze x="734" y="328" width="51.4" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">pause</text></label_freeze>
-	<icon_freeze x="751.7" y="304" width="16" height="16" stretch="1"><texture x="320" y="320" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_freeze>
-	<btn_freeze x="734" y="297" width="51.4" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_freeze>
-	<lit_freeze x="741" y="308" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_freeze>
-	<label_time_down x="785.4" y="328" width="51.4" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">slower</text></label_time_down>
-	<icon_time_down x="803.1" y="304" width="16" height="16" stretch="1"><texture x="320" y="0" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_time_down>
-	<btn_time_down x="785.4" y="297" width="51.4" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_time_down>
-	<label_time_up x="836.8" y="328" width="51.4" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">faster</text></label_time_up>
-	<icon_time_up x="854.5" y="304" width="16" height="16" stretch="1"><texture x="384" y="0" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_time_up>
-	<btn_time_up x="836.8" y="297" width="51.4" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_time_up>
-	<label_hour x="888.2" y="328" width="51.4" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">hour +</text></label_hour>
-	<icon_hour x="905.9" y="304" width="16" height="16" stretch="1"><texture x="448" y="320" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_hour>
-	<btn_hour x="888.2" y="297" width="51.4" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_hour>
-	<label_weather x="939.6" y="328" width="51.4" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">weather</text></label_weather>
-	<icon_weather x="957.3" y="304" width="16" height="16" stretch="1"><texture x="448" y="128" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_weather>
-	<btn_weather x="939.6" y="297" width="51.4" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_weather>
-	<box_camera_fill x="728" y="351" width="269" height="114" stretch="1"><texture r="48" g="49" b="47" a="255">ui_inGame2_white_rect</texture></box_camera_fill>
-	<box_camera_t x="728" y="351" width="269" height="1" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_camera_t>
-	<box_camera_b x="728" y="464" width="269" height="1" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_camera_b>
-	<box_camera_l x="728" y="351" width="1" height="114" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_camera_l>
-	<box_camera_r x="996" y="351" width="1" height="114" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_camera_r>
-	<cap_camera x="736" y="354" width="257" height="16"><text font="letterica16" align="l" vert_align="c" r="200" g="170" b="120">CAMERA</text></cap_camera>
-	<label_pov x="734" y="402" width="51.4" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">pov</text></label_pov>
-	<icon_pov x="751.7" y="378" width="16" height="16" stretch="1"><texture x="64" y="192" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_pov>
-	<btn_pov x="734" y="371" width="51.4" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_pov>
-	<lit_pov x="741" y="382" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_pov>
-	<label_chase x="785.4" y="402" width="51.4" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">chase</text></label_chase>
-	<icon_chase x="803.1" y="378" width="16" height="16" stretch="1"><texture x="128" y="192" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_chase>
-	<btn_chase x="785.4" y="371" width="51.4" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_chase>
-	<lit_chase x="792.4" y="382" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_chase>
-	<label_orbit x="836.8" y="402" width="51.4" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">orbit</text></label_orbit>
-	<icon_orbit x="854.5" y="378" width="16" height="16" stretch="1"><texture x="192" y="192" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_orbit>
-	<btn_orbit x="836.8" y="371" width="51.4" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_orbit>
-	<lit_orbit x="843.8" y="382" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_orbit>
-	<label_freecam x="888.2" y="402" width="51.4" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">free</text></label_freecam>
-	<icon_freecam x="905.9" y="378" width="16" height="16" stretch="1"><texture x="64" y="384" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_freecam>
-	<btn_freecam x="888.2" y="371" width="51.4" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_freecam>
-	<lit_freecam x="895.2" y="382" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_freecam>
-	<label_view x="939.6" y="402" width="51.4" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">view</text></label_view>
-	<icon_view x="957.3" y="378" width="16" height="16" stretch="1"><texture x="0" y="384" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_view>
-	<btn_view x="939.6" y="371" width="51.4" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_view>
-	<label_prev x="734" y="448" width="64.25" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">prev</text></label_prev>
-	<icon_prev x="758.1" y="424" width="16" height="16" stretch="1"><texture x="192" y="0" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_prev>
-	<btn_prev x="734" y="417" width="64.25" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_prev>
-	<label_next x="798.25" y="448" width="64.25" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">next</text></label_next>
-	<icon_next x="822.4" y="424" width="16" height="16" stretch="1"><texture x="256" y="0" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_next>
-	<btn_next x="798.25" y="417" width="64.25" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_next>
-	<label_squad x="862.5" y="448" width="64.25" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">squad</text></label_squad>
-	<icon_squad x="886.6" y="424" width="16" height="16" stretch="1"><texture x="384" y="320" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_squad>
-	<btn_squad x="862.5" y="417" width="64.25" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_squad>
-	<label_death x="926.75" y="448" width="64.25" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">kill slow</text></label_death>
-	<icon_death x="950.9" y="424" width="16" height="16" stretch="1"><texture x="0" y="192" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_death>
-	<btn_death x="926.75" y="417" width="64.25" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_death>
-	<lit_death x="933.8" y="428" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_death>
-	<box_path_fill x="728" y="471" width="269" height="68" stretch="1"><texture r="48" g="49" b="47" a="255">ui_inGame2_white_rect</texture></box_path_fill>
-	<box_path_t x="728" y="471" width="269" height="1" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_path_t>
-	<box_path_b x="728" y="538" width="269" height="1" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_path_b>
-	<box_path_l x="728" y="471" width="1" height="68" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_path_l>
-	<box_path_r x="996" y="471" width="1" height="68" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_path_r>
-	<cap_path x="736" y="474" width="257" height="16"><text font="letterica16" align="l" vert_align="c" r="200" g="170" b="120">PATH</text></cap_path>
-	<label_key_add x="734" y="522" width="51.4" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">key +</text></label_key_add>
-	<icon_key_add x="751.7" y="498" width="16" height="16" stretch="1"><texture x="0" y="256" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_key_add>
-	<btn_key_add x="734" y="491" width="51.4" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_key_add>
-	<label_path x="785.4" y="522" width="51.4" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">play</text></label_path>
-	<icon_path x="803.1" y="498" width="16" height="16" stretch="1"><texture x="128" y="0" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_path>
-	<btn_path x="785.4" y="491" width="51.4" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_path>
-	<lit_path x="792.4" y="502" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_path>
-	<label_loop x="836.8" y="522" width="51.4" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">loop</text></label_loop>
-	<icon_loop x="854.5" y="498" width="16" height="16" stretch="1"><texture x="64" y="256" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_loop>
-	<btn_loop x="836.8" y="491" width="51.4" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_loop>
-	<lit_loop x="843.8" y="502" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_loop>
-	<label_look_at x="888.2" y="522" width="51.4" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">look at</text></label_look_at>
-	<icon_look_at x="905.9" y="498" width="16" height="16" stretch="1"><texture x="128" y="256" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_look_at>
-	<btn_look_at x="888.2" y="491" width="51.4" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_look_at>
-	<lit_look_at x="895.2" y="502" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_look_at>
-	<label_key_clear x="939.6" y="522" width="51.4" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">clear keys</text></label_key_clear>
-	<icon_key_clear x="957.3" y="498" width="16" height="16" stretch="1"><texture x="192" y="256" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_key_clear>
-	<btn_key_clear x="939.6" y="491" width="51.4" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_key_clear>
-	<box_lens_fill x="728" y="545" width="269" height="114" stretch="1"><texture r="48" g="49" b="47" a="255">ui_inGame2_white_rect</texture></box_lens_fill>
-	<box_lens_t x="728" y="545" width="269" height="1" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_lens_t>
-	<box_lens_b x="728" y="658" width="269" height="1" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_lens_b>
-	<box_lens_l x="728" y="545" width="1" height="114" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_lens_l>
-	<box_lens_r x="996" y="545" width="1" height="114" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_lens_r>
-	<cap_lens x="736" y="548" width="257" height="16"><text font="letterica16" align="l" vert_align="c" r="200" g="170" b="120">LENS AND LOOK</text></cap_lens>
-	<label_fov_down x="734" y="596" width="64.25" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">fov -</text></label_fov_down>
-	<icon_fov_down x="758.1" y="572" width="16" height="16" stretch="1"><texture x="256" y="256" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_fov_down>
-	<btn_fov_down x="734" y="565" width="64.25" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_fov_down>
-	<label_fov_up x="798.25" y="596" width="64.25" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">fov +</text></label_fov_up>
-	<icon_fov_up x="822.4" y="572" width="16" height="16" stretch="1"><texture x="320" y="256" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_fov_up>
-	<btn_fov_up x="798.25" y="565" width="64.25" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_fov_up>
-	<label_smooth_down x="862.5" y="596" width="64.25" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">calm -</text></label_smooth_down>
-	<icon_smooth_down x="886.6" y="572" width="16" height="16" stretch="1"><texture x="384" y="256" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_smooth_down>
-	<btn_smooth_down x="862.5" y="565" width="64.25" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_smooth_down>
-	<label_smooth_up x="926.75" y="596" width="64.25" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">calm +</text></label_smooth_up>
-	<icon_smooth_up x="950.9" y="572" width="16" height="16" stretch="1"><texture x="448" y="256" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_smooth_up>
-	<btn_smooth_up x="926.75" y="565" width="64.25" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_smooth_up>
-	<label_dof x="734" y="642" width="64.25" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">dof</text></label_dof>
-	<icon_dof x="758.1" y="618" width="16" height="16" stretch="1"><texture x="0" y="320" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_dof>
-	<btn_dof x="734" y="611" width="64.25" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_dof>
-	<lit_dof x="741" y="622" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_dof>
-	<label_filter x="798.25" y="642" width="64.25" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">filter</text></label_filter>
-	<icon_filter x="822.4" y="618" width="16" height="16" stretch="1"><texture x="64" y="320" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_filter>
-	<btn_filter x="798.25" y="611" width="64.25" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_filter>
-	<lit_filter x="805.2" y="622" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_filter>
-	<label_shake x="862.5" y="642" width="64.25" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">shake</text></label_shake>
-	<icon_shake x="886.6" y="618" width="16" height="16" stretch="1"><texture x="128" y="320" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_shake>
-	<btn_shake x="862.5" y="611" width="64.25" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_shake>
-	<lit_shake x="869.5" y="622" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_shake>
-	<label_bars x="926.75" y="642" width="64.25" height="12"><text font="small" align="c" vert_align="c" r="175" g="180" b="190">bars</text></label_bars>
-	<icon_bars x="950.9" y="618" width="16" height="16" stretch="1"><texture x="256" y="320" width="64" height="64" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_bars>
-	<btn_bars x="926.75" y="611" width="64.25" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_bars>
-	<lit_bars x="933.8" y="622" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_bars>
-	<tip_rim x="0" y="0" width="262" height="76" stretch="1"><texture r="12" g="12" b="12" a="255">ui_inGame2_white_rect</texture></tip_rim>
-	<tip_glass x="1" y="1" width="260" height="74" stretch="1"><texture r="232" g="228" b="208" a="255">ui_inGame2_white_rect</texture></tip_glass>
-	<tip_text x="6" y="2" width="250" height="72"><text font="letterica16" align="l" vert_align="c" complex_mode="1" r="20" g="20" b="18"></text></tip_text>
+	<icon_reset x="940.17" y="258" width="16" height="16" stretch="1"><texture x="65" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_reset>
+	<btn_reset x="905.33" y="251" width="85.67" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_reset>
+	<icon_hour x="790.25" y="294" width="16" height="16" stretch="1"><texture x="97" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_hour>
+	<btn_hour x="734" y="287" width="128.5" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_hour>
+	<icon_weather x="918.75" y="294" width="16" height="16" stretch="1"><texture x="129" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_weather>
+	<btn_weather x="862.5" y="287" width="128.5" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_weather>
+	<icon_freeze x="758.12" y="330" width="16" height="16" stretch="1"><texture x="161" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_freeze>
+	<btn_freeze x="734" y="323" width="64.25" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_freeze>
+	<lit_freeze x="741" y="334" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_freeze>
+	<icon_time_down x="822.38" y="330" width="16" height="16" stretch="1"><texture x="193" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_time_down>
+	<btn_time_down x="798.25" y="323" width="64.25" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_time_down>
+	<val_speed x="863.5" y="324" width="62.25" height="28" stretch="1"><texture r="20" g="23" b="27" a="255">ui_inGame2_white_rect</texture><text font="letterica16" align="c" vert_align="c" r="175" g="180" b="190">x1</text></val_speed>
+	<icon_time_up x="950.88" y="330" width="16" height="16" stretch="1"><texture x="225" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_time_up>
+	<btn_time_up x="926.75" y="323" width="64.25" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_time_up>
+	<box_camera_fill x="728" y="365" width="269" height="164" stretch="1"><texture r="48" g="49" b="47" a="255">ui_inGame2_white_rect</texture></box_camera_fill>
+	<box_camera_t x="728" y="365" width="269" height="1" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_camera_t>
+	<box_camera_b x="728" y="528" width="269" height="1" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_camera_b>
+	<box_camera_l x="728" y="365" width="1" height="164" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_camera_l>
+	<box_camera_r x="996" y="365" width="1" height="164" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_camera_r>
+	<cap_camera x="736" y="368" width="257" height="16"><text font="letterica16" align="l" vert_align="c" r="200" g="170" b="120">CAMERA</text></cap_camera>
+	<lit_off x="734" y="385" width="42.83" height="30"><texture>tz_rkey_start_lit</texture></lit_off>
+	<icon_off x="747.42" y="392" width="16" height="16" stretch="1"><texture x="257" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_off>
+	<btn_off x="734" y="385" width="42.83" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_off>
+	<lit_pov x="776.83" y="385" width="42.83" height="30"><texture>tz_rkey_lit</texture></lit_pov>
+	<icon_pov x="790.25" y="392" width="16" height="16" stretch="1"><texture x="289" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_pov>
+	<btn_pov x="776.83" y="385" width="42.83" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_pov>
+	<lit_chase x="819.67" y="385" width="42.83" height="30"><texture>tz_rkey_lit</texture></lit_chase>
+	<icon_chase x="833.08" y="392" width="16" height="16" stretch="1"><texture x="321" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_chase>
+	<btn_chase x="819.67" y="385" width="42.83" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_chase>
+	<lit_orbit x="862.5" y="385" width="42.83" height="30"><texture>tz_rkey_lit</texture></lit_orbit>
+	<icon_orbit x="875.92" y="392" width="16" height="16" stretch="1"><texture x="353" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_orbit>
+	<btn_orbit x="862.5" y="385" width="42.83" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_orbit>
+	<lit_freecam x="905.33" y="385" width="42.83" height="30"><texture>tz_rkey_lit</texture></lit_freecam>
+	<icon_freecam x="918.75" y="392" width="16" height="16" stretch="1"><texture x="385" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_freecam>
+	<btn_freecam x="905.33" y="385" width="42.83" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_freecam>
+	<lit_path x="948.17" y="385" width="42.83" height="30"><texture>tz_rkey_end_lit</texture></lit_path>
+	<icon_path x="961.58" y="392" width="16" height="16" stretch="1"><texture x="417" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_path>
+	<btn_path x="948.17" y="385" width="42.83" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_path>
+	<btn_prev x="734" y="421" width="60" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_prev</texture></btn_prev>
+	<btn_next x="794" y="421" width="60" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_next</texture></btn_next>
+	<icon_squad_prev x="880.25" y="428" width="16" height="16" stretch="1"><texture x="449" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_squad_prev>
+	<btn_squad_prev x="854" y="421" width="68.5" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_squad_prev>
+	<icon_squad_next x="948.75" y="428" width="16" height="16" stretch="1"><texture x="481" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_squad_next>
+	<btn_squad_next x="922.5" y="421" width="68.5" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_squad_next>
+	<icon_view x="790.25" y="464" width="16" height="16" stretch="1"><texture x="513" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_view>
+	<btn_view x="734" y="457" width="128.5" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_view>
+	<icon_death x="918.75" y="464" width="16" height="16" stretch="1"><texture x="545" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_death>
+	<btn_death x="862.5" y="457" width="128.5" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_death>
+	<lit_death x="869.5" y="468" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_death>
+	<icon_fov_down x="747.42" y="500" width="16" height="16" stretch="1"><texture x="577" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_fov_down>
+	<btn_fov_down x="734" y="493" width="42.83" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_fov_down>
+	<val_fov x="777.83" y="494" width="40.83" height="28" stretch="1"><texture r="20" g="23" b="27" a="255">ui_inGame2_white_rect</texture><text font="letterica16" align="c" vert_align="c" r="175" g="180" b="190">fov</text></val_fov>
+	<icon_fov_up x="833.08" y="500" width="16" height="16" stretch="1"><texture x="609" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_fov_up>
+	<btn_fov_up x="819.67" y="493" width="42.83" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_fov_up>
+	<icon_smooth_down x="875.92" y="500" width="16" height="16" stretch="1"><texture x="641" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_smooth_down>
+	<btn_smooth_down x="862.5" y="493" width="42.83" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_smooth_down>
+	<val_calm x="906.33" y="494" width="40.83" height="28" stretch="1"><texture r="20" g="23" b="27" a="255">ui_inGame2_white_rect</texture><text font="letterica16" align="c" vert_align="c" r="175" g="180" b="190">calm</text></val_calm>
+	<icon_smooth_up x="961.58" y="500" width="16" height="16" stretch="1"><texture x="673" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_smooth_up>
+	<btn_smooth_up x="948.17" y="493" width="42.83" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_smooth_up>
+	<box_path_fill x="728" y="535" width="269" height="56" stretch="1"><texture r="48" g="49" b="47" a="255">ui_inGame2_white_rect</texture></box_path_fill>
+	<box_path_t x="728" y="535" width="269" height="1" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_path_t>
+	<box_path_b x="728" y="590" width="269" height="1" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_path_b>
+	<box_path_l x="728" y="535" width="1" height="56" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_path_l>
+	<box_path_r x="996" y="535" width="1" height="56" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_path_r>
+	<cap_path x="736" y="538" width="257" height="16"><text font="letterica16" align="l" vert_align="c" r="200" g="170" b="120">PATH</text></cap_path>
+	<icon_key_add x="758.12" y="562" width="16" height="16" stretch="1"><texture x="705" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_key_add>
+	<btn_key_add x="734" y="555" width="64.25" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_key_add>
+	<icon_loop x="822.38" y="562" width="16" height="16" stretch="1"><texture x="737" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_loop>
+	<btn_loop x="798.25" y="555" width="64.25" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_loop>
+	<lit_loop x="805.25" y="566" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_loop>
+	<icon_look_at x="886.62" y="562" width="16" height="16" stretch="1"><texture x="769" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_look_at>
+	<btn_look_at x="862.5" y="555" width="64.25" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_look_at>
+	<lit_look_at x="869.5" y="566" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_look_at>
+	<icon_key_clear x="950.88" y="562" width="16" height="16" stretch="1"><texture x="801" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_key_clear>
+	<btn_key_clear x="926.75" y="555" width="64.25" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_key_clear>
+	<box_effects_fill x="728" y="597" width="269" height="56" stretch="1"><texture r="48" g="49" b="47" a="255">ui_inGame2_white_rect</texture></box_effects_fill>
+	<box_effects_t x="728" y="597" width="269" height="1" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_effects_t>
+	<box_effects_b x="728" y="652" width="269" height="1" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_effects_b>
+	<box_effects_l x="728" y="597" width="1" height="56" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_effects_l>
+	<box_effects_r x="996" y="597" width="1" height="56" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_effects_r>
+	<cap_effects x="736" y="600" width="257" height="16"><text font="letterica16" align="l" vert_align="c" r="200" g="170" b="120">EFFECTS</text></cap_effects>
+	<icon_dof x="758.12" y="624" width="16" height="16" stretch="1"><texture x="833" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_dof>
+	<btn_dof x="734" y="617" width="64.25" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_dof>
+	<lit_dof x="741" y="628" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_dof>
+	<icon_filter x="822.38" y="624" width="16" height="16" stretch="1"><texture x="865" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_filter>
+	<btn_filter x="798.25" y="617" width="64.25" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_filter>
+	<lit_filter x="805.25" y="628" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_filter>
+	<icon_shake x="886.62" y="624" width="16" height="16" stretch="1"><texture x="897" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_shake>
+	<btn_shake x="862.5" y="617" width="64.25" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_shake>
+	<lit_shake x="869.5" y="628" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_shake>
+	<icon_bars x="950.88" y="624" width="16" height="16" stretch="1"><texture x="929" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_bars>
+	<btn_bars x="926.75" y="617" width="64.25" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_bars>
+	<lit_bars x="933.75" y="628" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_bars>
+	<tip_rim x="0" y="0" width="92" height="22" stretch="1"><texture r="12" g="12" b="12" a="255">ui_inGame2_white_rect</texture></tip_rim>
+	<tip_glass x="1" y="1" width="90" height="20" stretch="1"><texture r="232" g="228" b="208" a="255">ui_inGame2_white_rect</texture></tip_glass>
+	<tip_text x="1" y="1" width="90" height="20"><text font="letterica16" align="c" vert_align="c" r="20" g="20" b="18"></text></tip_text>
 	<!-- KEYS END -->
 
 	<!-- STATUS: what the last presses did, newest first; the same screen closes every tool. -->

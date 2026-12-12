@@ -72,25 +72,28 @@ local INFO = { "film", "time", "clock", "weather", "target", "shot", "view", "de
 -- Decor the window draws and never touches again: the frame, the screen, each section's plate and caption.
 local DECOR = { statics = { "hdr_tool", "scr_display_rim", "scr_display_glass", "box_scene_fill", "box_scene_t", "box_scene_b", "box_scene_l",
     "box_scene_r", "cap_scene", "box_camera_fill", "box_camera_t", "box_camera_b", "box_camera_l", "box_camera_r", "cap_camera", "box_path_fill",
-    "box_path_t", "box_path_b", "box_path_l", "box_path_r", "cap_path", "box_lens_fill", "box_lens_t", "box_lens_b", "box_lens_l", "box_lens_r",
-    "cap_lens" } }
+    "box_path_t", "box_path_b", "box_path_l", "box_path_r", "cap_path", "box_effects_fill", "box_effects_t", "box_effects_b", "box_effects_l",
+    "box_effects_r", "cap_effects" } }
 local LABEL_RGB, LABEL_LIT_RGB = { 175, 180, 190 }, { 235, 240, 245 }
--- Every lit toggle: its key and its diode.
-local TOGGLES = { "film", "freeze", "pov", "chase", "orbit", "freecam", "path", "loop", "look_at", "death", "dof", "filter", "shake", "bars" }
--- Every command key: each draws its glyph and its label from the layout, under the key.
-local KEYS = { "film", "screenshot", "reset", "freeze", "time_down", "time_up", "hour", "weather", "pov", "chase", "orbit", "freecam", "view", "prev",
-    "next", "squad", "death", "key_add", "path", "loop", "look_at", "key_clear", "fov_down", "fov_up", "smooth_down", "smooth_up", "dof", "filter",
-    "shake", "bars" }
+-- Every toggle: its key and its diode.
+local TOGGLES = { "film", "freeze", "loop", "look_at", "death", "dof", "filter", "shake", "bars" }
+-- The camera choice: one shot state at a time, off when none runs; the lit member draws the lit key under its word.
+local CHOICE = { "off", "pov", "chase", "orbit", "freecam", "path" }
+-- The value screens beside the keys that change them.
+local VALUES = { "speed", "fov", "calm" }
+-- Every key, its word written in the layout.
+local KEYS = { "film", "screenshot", "reset", "hour", "weather", "freeze", "time_down", "time_up", "off", "pov", "chase", "orbit", "freecam", "path",
+    "prev", "next", "squad_prev", "squad_next", "view", "death", "fov_down", "fov_up", "smooth_down", "smooth_up", "key_add", "loop", "look_at",
+    "key_clear", "dof", "filter", "shake", "bars" }
 -- What each key reports on the status screen: the info screen's name and value, so both read the same.
 local REPORTS = { film = "film", freeze = "time", time_down = "time", time_up = "time", hour = "clock", weather = "weather", pov = "shot",
-    chase = "shot", orbit = "shot", freecam = "shot", path = "shot", view = "view", prev = "target", next = "target", squad = "target",
+    chase = "shot", orbit = "shot", freecam = "shot", path = "shot", off = "shot", view = "view", prev = "target", next = "target",
+    squad_prev = "target", squad_next = "target",
     death = "death", key_add = "keys", key_clear = "keys", loop = "loop", look_at = "look_at", fov_down = "fov", fov_up = "fov",
     smooth_down = "calm", smooth_up = "calm", dof = "dof", filter = "filter", shake = "shake", bars = "bars" }
 local INFO_NAMES = { death = "kill slow", look_at = "look at", keys = "path keys" }
 -- The status screen: the newest lines of what happened, the time first.
 local STATUS_MAX, STATUS_CHARS = 2, 32
--- The popup's rest delay and check period, on real time so a paused game never holds it (ui_dosimeter.script:30-39).
-local TIP_DELAY_MS, TIP_CHECK_MS = 500, 50
 local VIEWS = { "1st", "3rd", "look" }
 
 local _film = nil
@@ -841,63 +844,26 @@ function tz_movie_tool_wnd:__init() super()
     self:SetAutoDelete(true)
     self:init_controls()
     self:init_callbacks()
-    self.tip = { key = nil, since = 0, next_check = 0, is_shown = false }
-    self:show_tip(nil)
+    self.tip = tz_ui.create_tip(self.ui, KEYS, "st_tz_movie_hint_")
     self:render()
 end
 
---- The key under the cursor, or nil; the last one is tried first, since the cursor mostly rests.
-function tz_movie_tool_wnd:find_hovered_key()
-    local ui, last = self.ui, self.tip.key
-    if last and ui["btn_" .. last]:IsCursorOverWindow() then return last end
-    for i = 1, #KEYS do
-        if ui["btn_" .. KEYS[i]]:IsCursorOverWindow() then return KEYS[i] end
-    end
-    return nil
-end
-
---- Show a key's popup under the key, kept inside the window's frame, or hide it for nil.
-function tz_movie_tool_wnd:show_tip(key)
-    local ui = self.ui
-    ui.tip_rim:Show(key ~= nil)
-    ui.tip_glass:Show(key ~= nil)
-    ui.tip_text:Show(key ~= nil)
-    if not key then return end
-    local btn = ui["btn_" .. key]
-    local pos = btn:GetWndPos()
-    local tip_x = math_min(pos.x, 1012 - ui.tip_rim:GetWidth())
-    local tip_y = pos.y + btn:GetHeight() + 14
-    ui.tip_rim:SetWndPos(vector2():set(tip_x, tip_y))
-    ui.tip_glass:SetWndPos(vector2():set(tip_x + 1, tip_y + 1))
-    ui.tip_text:SetWndPos(vector2():set(tip_x + 6, tip_y + 2))
-    ui.tip_text:TextControl():SetText(game.translate_string("st_tz_movie_hint_" .. key))
-end
-
---- The window's own update runs only the popup check, at most every TIP_CHECK_MS.
+--- The window's own update runs only the popup check.
 function tz_movie_tool_wnd:Update()
     CUIScriptWnd.Update(self)
-    local now = time_continual()
-    local tip = self.tip
-    if now < tip.next_check then return end
-    tip.next_check = now + TIP_CHECK_MS
-    local key = self:find_hovered_key()
-    if key ~= tip.key then
-        tip.key, tip.since, tip.is_shown = key, now, false
-        return self:show_tip(nil)
-    end
-    if not key or tip.is_shown or now - tip.since < TIP_DELAY_MS then return end
-    tip.is_shown = true
-    self:show_tip(key)
+    tz_ui.update_tip(self.ui, self.tip)
 end
 
---- The window's controls in draw order; a key's glyph and label draw before the key, as the note plus does.
+--- The window's controls in draw order; the choice's lit keys, the value screens and the icons draw before the keys, as SoundTool's mode keys do.
 function tz_movie_tool_wnd:get_layout()
-    local lits, glyphs, buttons, names, values = {}, {}, { "btn_help" }, {}, {}
-    for i = 1, #TOGGLES do lits[i] = "lit_" .. TOGGLES[i] end
+    local lits, choice_lits, screens, icons, buttons, names, values = {}, {}, {}, {}, { "btn_help" }, {}, {}
     for i = 1, #KEYS do
-        glyphs[#glyphs + 1], glyphs[#glyphs + 2] = "icon_" .. KEYS[i], "label_" .. KEYS[i]
-        buttons[#buttons + 1] = "btn_" .. KEYS[i]
+        if KEYS[i] ~= "prev" and KEYS[i] ~= "next" then icons[#icons + 1] = "icon_" .. KEYS[i] end
     end
+    for i = 1, #TOGGLES do lits[i] = "lit_" .. TOGGLES[i] end
+    for i = 1, #CHOICE do choice_lits[i] = "lit_" .. CHOICE[i] end
+    for i = 1, #VALUES do screens[i] = "val_" .. VALUES[i] end
+    for i = 1, #KEYS do buttons[#buttons + 1] = "btn_" .. KEYS[i] end
     for i = 1, #INFO do names[i], values[i] = "info_name_" .. INFO[i], "info_" .. INFO[i] end
     for i = 1, STATUS_MAX do values[#values + 1] = "status_row_" .. i end
     return {
@@ -905,7 +871,9 @@ function tz_movie_tool_wnd:get_layout()
         { kind = "static", names = DECOR.statics },
         { kind = "static", names = { "scr_status_rim", "scr_status_glass" } },
         { kind = "static", names = names },
-        { kind = "static", names = glyphs },
+        { kind = "static", names = screens },
+        { kind = "line", names = choice_lits },
+        { kind = "static", names = icons },
         { kind = "text", names = values },
         { kind = "static", names = { "lamp_green", "lamp_red" } },
         { kind = "button", names = buttons },
@@ -960,7 +928,12 @@ function tz_movie_tool_wnd:init_callbacks()
     self:bind_click("btn_freecam", function() self:select_freecam() end)
     self:bind_click("btn_prev", function() _select_target_neighbor(-1, false) end)
     self:bind_click("btn_next", function() _select_target_neighbor(1, false) end)
-    self:bind_click("btn_squad", function() _select_target_neighbor(1, true) end)
+    self:bind_click("btn_squad_prev", function() _select_target_neighbor(-1, true) end)
+    self:bind_click("btn_squad_next", function() _select_target_neighbor(1, true) end)
+    self:bind_click("btn_off", function()
+        _stop_freecam()
+        _stop_shot()
+    end)
     self:bind_click("btn_view", function() _set_cam_mode(((_cam_mode or 1) % #VIEWS) + 1) end)
     self:bind_click("btn_key_add", function() _add_path_key() end)
     self:bind_click("btn_loop", function() _is_loop = not _is_loop; self:render() end)
@@ -1037,13 +1010,19 @@ function tz_movie_tool_wnd:reset_all()
     self:render()
 end
 
--- Light a toggle: its diode on, its glyph and its label bright.
+-- Light a toggle or a choice member: its diode or lit key shown, its icon bright.
 function tz_movie_tool_wnd:render_toggle(name, is_on)
     self.ui["lit_" .. name]:Show(is_on)
     local rgb = is_on and LABEL_LIT_RGB or LABEL_RGB
-    local color = xcui.get_color(rgb[1], rgb[2], rgb[3], 255)
-    self.ui["icon_" .. name]:SetTextureColor(color)
-    self.ui["label_" .. name]:TextControl():SetTextColor(color)
+    self.ui["icon_" .. name]:SetTextureColor(xcui.get_color(rgb[1], rgb[2], rgb[3], 255))
+end
+
+--- The value screens: the speed, the fov the camera runs at and the calm, each beside the keys that change it.
+function tz_movie_tool_wnd:render_values()
+    local ui = self.ui
+    ui.val_speed:TextControl():SetText(_is_frozen and "pause" or string_format("x%g", TIME_STEPS[_time_i]))
+    ui.val_fov:TextControl():SetText(string_format("fov %d", math_floor((_fov or get_console():get_float(CMD_FOV)) + 0.5)))
+    ui.val_calm:TextControl():SetText(string_format("calm %d", _calm))
 end
 
 --- Every setting the tool changes, by info name, as the screen shows it.
@@ -1082,10 +1061,12 @@ end
 function tz_movie_tool_wnd:render()
     local ui = self.ui
     self:render_info()
-    local states = { film = _film ~= nil, freeze = _is_frozen, pov = _mode == MODE_POV, chase = _mode == MODE_CHASE, orbit = _mode == MODE_ORBIT,
-        freecam = _is_freecam, path = _mode == MODE_PATH, loop = _is_loop, look_at = _is_look_at, death = _is_kill_slow, dof = _dof ~= nil,
+    local states = { film = _film ~= nil, freeze = _is_frozen, loop = _is_loop, look_at = _is_look_at, death = _is_kill_slow, dof = _dof ~= nil,
         filter = _filter_i > 0, shake = _is_shake, bars = _bars ~= nil }
     for i = 1, #TOGGLES do self:render_toggle(TOGGLES[i], states[TOGGLES[i]]) end
+    local shot = (_is_freecam and "freecam") or _mode or "off"
+    for i = 1, #CHOICE do self:render_toggle(CHOICE[i], CHOICE[i] == shot) end
+    self:render_values()
     tz_ui.render_lamps(ui, _film ~= nil or _mode ~= nil or _is_freecam)
 end
 

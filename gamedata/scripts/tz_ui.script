@@ -1,7 +1,8 @@
 --- tz_ui: the parts every TestZone tool window shares, built on the xlibs xcui primitives.
 
-local os_date, os_time, os_clock, math_abs, math_floor = os.date, os.time, os.clock, math.abs, math.floor
+local os_date, os_time, os_clock, math_abs, math_floor, math_min = os.date, os.time, os.clock, math.abs, math.floor, math.min
 local string_format, table_concat, table_sort, tonumber, tostring, select = string.format, table.concat, table.sort, tonumber, tostring, select
+local time_continual = time_continual
 
 --- The bevelled body every tool window sits on, in draw order: the outer line, the opaque panel, the light top-left and dark bottom-right edges.
 PANEL = { "panel_outer", "panel_body", "panel_light_t", "panel_light_l", "panel_shade_b", "panel_shade_r" }
@@ -14,12 +15,40 @@ local LAMP_LIT, LAMP_DIM = { 255, 255, 255, 255 }, { 90, 90, 90, 255 }
 local LAUNCH_SLACK = 2
 -- Each tool's file for this game run once found or named, by tool.
 local _paths = {}
+-- The popup waits until the cursor rests TIP_DELAY_MS on a key, checked every TIP_CHECK_MS on time_continual, since paused game time would hold it.
+local TIP_DELAY_MS, TIP_CHECK_MS = 500, 50
 
 --- The launch time a session file name carries, as sound_tool_20261122_162100.txt, else nil.
 local function _get_launch(name, tool)
     local y, mo, d, h, mi, s = name:match("^" .. tool .. "_(%d%d%d%d)(%d%d)(%d%d)_(%d%d)(%d%d)(%d%d)%.txt$")
     if not y then return nil end
     return os_time({ year = tonumber(y), month = tonumber(mo), day = tonumber(d), hour = tonumber(h), min = tonumber(mi), sec = tonumber(s) })
+end
+
+--- The key under the cursor, or nil; the last one is tried first, since the cursor mostly rests.
+local function _find_hovered_key(controls, tip)
+    local last = tip.key
+    if last and controls["btn_" .. last]:IsCursorOverWindow() then return last end
+    for i = 1, #tip.keys do
+        if controls["btn_" .. tip.keys[i]]:IsCursorOverWindow() then return tip.keys[i] end
+    end
+    return nil
+end
+
+--- Show a key's word under the key, kept inside the window's body, or hide the popup for nil.
+local function _show_tip(controls, tip, key)
+    controls.tip_rim:Show(key ~= nil)
+    controls.tip_glass:Show(key ~= nil)
+    controls.tip_text:Show(key ~= nil)
+    if not key then return end
+    local btn, body = controls["btn_" .. key], controls.panel_body
+    local pos = btn:GetWndPos()
+    local tip_x = math_min(pos.x, body:GetWndPos().x + body:GetWidth() - controls.tip_rim:GetWidth())
+    local tip_y = pos.y + btn:GetHeight() + 2
+    controls.tip_rim:SetWndPos(vector2():set(tip_x, tip_y))
+    controls.tip_glass:SetWndPos(vector2():set(tip_x + 1, tip_y + 1))
+    controls.tip_text:SetWndPos(vector2():set(tip_x + 1, tip_y + 1))
+    controls.tip_text:TextControl():SetText(game.translate_string(tip.prefix .. key))
 end
 
 --- Light the green lamp while the tool runs something and the red one when it stops; the unlit lamp is dimmed.
@@ -106,4 +135,32 @@ function write_line(tool, ...)
     local clean = {}
     for i = 1, select("#", ...) do clean[i] = tostring(select(i, ...) or ""):gsub("[\t\r\n]", " ") end
     return xfs.write_file(get_session_path(tool), os_date("%Y-%m-%d %H:%M:%S") .. "\t" .. table_concat(clean, "\t") .. "\n", true)
+end
+
+--- A tool's popup: the keys it covers, each a button name without btn_, and the string id prefix of their words; the popup starts hidden.
+--- @param controls table The window's controls from xcui.build, holding tip_rim, tip_glass, tip_text and panel_body
+--- @param keys table The key names
+--- @param prefix string The string id prefix, as st_tz_movie_hint_
+--- @return table The popup state update_tip keeps
+function create_tip(controls, keys, prefix)
+    local tip = { keys = keys, prefix = prefix, key = nil, since = 0, next_check = 0, is_shown = false }
+    _show_tip(controls, tip, nil)
+    return tip
+end
+
+--- The popup check a tool window runs from its Update: a key's word shows once the cursor rests on the key.
+--- @param controls table The window's controls
+--- @param tip table The state from create_tip
+function update_tip(controls, tip)
+    local now = time_continual()
+    if now < tip.next_check then return end
+    tip.next_check = now + TIP_CHECK_MS
+    local key = _find_hovered_key(controls, tip)
+    if key ~= tip.key then
+        tip.key, tip.since, tip.is_shown = key, now, false
+        return _show_tip(controls, tip, nil)
+    end
+    if not key or tip.is_shown or now - tip.since < TIP_DELAY_MS then return end
+    tip.is_shown = true
+    _show_tip(controls, tip, key)
 end

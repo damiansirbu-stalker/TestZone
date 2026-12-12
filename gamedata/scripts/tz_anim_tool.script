@@ -55,11 +55,14 @@ local DECOR = { statics = { "hdr_tool", "scr_display_rim", "scr_display_glass", 
 local COL_MOTION, COL_STATE, COL_NAME = "motion", "state", "name"
 local COL_CATEGORY, COL_VERDICT = "category", "verdict"
 
--- Posture for the next play, one toggle each; a state item ignores it. The prop is a separate selection (_prop).
+-- Posture for the next play, one choice of two; a state item ignores it. The prop is a separate selection (_prop).
 local MODES = {
-    { label = "pose",   moving = false, key = "btn_pose",   lit = "lit_pose" },
-    { label = "moving", moving = true,  key = "btn_moving", lit = "lit_moving" },
+    { label = "pose",   moving = false, key = "btn_pose",   lit = "lit_pose",   icon = "icon_pose" },
+    { label = "moving", moving = true,  key = "btn_moving", lit = "lit_moving", icon = "icon_moving" },
 }
+-- The icon keys and every key the popup names, each by its button name without btn_.
+local ICONS = { "icon_select", "icon_clear", "icon_pose", "icon_moving" }
+local TIP_KEYS = { "select", "clear", "pose", "moving", "prior", "play", "next", "stop", "note", "good", "bad" }
 
 local _view    = VIEW_ROOT
 local _playlists = {}
@@ -212,8 +215,15 @@ function tz_anim_tool_wnd:__init() super()
     self:init_callbacks()
     _built = false
     self:build_list(_place)
+    self.tip = tz_ui.create_tip(self.ui, TIP_KEYS, "st_tz_anim_hint_")
     self:render()
     self:start_live_watch()
+end
+
+--- The window's own update runs only the popup check.
+function tz_anim_tool_wnd:Update()
+    CUIScriptWnd.Update(self)
+    tz_ui.update_tip(self.ui, self.tip)
 end
 
 --- Re-arm a short timer that redraws the display while the window is open, so the NPC's states stay current.
@@ -226,7 +236,7 @@ function tz_anim_tool_wnd:start_live_watch()
     end)
 end
 
---- The window's controls in draw order. Each posture diode comes after its key, so it draws on the key's plate.
+--- The window's controls in draw order: the posture lit keys and the icons before the keys, as SoundTool's mode keys; the select diode after its key.
 function tz_anim_tool_wnd:get_layout()
     local spec = {
         { kind = "static", names = tz_ui.PANEL },
@@ -236,14 +246,13 @@ function tz_anim_tool_wnd:get_layout()
         { kind = "text", names = { "lbl_now", "lbl_mode", "sel_line" } },
         { kind = "static", names = { "lamp_green", "lamp_red" } },
         { kind = "edit", names = { "snote", "box_path" } },
-        { kind = "button", names = { "btn_select", "btn_reset", "btn_prior", "btn_play", "btn_stop", "btn_next",
+        { kind = "line", names = { MODES[1].lit, MODES[2].lit } },
+        { kind = "static", names = ICONS },
+        { kind = "button", names = { "btn_select", "btn_clear", MODES[1].key, MODES[2].key, "btn_prior", "btn_play", "btn_stop", "btn_next",
             "btn_good", "btn_bad", "btn_note", "btn_help" } },
         { kind = "static", names = { "lit_select" } },
+        { kind = "static", names = { "tip_rim", "tip_glass", "tip_text" } },
     }
-    for i = 1, #MODES do
-        spec[#spec + 1] = { kind = "button", names = { MODES[i].key } }
-        spec[#spec + 1] = { kind = "static", names = { MODES[i].lit } }
-    end
     return spec
 end
 
@@ -257,15 +266,15 @@ function tz_anim_tool_wnd:init_controls()
     self.lbl_now, self.lbl_mode, self.sel_line = ui.lbl_now, ui.lbl_mode, ui.sel_line
     self.snote, self.box_path = ui.snote, ui.box_path
     self.feed_rows = xcui.get_controls(ui, xcui.get_names("feed_row_", FEED_MAX))
-    self.mode_keys, self.mode_lits = {}, {}
-    for i = 1, #MODES do self.mode_keys[i], self.mode_lits[i] = ui[MODES[i].key], ui[MODES[i].lit] end
+    self.mode_lits = {}
+    for i = 1, #MODES do self.mode_lits[i] = ui[MODES[i].lit] end
 end
 
 function tz_anim_tool_wnd:init_callbacks()
     self:AddCallback("list",         ui_events.LIST_ITEM_CLICKED, self.select_row,      self)
     self:AddCallback("list",         ui_events.WINDOW_LBUTTON_DB_CLICK, function() if _view == VIEW_POOL then self:_play_current() end end, self)
     self:AddCallback("btn_select",   ui_events.BUTTON_CLICKED,    self.select_npc,      self)
-    self:AddCallback("btn_reset",    ui_events.BUTTON_CLICKED,    self.clear_selection, self)
+    self:AddCallback("btn_clear",    ui_events.BUTTON_CLICKED,    self.clear_selection, self)
     self:AddCallback("btn_pose",     ui_events.BUTTON_CLICKED, function() self:select_mode(1) end, self)
     self:AddCallback("btn_moving",   ui_events.BUTTON_CLICKED, function() self:select_mode(2) end, self)
     self:AddCallback("btn_prior",    ui_events.BUTTON_CLICKED,    self.select_prev_item, self)
@@ -343,13 +352,13 @@ function tz_anim_tool_wnd:render_lamps()
     tz_ui.render_lamps(self.ui, _is_holding)
 end
 
---- Light the posture toggle in use: its diode on and its label bright.
+--- Light the posture in use: its lit key shown and its icon bright.
 function tz_anim_tool_wnd:render_modes()
     for i = 1, #MODES do
         local is_on = i == _mode_i
         self.mode_lits[i]:Show(is_on)
         local rgb = is_on and LABEL_LIT_RGB or LABEL_RGB
-        self.mode_keys[i]:TextControl():SetTextColor(xcui.get_color(rgb[1], rgb[2], rgb[3], 255))
+        self.ui[MODES[i].icon]:SetTextureColor(xcui.get_color(rgb[1], rgb[2], rgb[3], 255))
     end
 end
 
@@ -371,7 +380,10 @@ function tz_anim_tool_wnd:render()
     self:render_lamps()
     self:render_modes()
     self:render_path()
-    self.ui.lit_select:Show(_selected_id ~= nil and _npc_id == _selected_id)
+    local is_pinned = _selected_id ~= nil and _npc_id == _selected_id
+    local rgb = is_pinned and LABEL_LIT_RGB or LABEL_RGB
+    self.ui.lit_select:Show(is_pinned)
+    self.ui.icon_select:SetTextureColor(xcui.get_color(rgb[1], rgb[2], rgb[3], 255))
     self.sel_line:SetText(_cur and string_format("%s   %s", _cur.name, _cur.is_state and "state" or "motion") or "")
     if _npc_id then
         self.lbl_now:SetText(xcui.get_clipped(tostring(_npc_name), 24))

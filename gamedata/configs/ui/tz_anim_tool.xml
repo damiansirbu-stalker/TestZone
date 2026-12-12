@@ -18,10 +18,12 @@
 	<lbl_now x="738" y="68" width="249" height="21"><text font="letterica16" align="l" vert_align="c" r="120" g="205" b="200"></text></lbl_now>
 	<lbl_mode x="738" y="89" width="249" height="21"><text font="letterica16" align="l" vert_align="c" r="120" g="205" b="200"></text></lbl_mode>
 
-	<!-- The NPC: select pins the aimed stalker across reopens and lights its diode, reset drops him. -->
-	<btn_select x="728" y="124" width="135" height="30" frame_mode="1"><texture>tz_rkey_start</texture><text font="letterica16" align="c" vert_align="c" r="175" g="180" b="190">select</text></btn_select>
+	<!-- The NPC: select pins the aimed stalker across reopens and lights its diode, clear drops him. Each key draws its icon from tz_glyphs, its cell written by tools/tz-icons.py. -->
+	<icon_select x="787.5" y="131" width="16" height="16" stretch="1"><texture x="961" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_select>
+	<btn_select x="728" y="124" width="135" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_select>
 	<lit_select x="735" y="135" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_select>
-	<btn_reset x="863" y="124" width="134" height="30" frame_mode="1"><texture>tz_rkey_end</texture><text font="letterica16" align="c" vert_align="c" r="175" g="180" b="190">reset</text></btn_reset>
+	<icon_clear x="922" y="131" width="16" height="16" stretch="1"><texture x="993" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_clear>
+	<btn_clear x="863" y="124" width="134" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_clear>
 
 	<!-- LIST: the source file on the first line, then the rows. Sized only here: its scrollbar is placed once.
 	     The first line is the path box: paste a folder or a .tsv or .txt playlist over it, Enter opens it. -->
@@ -31,15 +33,17 @@
 	<list_line x="732" y="188" width="261" height="1" stretch="1"><texture r="36" g="70" b="68" a="255">ui_inGame2_white_rect</texture></list_line>
 	<list x="731" y="192" width="263" height="228" item_height="20" can_select="1"><font font="letterica16" r="120" g="205" b="200"/></list>
 
-	<!-- POSTURE: two toggles, the lit one shows its diode. TRANSPORT: prev, play, next, stop. -->
-	<btn_pose x="728" y="434" width="135" height="30" frame_mode="1"><texture>tz_rkey_start</texture><text font="letterica16" align="c" vert_align="c" r="175" g="180" b="190">pose</text></btn_pose>
-	<lit_pose x="735" y="445" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_pose>
-	<btn_moving x="863" y="434" width="134" height="30" frame_mode="1"><texture>tz_rkey_end</texture><text font="letterica16" align="c" vert_align="c" r="175" g="180" b="190">moving</text></btn_moving>
-	<lit_moving x="870" y="445" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_moving>
-	<btn_prior x="728" y="469" width="67" height="30" frame_mode="1"><texture>tz_rkey_start</texture><text font="letterica16" align="c" vert_align="c" r="175" g="180" b="190">prev</text></btn_prior>
-	<btn_play x="795" y="469" width="67" height="30" frame_mode="1"><texture>tz_rkey</texture><text font="letterica16" align="c" vert_align="c" r="175" g="180" b="190">play</text></btn_play>
-	<btn_next x="862" y="469" width="67" height="30" frame_mode="1"><texture>tz_rkey</texture><text font="letterica16" align="c" vert_align="c" r="175" g="180" b="190">next</text></btn_next>
-	<btn_stop x="929" y="469" width="68" height="30" frame_mode="1"><texture>tz_rkey_end</texture><text font="letterica16" align="c" vert_align="c" r="175" g="180" b="190">stop</text></btn_stop>
+	<!-- POSTURE: one choice, the lit key under the one in use. TRANSPORT: the PDA radio keys at their native 60x30, as SoundTool's. -->
+	<lit_pose x="728" y="434" width="135" height="30"><texture>tz_rkey_start_lit</texture></lit_pose>
+	<icon_pose x="787.5" y="441" width="16" height="16" stretch="1"><texture x="1" y="33" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_pose>
+	<btn_pose x="728" y="434" width="135" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_pose>
+	<lit_moving x="863" y="434" width="134" height="30"><texture>tz_rkey_end_lit</texture></lit_moving>
+	<icon_moving x="922" y="441" width="16" height="16" stretch="1"><texture x="33" y="33" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_moving>
+	<btn_moving x="863" y="434" width="134" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_moving>
+	<btn_prior x="741" y="469" width="60" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_prev</texture></btn_prior>
+	<btn_play x="802" y="469" width="60" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_start2</texture></btn_play>
+	<btn_next x="863" y="469" width="60" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_next</texture></btn_next>
+	<btn_stop x="924" y="469" width="60" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_stop2</texture></btn_stop>
 
 	<!-- VERDICT: one box around the selected motion, the note and its keys, plus, thumbs-up and thumbs-down; each key writes a line for the selected motion with the note. -->
 	<verdict_box_t x="728" y="510" width="269" height="1" stretch="1"><texture r="255" g="255" b="255" a="25">ui_inGame2_white_rect</texture></verdict_box_t>
@@ -65,6 +69,11 @@
 	<scr_feed_glass x="729.5" y="605.5" width="266" height="43" stretch="1"><texture r="20" g="23" b="27" a="255">ui_inGame2_white_rect</texture></scr_feed_glass>
 	<feed_row_1 x="738" y="608" width="249" height="19"><text font="letterica16" align="l" vert_align="c" r="120" g="205" b="200"></text></feed_row_1>
 	<feed_row_2 x="738" y="627" width="249" height="19"><text font="letterica16" align="l" vert_align="c" r="120" g="205" b="200"></text></feed_row_2>
+
+	<!-- POPUP: a key's word, placed by tz_ui under the key the cursor rests on. -->
+	<tip_rim x="0" y="0" width="92" height="22" stretch="1"><texture r="12" g="12" b="12" a="255">ui_inGame2_white_rect</texture></tip_rim>
+	<tip_glass x="1" y="1" width="90" height="20" stretch="1"><texture r="232" g="228" b="208" a="255">ui_inGame2_white_rect</texture></tip_glass>
+	<tip_text x="1" y="1" width="90" height="20"><text font="letterica16" align="c" vert_align="c" r="20" g="20" b="18"></text></tip_text>
 
 	<!-- HELP: the manual page the info key opens; tz_help sets the box height and moves Close under the text. -->
 	<help_background anchor="center" x="232" y="134" width="560" height="300" stretch="1"><texture r="20" g="23" b="27">ui_inGame2_white_rect</texture></help_background>

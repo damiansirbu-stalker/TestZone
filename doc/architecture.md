@@ -30,7 +30,7 @@ Saved game state stays as the tool found it.
 - `_tz_manifest.script` and `_tz_init.script` hold the identity and the xlibs dependency gate.
 - `tz_mcm.script` owns every option, and `build_path()` routes a key to its tab by prefix.
 - `tz_help.script` opens a tool's manual page from the help elements in that tool's layout.
-- `tz_ui.script` holds what every tool window shares beyond the xlibs primitives: the lamp pair, the disk browser's rows and the file of each game run.
+- `tz_ui.script` holds what every tool window shares beyond the xlibs primitives: the lamp pair, the key popup, the disk browser's rows and the file of each game run.
 - The tools are `tz_anim_tool.script`, `tz_geo_tool.script` and `tz_sound_tool.script`, each with its base layout and variants in `configs/ui`.
 - `tz_anim.script` is the animation bench AnimationTool plays through.
 - The traces are `tz_watcher.script`, `tz_perception.script` and `tz_sound_trace.script`.
@@ -102,7 +102,14 @@ Style, an analog Soviet device built from vanilla parts:
 
 - Each tool is a separate device with a key family and a screen color of its kind, and every tool shares one title row.
   The title sits left, and the green lamp, the red lamp and the info key sit at the right edge.
-- Every tool's keys are the PDA radio player's: text keys in the radio key's outline with a cut corner at each group end. SoundTool alone adds icon keys at their native 60x30.
+- Every tool's keys are the PDA radio player's: keys in the radio key's outline with a cut corner at each group end. A key shows one icon and no word, and its popup names it.
+- An icon is a Tabler icon (MIT) in `textures/ui/tz_glyphs.dds`, 16 units square, drawn 1:1 at 30 px on a 2560x1440 screen. The same action uses the same icon in every tool.
+  `tools/tz-icons.py atlas` builds the atlas, and `layout` writes each icon's cell into the base layouts.
+- Previous, play, next, stop and volume down and up are the vanilla PDA radio icon keys at their native 60x30, in every tool that has them.
+- Four kinds of key, one look each. A command acts once, and a toggle lights its green diode and brightens its icon.
+  A choice lights one member of its joined group with the lit key texture, and a value is a glass screen beside the keys that change it.
+- A key's popup shows its word after the cursor rests 500 ms, checked every 50 ms by `tz_ui.update_tip()` in the window's `Update` on `time_continual`, since paused game time would hold it.
+  X-Ray's button hint waits a fixed 700 ms (xray `UIButton.cpp`, `CUIButton::Update`), and its strings load only at game start (`string_table.cpp`, `ReloadLanguage`).
 - The info key is the PDA's circled i. The add-note key is a radio outline key with its plus drawn as two bars, so its stroke is heavier than a font's.
 - The good and bad keys, a thumbs-up and a thumbs-down, form one key group with the add-note key beside the note.
   Their glyphs are white icons in `textures/ui/tz_icons.dds`, tinted the plus's gray in the layout.
@@ -116,13 +123,10 @@ Style, an analog Soviet device built from vanilla parts:
 - A green lamp lights while the tool runs something, and a red lamp lights when it stops. The unlit lamp is dimmed.
 - The window carries the tool's name and the control labels, and no other text.
 - The info key shows the tool's manual.
-- A MovieTool key draws one gray game-icons.net glyph and its label in the small font under it.
-  The glyphs share `textures/ui/tz_glyphs.dds`, 64-pixel cells in a 512 by 512 image that the layout reads by file and rect.
-  A stepper pair, `-` or `+`, draws its quantity's glyph with a bar badge. Speed follows a video player: pause, slower, faster.
-- MovieTool's keys sit on framed plates, one per task: a lighter fill, a faint border, the gold caption inside at the top.
+- MovieTool's keys sit on framed plates, one per task (SCENE, CAMERA, PATH, EFFECTS): a lighter fill, a faint border, the gold caption inside at the top.
+  `tools/tz-icons.py layout` writes them from one table.
+  Its camera modes, off, pov, chase, orbit, free and path, form one choice, since each replaces the running one. Speed, fov and calm show their value between the keys that change them.
 - Its top screen shows every setting the tool changed, as name and value pairs in the order of the plates. Its bottom screen, the status, logs what the last two presses did, with the time.
-- Its popup shows a key's one-line hint after the cursor rests 500 ms, checked every 50 ms in the window's `Update` on `time_continual`, since paused game time would hold it.
-  X-Ray's button hint waits a fixed 700 ms (xray `UIButton.cpp`, `CUIButton::Update`), and its strings load only at game start (`string_table.cpp`, `ReloadLanguage`).
 
 ## Components
 

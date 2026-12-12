@@ -59,14 +59,16 @@
 	<reading_name_10 x="33" y="296" width="100" height="17"><text font="letterica16" align="l" vert_align="c" r="92" g="106" b="74"></text></reading_name_10>
 	<reading_value_10 x="137" y="296" width="155" height="17"><text font="letterica16" align="l" vert_align="c" r="28" g="36" b="24"></text></reading_value_10>
 
-	<!-- RANGE: ring draws a circle on the ground around you at the radius in the box, range shows the crosshair's distance; each lights its diode. -->
-	<btn_ring x="27" y="328" width="80" height="30" frame_mode="1"><texture>tz_rkey_start</texture><text font="letterica16" align="c" vert_align="c" r="175" g="180" b="190">ring</text></btn_ring>
+	<!-- RANGE: ring draws a circle on the ground around you at the radius in the box, range shows the crosshair's distance; each lights its diode. Each key draws its icon from tz_glyphs, its cell written by tools/tz-icons.py. -->
+	<icon_ring x="59" y="335" width="16" height="16" stretch="1"><texture x="65" y="33" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_ring>
+	<btn_ring x="27" y="328" width="80" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_ring>
 	<lit_ring x="34" y="339" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_ring>
 	<scr_radius_rim x="111" y="328" width="60" height="29" stretch="1"><texture r="50" g="50" b="50" a="255">ui_inGame2_white_rect</texture></scr_radius_rim>
 	<scr_radius_glass x="112.5" y="329.5" width="57" height="26" stretch="1"><texture r="20" g="23" b="27" a="255">ui_inGame2_white_rect</texture></scr_radius_glass>
 	<box_radius x="111" y="328" width="60" height="29"><text x="8" font="letterica16" vert_align="c" align="l" r="190" g="190" b="186"/></box_radius>
 	<lbl_radius_unit x="175" y="328" width="16" height="29"><text font="letterica16" align="l" vert_align="c" r="175" g="180" b="190">m</text></lbl_radius_unit>
-	<btn_range x="216" y="328" width="80" height="30" frame_mode="1"><texture>tz_rkey_end</texture><text font="letterica16" align="c" vert_align="c" r="175" g="180" b="190">range</text></btn_range>
+	<icon_range x="248" y="335" width="16" height="16" stretch="1"><texture x="97" y="33" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_range>
+	<btn_range x="216" y="328" width="80" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_range>
 	<lit_range x="223" y="339" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_range>
 
 	<!-- NOTE: the typed text, saved with the spot and every reading. -->
@@ -87,6 +89,11 @@
 
 	<!-- RANGE READOUT: the crosshair's distance just under the screen centre, drawn on the HUD while range is lit. -->
 	<range_text anchor="center" x="432" y="398" width="160" height="22"><text font="letterica18" align="c" vert_align="c" r="235" g="235" b="230"></text></range_text>
+
+	<!-- POPUP: a key's word, placed by tz_ui under the key the cursor rests on. -->
+	<tip_rim x="0" y="0" width="92" height="22" stretch="1"><texture r="12" g="12" b="12" a="255">ui_inGame2_white_rect</texture></tip_rim>
+	<tip_glass x="1" y="1" width="90" height="20" stretch="1"><texture r="232" g="228" b="208" a="255">ui_inGame2_white_rect</texture></tip_glass>
+	<tip_text x="1" y="1" width="90" height="20"><text font="letterica16" align="c" vert_align="c" r="20" g="20" b="18"></text></tip_text>
 
 	<!-- HELP: the manual page the info key opens; tz_help sets the box height and moves Close under the text. -->
 	<help_background anchor="center" x="232" y="134" width="560" height="300" stretch="1"><texture r="20" g="23" b="27">ui_inGame2_white_rect</texture></help_background>

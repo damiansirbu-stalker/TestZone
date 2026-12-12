@@ -47,7 +47,8 @@
   Tool windows
     - Added MovieTool, on Insert, for filming clips. Film hides the HUD, turns on god mode and keeps stalkers from fighting you, and time slows to a tenth or freezes.
       The camera rides in a creature's eyes, chases it over a stalker's shoulder, circles it, flies a smooth path through keys you set, or flies free. Depth of field, filters, handheld shake and a letterbox finish the look.
-      Its keys carry symbols with their names under them, grouped on framed panels, and a popup says what each key does.
+      Its keys are grouped on framed panels.
+      The camera modes form a single choice with off, and speed, fov and calm show their values beside their keys.
       A screen shows every setting it changed and another what your last presses did, and reset puts it all back.
       With nobody in your sights, a camera key films the nearest fighter.
       When the filmed creature dies or goes down wounded, it can play in slow motion, and the camera moves on to its killer or the nearest fighter.
@@ -55,6 +56,8 @@
       Every tool has the same title row, a green lamp while it runs something, a red lamp when it stops, and an info key that opens its manual.
     - Changed the 3 windows to keep their shape on 4:3, 16:9 and 21:9 screens. AnimationTool docks right, GeoTool docks left and SoundTool sits in the middle.
     - Changed AnimationTool's posture to the pose and moving keys, and the selected motion now shows above the note.
+    - Changed every tool's keys to icons, the same icon for the same action in every tool, and resting the mouse on a key shows its name.
+      AnimationTool's prev, play, next and stop are now the radio keys SoundTool uses, pose and moving light as a choice, and reset is now clear.
     - Changed good and bad in AnimationTool and SoundTool into thumbs-up and thumbs-down keys beside the note's plus key.
     - Changed AnimationTool to browse any folder for a playlist, as SoundTool does. Its shipped playlists stay at the root.
     - Changed the first line of the list in AnimationTool and SoundTool into a path box. It shows where you are, and a folder or playlist path pasted over it opens on Enter.

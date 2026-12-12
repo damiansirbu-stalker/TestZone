@@ -22,6 +22,10 @@ local CHEST_HEIGHT, ROOF_NEAR, SKY_RANGE, SKY_INDOOR_BELOW = 1.51, 4, 40, 0.05
 local WALL_NEAR, BASE_OWNER_RADIUS = 5, 80
 -- The position screen: three axes of four digits each, drawn with the dosimeter's digit textures.
 local AXES, AXIS_DIGITS, AXIS_MAX = 3, 4, 9999
+-- The icon keys, and the keys the popup names, by button name without btn_.
+local ICONS, TIP_KEYS = { "icon_ring", "icon_range" }, { "ring", "range", "note" }
+-- An icon's tint, off and lit.
+local LABEL_RGB, LABEL_LIT_RGB = { 175, 180, 190 }, { 235, 240, 245 }
 -- Decor the window draws and never touches again: the panel frame, the screens' rim and glass.
 local DECOR = { statics = { "hdr_tool", "scr_position_rim", "scr_position_glass", "lbl_axis_1", "lbl_axis_2", "lbl_axis_3",
     "scr_readings_rim", "scr_readings_glass", "scr_radius_rim", "scr_radius_glass", "lbl_radius_unit", "scr_note_rim", "scr_note_glass",
@@ -294,7 +298,14 @@ function tz_geo_tool_wnd:__init() super()
     self:init_controls()
     self:init_callbacks()
     _update_readings(db.actor:position())
+    self.tip = tz_ui.create_tip(self.ui, TIP_KEYS, "st_tz_geo_hint_")
     self:render()
+end
+
+--- The window's own update runs only the popup check.
+function tz_geo_tool_wnd:Update()
+    CUIScriptWnd.Update(self)
+    tz_ui.update_tip(self.ui, self.tip)
 end
 
 --- The window's controls in draw order.
@@ -314,9 +325,11 @@ function tz_geo_tool_wnd:get_layout()
         { kind = "static", names = { "lamp_green", "lamp_red" } },
         { kind = "text", names = { "note_tint" } },
         { kind = "edit", names = { "note", "box_radius" } },
+        { kind = "static", names = ICONS },
         { kind = "button", names = { "btn_note", "btn_help", "btn_ring", "btn_range" } },
         { kind = "static", names = { "lit_ring", "lit_range" } },
         { kind = "text", names = xcui.get_names("feed_row_", FEED_MAX) },
+        { kind = "static", names = { "tip_rim", "tip_glass", "tip_text" } },
     }
 end
 
@@ -404,9 +417,16 @@ function tz_geo_tool_wnd:render()
         self.reading_values[i]:SetText(data and data.reading or "")
     end
     xcui.set_lines(self.feed_rows, _feed)
-    self.ui.lit_ring:Show(_ring ~= nil)
-    self.ui.lit_range:Show(_range ~= nil)
+    self:render_toggle("ring", _ring ~= nil)
+    self:render_toggle("range", _range ~= nil)
     tz_ui.render_lamps(self.ui, _live_on)
+end
+
+--- Light a toggle: its diode shown and its icon bright.
+function tz_geo_tool_wnd:render_toggle(name, is_on)
+    local rgb = is_on and LABEL_LIT_RGB or LABEL_RGB
+    self.ui["lit_" .. name]:Show(is_on)
+    self.ui["icon_" .. name]:SetTextureColor(xcui.get_color(rgb[1], rgb[2], rgb[3], 255))
 end
 
 --- Esc closes the window when no edit box has focus, so typing a note never closes it.
