@@ -101,6 +101,7 @@ MCM
 
 Logs go to appdata/logs: testzone.log, and one file each for Perception, the sound trace and the arenas.
 Each tool writes one file per game run, named by the tool and the launch time, as sound_tool_20261122_162100.txt. Every line starts with the time and the playlist, pool or level it came from.
+Every tool's keys show icons, the same icon for the same action in every tool, and resting the mouse on a key shows its name in a small popup under it.
 Perception reads engine state only.
 A run with an AI mod on and a run with it off compare line for line.
 

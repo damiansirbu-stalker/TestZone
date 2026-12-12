@@ -94,6 +94,7 @@
     - Added the modded exes check. The game stops at load with a message when it finds neither demonized 20250908 or newer nor AOEngine.
     - Added a banner and the mod version to the MCM. The log names the mod, xlibs and exe versions at startup.
     - Fixed the TestZone timers in modpacks that replace the vanilla timer queue, such as demonized time events.
+    - Changed the xlibs requirement to 1.10.2, whose stalker list leaves you out on the newest exes.
 
 1.0.3
   An xlibs 1.2.3 floor, with newer xlibs accepted
