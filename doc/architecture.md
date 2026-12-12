@@ -22,7 +22,8 @@ Saved game state stays as the tool found it.
 - Dev-only. A tool or trace serves Damian at the desk or a session outside the game through the remote.
 - TestZone is the only code inside the game that serves a session outside it, and it uses only xray with the modded exes' Lua overlay, Anomaly, Lua and xlibs, never another mod.
 - Each feature owns an MCM prefix and tab, a logger in `TZ_LOGGERS`, and an output file.
-- Common code goes to xlibs. File system work is `xfs`, window building is `xcui`, and timers and slicing are `xslice`.
+- xlibs supplies the primitives, and only a primitive goes there (xlibs `doc/architecture.md`, Invariants). File system work is `xfs`, window building is `xcui`, and timers and slicing are `xslice`.
+  What only TestZone's tools share stays in TestZone.
 
 ## Boundaries
 
