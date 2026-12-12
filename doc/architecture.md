@@ -103,16 +103,17 @@ Style, an analog Soviet device built from vanilla parts:
 - Each tool is a separate device with a key family and a screen color of its kind, and every tool shares one title row.
   The title sits left, and the green lamp, the red lamp and the info key sit at the right edge.
 - Every tool's keys are the PDA radio player's: keys in the radio key's outline with a cut corner at each group end. A key shows one icon and no word, and its popup names it.
-- An icon is a Tabler icon (MIT) in `textures/ui/tz_glyphs.dds`, 16 units square, drawn 1:1 at 30 px on a 2560x1440 screen. The same action uses the same icon in every tool.
-  `tools/tz-icons.py atlas` builds the atlas, and `layout` writes each icon's cell into the base layouts.
+- An icon is an xlibs icon, named `xlibs_icon_<tabler name>` in the layout, 16 units square, drawn 1:1 at 30 px on a 2560x1440 screen. The same action uses the same icon in every tool.
+  `tools/tz-icons.py layout` writes each icon's id into the base layouts.
 - Previous, play, next, stop and volume down and up are the vanilla PDA radio icon keys at their native 60x30, in every tool that has them.
+  They keep vanilla's pairs, volume down and up, prev and next, stop and play, each pair closed by the cut corners its two keys carry.
 - Four kinds of key, one look each. A command acts once, and a toggle lights its green diode and brightens its icon.
   A choice lights one member of its joined group with the lit key texture, and a value is a glass screen beside the keys that change it.
 - A key's popup shows its word after the cursor rests 500 ms, checked every 50 ms by `tz_ui.update_tip()` in the window's `Update` on `time_continual`, since paused game time would hold it.
   X-Ray's button hint waits a fixed 700 ms (xray `UIButton.cpp`, `CUIButton::Update`), and its strings load only at game start (`string_table.cpp`, `ReloadLanguage`).
 - The info key is the PDA's circled i. The add-note key is a radio outline key with its plus drawn as two bars, so its stroke is heavier than a font's.
 - The good and bad keys, a thumbs-up and a thumbs-down, form one key group with the add-note key beside the note.
-  Their glyphs are white icons in `textures/ui/tz_icons.dds`, tinted the plus's gray in the layout.
+  Their glyphs are the xlibs thumb-up and thumb-down icons, tinted the plus's gray in the layout.
 - A key wider than its texture draws in frame-line mode, its ends at native size and its middle repeated.
   `configs/ui/textures_descr/tz_ui.xml` names those parts as cut-outs of vanilla textures, and X-Ray stretches a plain button's texture to the button (`UI3tButton.cpp`, `CUI3tButton::DrawTexture`).
 - A screen is a gray rim, (50,50,50), with its glass 1.5 units inside, both the vanilla white rectangle tinted in the layout.

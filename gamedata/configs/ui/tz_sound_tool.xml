@@ -37,11 +37,11 @@
 	<btn_mode_3d x="622" y="235" width="70" height="30" frame_mode="1"><texture>tz_rkey_end</texture><text font="letterica16" align="c" vert_align="c" r="175" g="180" b="190">3D</text></btn_mode_3d>
 	<btn_vol_down x="696" y="235" width="60" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_v_down</texture></btn_vol_down>
 	<btn_vol_up x="756" y="235" width="60" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_v_up</texture></btn_vol_up>
-	<!-- TRANSPORT: prev, play, next, stop. -->
+	<!-- TRANSPORT: the PDA radio key pairs, prev and next, then stop and play, each pair closed by its cut corners. -->
 	<btn_prior x="482" y="273" width="60" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_prev</texture></btn_prior>
-	<btn_play x="543" y="273" width="60" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_start2</texture></btn_play>
-	<btn_next x="604" y="273" width="60" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_next</texture></btn_next>
-	<btn_stop x="665" y="273" width="60" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_stop2</texture></btn_stop>
+	<btn_next x="543" y="273" width="60" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_next</texture></btn_next>
+	<btn_stop x="604" y="273" width="60" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_stop</texture></btn_stop>
+	<btn_play x="665" y="273" width="60" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_start</texture></btn_play>
 
 	<!-- DISTANCE: a preset plays the sound in 3D there, the box takes any other distance in metres. -->
 	<btn_dist_3 x="490" y="325" width="50" height="30" frame_mode="1"><texture>tz_rkey_start</texture><text font="letterica16" align="c" vert_align="c" r="175" g="180" b="190">3 m</text></btn_dist_3>
@@ -81,8 +81,8 @@
 	<scr_note_rim x="490" y="533" width="280" height="29" stretch="1"><texture r="50" g="50" b="50" a="255">ui_inGame2_white_rect</texture></scr_note_rim>
 	<scr_note_glass x="491.5" y="534.5" width="277" height="26" stretch="1"><texture r="20" g="23" b="27" a="255">ui_inGame2_white_rect</texture></scr_note_glass>
 	<note x="490" y="533" width="280" height="29"><text x="8" font="letterica16" vert_align="c" align="l" r="190" g="190" b="186"/></note>
-	<icon_good x="813.5" y="540" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">tz_icon_thumb_up</texture></icon_good>
-	<icon_bad x="844.5" y="540" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">tz_icon_thumb_down</texture></icon_bad>
+	<icon_good x="813.5" y="540" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_thumb_up</texture></icon_good>
+	<icon_bad x="844.5" y="540" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_thumb_down</texture></icon_bad>
 	<note_plus_h x="784.5" y="547" width="12" height="2" stretch="1"><texture r="175" g="180" b="190" a="255">ui_inGame2_white_rect</texture></note_plus_h>
 	<note_plus_v x="789.5" y="542" width="2" height="12" stretch="1"><texture r="175" g="180" b="190" a="255">ui_inGame2_white_rect</texture></note_plus_v>
 	<btn_good x="806" y="533" width="31" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_good>

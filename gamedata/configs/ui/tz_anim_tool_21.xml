@@ -18,11 +18,11 @@
 	<lbl_now x="860.6" y="68" width="142.3" height="21"><text font="letterica16" align="l" vert_align="c" r="120" g="205" b="200"></text></lbl_now>
 	<lbl_mode x="860.6" y="89" width="142.3" height="21"><text font="letterica16" align="l" vert_align="c" r="120" g="205" b="200"></text></lbl_mode>
 
-	<!-- The NPC: select pins the aimed stalker across reopens and lights its diode, clear drops him. Each key draws its icon from tz_glyphs, its cell written by tools/tz-icons.py. -->
-	<icon_select x="888.9" y="131" width="9.1" height="16" stretch="1"><texture x="961" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_select>
+	<!-- The NPC: select pins the aimed stalker across reopens and lights its diode, clear drops him. Each key draws its xlibs icon, its id written by tools/tz-icons.py. -->
+	<icon_select x="888.9" y="131" width="9.1" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_crosshair</texture></icon_select>
 	<btn_select x="854.9" y="124" width="77.1" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_select>
 	<lit_select x="858.9" y="135" width="4.6" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_select>
-	<icon_clear x="965.7" y="131" width="9.1" height="16" stretch="1"><texture x="993" y="1" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_clear>
+	<icon_clear x="965.7" y="131" width="9.1" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_x</texture></icon_clear>
 	<btn_clear x="932" y="124" width="76.6" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_clear>
 
 	<!-- LIST: the source file on the first line, then the rows. Sized only here: its scrollbar is placed once.
@@ -33,17 +33,17 @@
 	<list_line x="857.1" y="188" width="149.1" height="1" stretch="1"><texture r="36" g="70" b="68" a="255">ui_inGame2_white_rect</texture></list_line>
 	<list x="856.6" y="192" width="150.3" height="228" item_height="20" can_select="1"><font font="letterica16" r="120" g="205" b="200"/></list>
 
-	<!-- POSTURE: one choice, the lit key under the one in use. TRANSPORT: the PDA radio keys at their native 60x30, as SoundTool's. -->
+	<!-- POSTURE: one choice, the lit key under the one in use. TRANSPORT: the PDA radio key pairs at their native 60x30, prev and next, then stop and play, each pair closed by its cut corners. -->
 	<lit_pose x="854.9" y="434" width="77.1" height="30"><texture>tz_rkey_start_lit</texture></lit_pose>
-	<icon_pose x="888.9" y="441" width="9.1" height="16" stretch="1"><texture x="1" y="33" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_pose>
+	<icon_pose x="888.9" y="441" width="9.1" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_man</texture></icon_pose>
 	<btn_pose x="854.9" y="434" width="77.1" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_pose>
 	<lit_moving x="932" y="434" width="76.6" height="30"><texture>tz_rkey_end_lit</texture></lit_moving>
-	<icon_moving x="965.7" y="441" width="9.1" height="16" stretch="1"><texture x="33" y="33" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_moving>
+	<icon_moving x="965.7" y="441" width="9.1" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_walk</texture></icon_moving>
 	<btn_moving x="932" y="434" width="76.6" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_moving>
 	<btn_prior x="862.3" y="469" width="34.3" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_prev</texture></btn_prior>
-	<btn_play x="897.1" y="469" width="34.3" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_start2</texture></btn_play>
-	<btn_next x="932" y="469" width="34.3" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_next</texture></btn_next>
-	<btn_stop x="966.9" y="469" width="34.3" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_stop2</texture></btn_stop>
+	<btn_next x="897.1" y="469" width="34.3" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_next</texture></btn_next>
+	<btn_stop x="932" y="469" width="34.3" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_stop</texture></btn_stop>
+	<btn_play x="966.9" y="469" width="34.3" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_start</texture></btn_play>
 
 	<!-- VERDICT: one box around the selected motion, the note and its keys, plus, thumbs-up and thumbs-down; each key writes a line for the selected motion with the note. -->
 	<verdict_box_t x="854.9" y="510" width="153.7" height="1" stretch="1"><texture r="255" g="255" b="255" a="25">ui_inGame2_white_rect</texture></verdict_box_t>
@@ -56,8 +56,8 @@
 	<scr_snote_rim x="859.4" y="554" width="87.4" height="29" stretch="1"><texture r="50" g="50" b="50" a="255">ui_inGame2_white_rect</texture></scr_snote_rim>
 	<scr_snote_glass x="860.3" y="555.5" width="85.7" height="26" stretch="1"><texture r="20" g="23" b="27" a="255">ui_inGame2_white_rect</texture></scr_snote_glass>
 	<snote x="859.4" y="554" width="87.4" height="29"><text x="8" font="letterica16" vert_align="c" align="l" r="190" g="190" b="186"/></snote>
-	<icon_good x="972" y="561" width="9.1" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">tz_icon_thumb_up</texture></icon_good>
-	<icon_bad x="990.3" y="561" width="9.1" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">tz_icon_thumb_down</texture></icon_bad>
+	<icon_good x="972" y="561" width="9.1" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_thumb_up</texture></icon_good>
+	<icon_bad x="990.3" y="561" width="9.1" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_thumb_down</texture></icon_bad>
 	<note_plus_h x="954.9" y="568" width="6.9" height="2" stretch="1"><texture r="175" g="180" b="190" a="255">ui_inGame2_white_rect</texture></note_plus_h>
 	<note_plus_v x="957.7" y="563" width="1.1" height="12" stretch="1"><texture r="175" g="180" b="190" a="255">ui_inGame2_white_rect</texture></note_plus_v>
 	<btn_good x="967.4" y="554" width="18.3" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_good>

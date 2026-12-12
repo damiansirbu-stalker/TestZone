@@ -59,15 +59,15 @@
 	<reading_name_10 x="18.9" y="296" width="57.1" height="17"><text font="letterica16" align="l" vert_align="c" r="92" g="106" b="74"></text></reading_name_10>
 	<reading_value_10 x="78.3" y="296" width="88.6" height="17"><text font="letterica16" align="l" vert_align="c" r="28" g="36" b="24"></text></reading_value_10>
 
-	<!-- RANGE: ring draws a circle on the ground around you at the radius in the box, range shows the crosshair's distance; each lights its diode. Each key draws its icon from tz_glyphs, its cell written by tools/tz-icons.py. -->
-	<icon_ring x="33.7" y="335" width="9.1" height="16" stretch="1"><texture x="65" y="33" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_ring>
+	<!-- RANGE: ring draws a circle on the ground around you at the radius in the box, range shows the crosshair's distance; each lights its diode. Each key draws its xlibs icon, its id written by tools/tz-icons.py. -->
+	<icon_ring x="33.7" y="335" width="9.1" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_circle_dashed</texture></icon_ring>
 	<btn_ring x="15.4" y="328" width="45.7" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_ring>
 	<lit_ring x="19.4" y="339" width="4.6" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_ring>
 	<scr_radius_rim x="63.4" y="328" width="34.3" height="29" stretch="1"><texture r="50" g="50" b="50" a="255">ui_inGame2_white_rect</texture></scr_radius_rim>
 	<scr_radius_glass x="64.3" y="329.5" width="32.6" height="26" stretch="1"><texture r="20" g="23" b="27" a="255">ui_inGame2_white_rect</texture></scr_radius_glass>
 	<box_radius x="63.4" y="328" width="34.3" height="29"><text x="8" font="letterica16" vert_align="c" align="l" r="190" g="190" b="186"/></box_radius>
 	<lbl_radius_unit x="100" y="328" width="9.1" height="29"><text font="letterica16" align="l" vert_align="c" r="175" g="180" b="190">m</text></lbl_radius_unit>
-	<icon_range x="141.7" y="335" width="9.1" height="16" stretch="1"><texture x="97" y="33" width="30" height="30" r="175" g="180" b="190" a="255">ui\tz_glyphs</texture></icon_range>
+	<icon_range x="141.7" y="335" width="9.1" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_ruler_measure</texture></icon_range>
 	<btn_range x="123.4" y="328" width="45.7" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_range>
 	<lit_range x="127.4" y="339" width="4.6" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_range>
 
