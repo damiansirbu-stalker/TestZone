@@ -391,10 +391,8 @@ local function _update_subject_slow(npc, kind, tg)
 end
 
 local function _run_subjects(actor_pos, tg, update)
-    for i = 1, #db.OnlineStalkers do
-        local st = db.storage[db.OnlineStalkers[i]]
-        local npc = st and st.object
-        if npc and npc:alive() and _is_near(npc, actor_pos) then update(npc, KIND_STALKER, tg) end
+    for _, npc in xcreature.iterate_online_stalkers() do
+        if npc:alive() and _is_near(npc, actor_pos) then update(npc, KIND_STALKER, tg) end
     end
     if not _config.mutants or type(level.iterate_nearest) ~= "function" then return end
     level.iterate_nearest(actor_pos, math_sqrt(_config.radius_sqr), function(obj)
