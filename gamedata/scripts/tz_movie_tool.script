@@ -857,9 +857,7 @@ end
 --- The window's controls in draw order; the choice's lit keys, the value screens and the icons draw before the keys, as SoundTool's mode keys do.
 function tz_movie_tool_wnd:get_layout()
     local lits, choice_lits, screens, icons, buttons, names, values = {}, {}, {}, {}, { "btn_help" }, {}, {}
-    for i = 1, #KEYS do
-        if KEYS[i] ~= "prev" and KEYS[i] ~= "next" then icons[#icons + 1] = "icon_" .. KEYS[i] end
-    end
+    for i = 1, #KEYS do icons[i] = "icon_" .. KEYS[i] end
     for i = 1, #TOGGLES do lits[i] = "lit_" .. TOGGLES[i] end
     for i = 1, #CHOICE do choice_lits[i] = "lit_" .. CHOICE[i] end
     for i = 1, #VALUES do screens[i] = "val_" .. VALUES[i] end

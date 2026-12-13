@@ -100,12 +100,14 @@
 	<lit_path x="948.17" y="385" width="42.83" height="30"><texture>tz_rkey_end_lit</texture></lit_path>
 	<icon_path x="961.58" y="392" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_route</texture></icon_path>
 	<btn_path x="948.17" y="385" width="42.83" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_path>
-	<btn_prev x="734" y="421" width="60" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_prev</texture></btn_prev>
-	<btn_next x="794" y="421" width="60" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_next</texture></btn_next>
-	<icon_squad_prev x="880.25" y="428" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_chevrons_left</texture></icon_squad_prev>
-	<btn_squad_prev x="854" y="421" width="68.5" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_squad_prev>
-	<icon_squad_next x="948.75" y="428" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_chevrons_right</texture></icon_squad_next>
-	<btn_squad_next x="922.5" y="421" width="68.5" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_squad_next>
+	<icon_prev x="758.12" y="428" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_chevron_left</texture></icon_prev>
+	<btn_prev x="734" y="421" width="64.25" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_prev>
+	<icon_next x="822.38" y="428" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_chevron_right</texture></icon_next>
+	<btn_next x="798.25" y="421" width="64.25" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_next>
+	<icon_squad_prev x="886.62" y="428" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_chevrons_left</texture></icon_squad_prev>
+	<btn_squad_prev x="862.5" y="421" width="64.25" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_squad_prev>
+	<icon_squad_next x="950.88" y="428" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_chevrons_right</texture></icon_squad_next>
+	<btn_squad_next x="926.75" y="421" width="64.25" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_squad_next>
 	<icon_view x="790.25" y="464" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_video</texture></icon_view>
 	<btn_view x="734" y="457" width="128.5" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_view>
 	<icon_death x="918.75" y="464" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_skull</texture></icon_death>
