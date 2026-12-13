@@ -130,6 +130,7 @@ Style, an analog Soviet device built from vanilla parts:
   `tools/tz-icons.py layout` writes them from one table.
   Its camera modes, off, pov, chase, orbit, free and path, form one choice, since each replaces the running one. Speed, fov and calm show their value between the keys that change them.
   The path key sits on the PATH plate beside the keys that build a path, and lights like the camera keys while a path flies.
+  The window lets the player walk while it is open (`AllowMovement`). A key it does not handle reaches the player as a move (xray `UIDialogHolder.cpp`, `CDialogHolder::IR_UIOnKeyboardPress`).
 - Its top screen shows every setting the tool changed, as name and value pairs in the order of the plates. Its bottom screen, the status, logs what the last two presses did, with the time.
 
 ## Components

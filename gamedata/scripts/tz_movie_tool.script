@@ -841,9 +841,11 @@ end
 
 class "tz_movie_tool_wnd" (CUIScriptWnd)
 
+--- The window lets WASD walk while it is open, as vanilla's companion window does (axr_companions.script:1649).
 function tz_movie_tool_wnd:__init() super()
     self:SetWndRect(Frect():set(0, 0, 1024, 768))
     self:SetAutoDelete(true)
+    self:AllowMovement(true)
     self:init_controls()
     self:init_callbacks()
     self.tip = tz_ui.create_tip(self.ui, KEYS, "st_tz_movie_hint_")
