@@ -514,7 +514,7 @@ local function _find_nearest(pos, skip_id, is_stalker)
     return best
 end
 
-local _update_shot, _stop_freecam
+local _update_shot, _stop_freecam, _on_before_mouse_move
 
 --- End the running camera mode; the release waits for a live level and actor, since the engine reads Actor() unchecked (xray level_script.cpp:1031-1032).
 local function _stop_shot()
@@ -522,6 +522,7 @@ local function _stop_shot()
     if not shot then return end
     _shot, _mode = nil, nil
     UnregisterScriptCallback("actor_on_update", _update_shot)
+    UnregisterScriptCallback("on_before_mouse_move", _on_before_mouse_move)
     if shot.slow_until then _apply_time() end
     _show_head(shot)
     if level.present() and db.actor then level.remove_cam_custom_position_direction() end
@@ -551,6 +552,7 @@ local function _start_shot(mode, obj)
         local limit = alife():switch_distance() * FOLLOW_SHARE
         _shot = { fov_was = get_console():get_float(CMD_FOV), near_was = get_console():get_float(CMD_NEAR), follow_sqr = limit * limit }
         RegisterScriptCallback("actor_on_update", _update_shot)
+        RegisterScriptCallback("on_before_mouse_move", _on_before_mouse_move)
     end
     _mode = mode
     if obj then _target_id = obj:id() end
@@ -798,8 +800,8 @@ local function _on_before_key_press(dik, _, _, flags)
     flags.ret_value = false
 end
 
--- Free look in POV with the window closed: the mouse turns the shot's view, clamped, and the player's own view stays still.
-local function _on_before_mouse_move(x, y, _, flags)
+-- Free look in POV with the window closed: the mouse turns the shot's view, clamped, and the player's own view stays still; registered only while a shot runs.
+_on_before_mouse_move = function(x, y, _, flags)
     if _mode ~= MODE_POV or _is_window_open() then return end
     local scale = _shot.look_scale
     _shot.look_yaw = math_max(-LOOK_MAX_YAW, math_min(LOOK_MAX_YAW, _shot.look_yaw + x * scale))
@@ -1084,7 +1086,6 @@ end
 function on_game_start()
     RegisterScriptCallback("on_key_press", _on_key_press)
     RegisterScriptCallback("on_before_key_press", _on_before_key_press)
-    RegisterScriptCallback("on_before_mouse_move", _on_before_mouse_move)
     RegisterScriptCallback("npc_on_death_callback", _set_killer)
     RegisterScriptCallback("monster_on_death_callback", _set_killer)
     RegisterScriptCallback("save_state", _on_leave)
