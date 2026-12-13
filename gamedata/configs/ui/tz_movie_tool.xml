@@ -82,24 +82,21 @@
 	<box_camera_l x="728" y="365" width="1" height="164" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_camera_l>
 	<box_camera_r x="996" y="365" width="1" height="164" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_camera_r>
 	<cap_camera x="736" y="368" width="257" height="16"><text font="letterica16" align="l" vert_align="c" r="200" g="170" b="120">CAMERA</text></cap_camera>
-	<lit_off x="734" y="385" width="42.83" height="30"><texture>tz_rkey_start_lit</texture></lit_off>
-	<icon_off x="747.42" y="392" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_power</texture></icon_off>
-	<btn_off x="734" y="385" width="42.83" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_off>
-	<lit_pov x="776.83" y="385" width="42.83" height="30"><texture>tz_rkey_lit</texture></lit_pov>
-	<icon_pov x="790.25" y="392" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_eye</texture></icon_pov>
-	<btn_pov x="776.83" y="385" width="42.83" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_pov>
-	<lit_chase x="819.67" y="385" width="42.83" height="30"><texture>tz_rkey_lit</texture></lit_chase>
-	<icon_chase x="833.08" y="392" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_run</texture></icon_chase>
-	<btn_chase x="819.67" y="385" width="42.83" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_chase>
-	<lit_orbit x="862.5" y="385" width="42.83" height="30"><texture>tz_rkey_lit</texture></lit_orbit>
-	<icon_orbit x="875.92" y="392" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_orbit</texture></icon_orbit>
-	<btn_orbit x="862.5" y="385" width="42.83" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_orbit>
-	<lit_freecam x="905.33" y="385" width="42.83" height="30"><texture>tz_rkey_lit</texture></lit_freecam>
-	<icon_freecam x="918.75" y="392" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_arrows_move</texture></icon_freecam>
-	<btn_freecam x="905.33" y="385" width="42.83" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_freecam>
-	<lit_path x="948.17" y="385" width="42.83" height="30"><texture>tz_rkey_end_lit</texture></lit_path>
-	<icon_path x="961.58" y="392" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_route</texture></icon_path>
-	<btn_path x="948.17" y="385" width="42.83" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_path>
+	<lit_off x="734" y="385" width="51.4" height="30"><texture>tz_rkey_start_lit</texture></lit_off>
+	<icon_off x="751.7" y="392" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_power</texture></icon_off>
+	<btn_off x="734" y="385" width="51.4" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_off>
+	<lit_pov x="785.4" y="385" width="51.4" height="30"><texture>tz_rkey_lit</texture></lit_pov>
+	<icon_pov x="803.1" y="392" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_eye</texture></icon_pov>
+	<btn_pov x="785.4" y="385" width="51.4" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_pov>
+	<lit_chase x="836.8" y="385" width="51.4" height="30"><texture>tz_rkey_lit</texture></lit_chase>
+	<icon_chase x="854.5" y="392" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_run</texture></icon_chase>
+	<btn_chase x="836.8" y="385" width="51.4" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_chase>
+	<lit_orbit x="888.2" y="385" width="51.4" height="30"><texture>tz_rkey_lit</texture></lit_orbit>
+	<icon_orbit x="905.9" y="392" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_orbit</texture></icon_orbit>
+	<btn_orbit x="888.2" y="385" width="51.4" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_orbit>
+	<lit_freecam x="939.6" y="385" width="51.4" height="30"><texture>tz_rkey_end_lit</texture></lit_freecam>
+	<icon_freecam x="957.3" y="392" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_arrows_move</texture></icon_freecam>
+	<btn_freecam x="939.6" y="385" width="51.4" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_freecam>
 	<icon_prev x="758.12" y="428" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_chevron_left</texture></icon_prev>
 	<btn_prev x="734" y="421" width="64.25" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_prev>
 	<icon_next x="822.38" y="428" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_chevron_right</texture></icon_next>
@@ -129,16 +126,19 @@
 	<box_path_l x="728" y="535" width="1" height="56" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_path_l>
 	<box_path_r x="996" y="535" width="1" height="56" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_path_r>
 	<cap_path x="736" y="538" width="257" height="16"><text font="letterica16" align="l" vert_align="c" r="200" g="170" b="120">PATH</text></cap_path>
-	<icon_key_add x="758.12" y="562" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_map_pin_plus</texture></icon_key_add>
-	<btn_key_add x="734" y="555" width="64.25" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_key_add>
-	<icon_loop x="822.38" y="562" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_repeat</texture></icon_loop>
-	<btn_loop x="798.25" y="555" width="64.25" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_loop>
-	<lit_loop x="805.25" y="566" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_loop>
-	<icon_look_at x="886.62" y="562" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_focus</texture></icon_look_at>
-	<btn_look_at x="862.5" y="555" width="64.25" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_look_at>
-	<lit_look_at x="869.5" y="566" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_look_at>
-	<icon_key_clear x="950.88" y="562" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_trash</texture></icon_key_clear>
-	<btn_key_clear x="926.75" y="555" width="64.25" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_key_clear>
+	<icon_key_add x="751.7" y="562" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_map_pin_plus</texture></icon_key_add>
+	<btn_key_add x="734" y="555" width="51.4" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_key_add>
+	<lit_path x="785.4" y="555" width="51.4" height="30"><texture>tz_rkey_lit</texture></lit_path>
+	<icon_path x="803.1" y="562" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_route</texture></icon_path>
+	<btn_path x="785.4" y="555" width="51.4" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_path>
+	<icon_loop x="854.5" y="562" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_repeat</texture></icon_loop>
+	<btn_loop x="836.8" y="555" width="51.4" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_loop>
+	<lit_loop x="843.8" y="566" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_loop>
+	<icon_look_at x="905.9" y="562" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_focus</texture></icon_look_at>
+	<btn_look_at x="888.2" y="555" width="51.4" height="30" frame_mode="1"><texture>tz_rkey</texture></btn_look_at>
+	<lit_look_at x="895.2" y="566" width="8" height="8" stretch="1"><texture>ui_mod_green_diode</texture></lit_look_at>
+	<icon_key_clear x="957.3" y="562" width="16" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_trash</texture></icon_key_clear>
+	<btn_key_clear x="939.6" y="555" width="51.4" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_key_clear>
 	<box_effects_fill x="728" y="597" width="269" height="56" stretch="1"><texture r="48" g="49" b="47" a="255">ui_inGame2_white_rect</texture></box_effects_fill>
 	<box_effects_t x="728" y="597" width="269" height="1" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_effects_t>
 	<box_effects_b x="728" y="652" width="269" height="1" stretch="1"><texture r="255" g="255" b="255" a="40">ui_inGame2_white_rect</texture></box_effects_b>
@@ -172,12 +172,12 @@
 	<bar_top anchor="center" x="-512" y="0" width="2048" height="98" stretch="1"><texture r="0" g="0" b="0" a="255">ui_inGame2_white_rect</texture></bar_top>
 	<bar_bottom anchor="center" x="-512" y="670" width="2048" height="98" stretch="1"><texture r="0" g="0" b="0" a="255">ui_inGame2_white_rect</texture></bar_bottom>
 
-	<!-- HELP: the manual page the info key opens; tz_help sets the box height and moves Close under the text. -->
+	<!-- HELP: the manual page the info key opens, from the screen top so the longest manual fits; tz_help sets the box height and moves Close under the text. -->
 	<!-- SHOT TAGS: tz_commands.write_shot places one back and text per creature over its head for the frames around a screenshot. -->
 	<shot_tag_back anchor="center" x="0" y="0" width="260" height="20" stretch="1"><texture r="0" g="0" b="0" a="170">ui_inGame2_white_rect</texture></shot_tag_back>
 	<shot_tag anchor="center" x="0" y="0" width="252" height="20"><text font="letterica16" align="l" vert_align="c" r="255" g="230" b="90"></text></shot_tag>
-	<help_background anchor="center" x="232" y="134" width="560" height="300" stretch="1"><texture r="20" g="23" b="27">ui_inGame2_white_rect</texture></help_background>
-	<help_title anchor="center" x="252" y="146" width="520" height="22"><text font="letterica18" align="l" r="200" g="170" b="120"/></help_title>
-	<help_text anchor="center" x="252" y="178" width="520" height="40"><text font="letterica16" align="l" complex_mode="1" r="190" g="190" b="186"/></help_text>
-	<help_close anchor="center" x="706" y="0" width="70" height="30" frame_mode="1"><texture>tz_rkey</texture><text font="letterica16" align="c" vert_align="c" r="175" g="180" b="190">Close</text></help_close>
+	<help_background anchor="center" x="148" y="12" width="728" height="300" stretch="1"><texture r="20" g="23" b="27">ui_inGame2_white_rect</texture></help_background>
+	<help_title anchor="center" x="168" y="24" width="688" height="22"><text font="letterica18" align="l" r="200" g="170" b="120"/></help_title>
+	<help_text anchor="center" x="168" y="54" width="688" height="40"><text font="letterica16" align="l" complex_mode="1" r="190" g="190" b="186"/></help_text>
+	<help_close anchor="center" x="790" y="0" width="70" height="30" frame_mode="1"><texture>tz_rkey</texture><text font="letterica16" align="c" vert_align="c" r="175" g="180" b="190">Close</text></help_close>
 </w>

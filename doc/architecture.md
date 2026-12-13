@@ -30,6 +30,7 @@ Saved game state stays as the tool found it.
 - `_tz_manifest.script` and `_tz_init.script` hold the identity and the xlibs dependency gate.
 - `tz_mcm.script` owns every option, and `build_path()` routes a key to its tab by prefix.
 - `tz_help.script` opens a tool's manual page from the help elements in that tool's layout.
+  A manual is its string id, then `<id>_2` and `<id>_3` while they exist, since the XML parser stops the game at load on a string line over 4096 bytes.
 - `tz_ui.script` holds what every tool window shares beyond the xlibs primitives: the lamp pair, the key popup, the disk browser's rows and the file of each game run.
 - The tools are `tz_anim_tool.script`, `tz_geo_tool.script` and `tz_sound_tool.script`, each with its base layout and variants in `configs/ui`.
 - `tz_anim.script` is the animation bench AnimationTool plays through.
@@ -128,6 +129,7 @@ Style, an analog Soviet device built from vanilla parts:
 - MovieTool's keys sit on framed plates, one per task (SCENE, CAMERA, PATH, EFFECTS): a lighter fill, a faint border, the gold caption inside at the top.
   `tools/tz-icons.py layout` writes them from one table.
   Its camera modes, off, pov, chase, orbit, free and path, form one choice, since each replaces the running one. Speed, fov and calm show their value between the keys that change them.
+  The path key sits on the PATH plate beside the keys that build a path, and lights like the camera keys while a path flies.
 - Its top screen shows every setting the tool changed, as name and value pairs in the order of the plates. Its bottom screen, the status, logs what the last two presses did, with the time.
 
 ## Components

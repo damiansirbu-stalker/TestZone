@@ -1,7 +1,23 @@
---- tz_help: the help page each TestZone tool opens from its info key, laid out by the tool's own XML and filled from one string id.
+--- tz_help: the help page each TestZone tool opens from its info key, laid out by the tool's own XML and filled from its string ids.
+
+local table_concat = table.concat
 
 -- Space under the text before the Close key and under the key; the page grows to fit the text, like UIHint (utils_ui.script:3434-3442).
 local GAP = 16
+-- Parts a manual may have: each string line stays under the XML parser's 4096 bytes (xray xrXMLParser.cpp, ParseFile).
+local MAX_PARTS = 9
+
+--- A manual's text: the string id, then <id>_2, <id>_3 while one exists; translate_string returns a missing id as given.
+local function _get_text(text_id)
+    local parts = { game.translate_string(text_id) }
+    for i = 2, MAX_PARTS do
+        local part_id = text_id .. "_" .. i
+        local part = game.translate_string(part_id)
+        if part == part_id then break end
+        parts[i] = part
+    end
+    return table_concat(parts)
+end
 
 class "tz_help_wnd" (CUIScriptWnd)
 
@@ -13,7 +29,7 @@ function tz_help_wnd:__init(xml_file, title_id, text_id) super()
     local background = xml:InitStatic("help_background", self)
     xml:InitStatic("help_title", self):TextControl():SetText(game.translate_string(title_id))
     local text = xml:InitTextWnd("help_text", self)
-    text:SetText(game.translate_string(text_id))
+    text:SetText(_get_text(text_id))
     text:AdjustHeightToText()
     local close = xml:Init3tButton("help_close", self)
     local close_y = text:GetWndPos().y + text:GetHeight() + GAP
@@ -41,7 +57,7 @@ end
 --- Show a tool's help page over its window.
 --- @param xml_file string The tool's layout file, which holds the help_* elements
 --- @param title_id string String id of the page title
---- @param text_id string String id of the page text
+--- @param text_id string String id of the page text, continued in <id>_2, <id>_3 when the text is long
 function show_page(xml_file, title_id, text_id)
     local page = tz_help_wnd(xml_file, title_id, text_id)
     page:ShowDialog(true)
