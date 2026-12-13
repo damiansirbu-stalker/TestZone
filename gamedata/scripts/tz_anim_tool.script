@@ -61,7 +61,7 @@ local MODES = {
     { label = "moving", moving = true,  key = "btn_moving", lit = "lit_moving", icon = "icon_moving" },
 }
 -- The icon keys and every key the popup names, each by its button name without btn_.
-local ICONS = { "icon_select", "icon_clear", "icon_pose", "icon_moving" }
+local ICONS = { "icon_select", "icon_clear", "icon_pose", "icon_moving", "icon_prior", "icon_next" }
 local TIP_KEYS = { "select", "clear", "pose", "moving", "prior", "play", "next", "stop", "note", "good", "bad" }
 
 local _view    = VIEW_ROOT

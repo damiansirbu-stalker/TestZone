@@ -33,15 +33,17 @@
 	<list_line x="805" y="188" width="195.8" height="1" stretch="1"><texture r="36" g="70" b="68" a="255">ui_inGame2_white_rect</texture></list_line>
 	<list x="804.2" y="192" width="197.2" height="228" item_height="20" can_select="1"><font font="letterica16" r="120" g="205" b="200"/></list>
 
-	<!-- POSTURE: one choice, the lit key under the one in use. TRANSPORT: the PDA radio key pairs at their native 60x30, prev and next, then stop and play, each pair closed by its cut corners. -->
+	<!-- POSTURE: one choice, the lit key under the one in use. TRANSPORT: prev and next step through the list as chevron keys, then stop and play are the PDA radio pair at its native 60x30. -->
 	<lit_pose x="802" y="434" width="101.2" height="30"><texture>tz_rkey_start_lit</texture></lit_pose>
 	<icon_pose x="846.6" y="441" width="12" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_man</texture></icon_pose>
 	<btn_pose x="802" y="434" width="101.2" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_pose>
 	<lit_moving x="903.2" y="434" width="100.5" height="30"><texture>tz_rkey_end_lit</texture></lit_moving>
 	<icon_moving x="947.5" y="441" width="12" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_walk</texture></icon_moving>
 	<btn_moving x="903.2" y="434" width="100.5" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_moving>
-	<btn_prior x="811.8" y="469" width="45" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_prev</texture></btn_prior>
-	<btn_next x="857.5" y="469" width="45" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_next</texture></btn_next>
+	<icon_prior x="828.2" y="476" width="12" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_chevron_left</texture></icon_prior>
+	<btn_prior x="811.8" y="469" width="45" height="30" frame_mode="1"><texture>tz_rkey_start</texture></btn_prior>
+	<icon_next x="874" y="476" width="12" height="16" stretch="1"><texture r="175" g="180" b="190" a="255">xlibs_icon_chevron_right</texture></icon_next>
+	<btn_next x="857.5" y="469" width="45" height="30" frame_mode="1"><texture>tz_rkey_end</texture></btn_next>
 	<btn_stop x="903.2" y="469" width="45" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_stop</texture></btn_stop>
 	<btn_play x="949" y="469" width="45" height="30"><texture>ui_inGame2_pda_Filtr_radio_btn_start</texture></btn_play>
 

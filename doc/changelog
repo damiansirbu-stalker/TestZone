@@ -59,7 +59,7 @@
     - Changed every tool's keys to icons, the same icon for the same action in every tool, and resting the mouse on a key shows its name.
       AnimationTool's prev, play, next and stop are now the radio keys SoundTool uses, pose and moving light as a choice, and reset is now clear.
       The play keys of AnimationTool and SoundTool sit in the game's pairs, prev and next, then stop and play. The icons now come from xlibs.
-      MovieTool's prev and next show chevrons, since they switch the target and play nothing.
+      AnimationTool's and MovieTool's prev and next show chevrons, and MovieTool's squad keys show double chevrons.
     - Changed good and bad in AnimationTool and SoundTool into thumbs-up and thumbs-down keys beside the note's plus key.
     - Changed AnimationTool to browse any folder for a playlist, as SoundTool does. Its shipped playlists stay at the root.
     - Changed the first line of the list in AnimationTool and SoundTool into a path box. It shows where you are, and a folder or playlist path pasted over it opens on Enter.

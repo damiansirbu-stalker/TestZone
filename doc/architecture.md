@@ -105,8 +105,8 @@ Style, an analog Soviet device built from vanilla parts:
 - Every tool's keys are the PDA radio player's: keys in the radio key's outline with a cut corner at each group end. A key shows one icon and no word, and its popup names it.
 - An icon is an xlibs icon, named `xlibs_icon_<tabler name>` in the layout, 16 units square, drawn 1:1 at 30 px on a 2560x1440 screen. The same action uses the same icon in every tool.
   `tools/tz-icons.py layout` writes each icon's id into the base layouts.
-- Previous, play, next, stop and volume down and up are the vanilla PDA radio icon keys at their native 60x30, and previous and next take them only where the key plays the item it reaches.
-  A key that only switches to a neighbour is a chevron icon key. One chevron steps to the next item and two jump to the next group, as MovieTool's target and squad keys do.
+- Play, stop and volume down and up are the vanilla PDA radio icon keys at their native 60x30. SoundTool keeps the radio keys for previous and next too, as Damian ruled.
+  In AnimationTool and MovieTool, previous and next are chevron icon keys. One chevron steps to the next item and two jump to the next group, as MovieTool's squad keys do.
   They keep vanilla's pairs, volume down and up, prev and next, stop and play, each pair closed by the cut corners its two keys carry.
 - Four kinds of key, one look each. A command acts once, and a toggle lights its green diode and brightens its icon.
   A choice lights one member of its joined group with the lit key texture, and a value is a glass screen beside the keys that change it.
