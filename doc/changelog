@@ -1,7 +1,9 @@
 1.0.4-snapshot
   SoundTool plays a game file the way the game does and an external file by its playlist row
-    The first key reads game for a file the game plays, and plays it exactly as the game does, a mod's own sounds included through xlibs.
-    For a file named by its path the key reads list, and plays the setting written after it in the playlist, now with 2d as a setting.
+    The first key reads game for the game's own file, and plays it exactly as the game does, a mod's own sounds included through xlibs.
+    A file named by its path counts as the game's when its bytes equal the game's copy under the same name. Any other file reads list, and plays the setting written after it in the playlist, now with 2d as a setting.
+    A channel plays wherever you stand when any level plays it, rolled as on that level, underground included.
+    When the first key cannot play a sound it is dimmed, nothing plays, and the screen says why. An effect, thunder, an NPC line or a creature says the game plays it and the tool cannot yet.
   Perception trace, GeoTool, SoundTool, level scans and console test benches
     Perception, GeoTool and SoundTool are new tabs. The perception trace logs what the stalkers and mutants near you hear, see, remember, fear and pick as enemy.
     GeoTool shows what the game's place checks say at your spot, live in its window, and saves your notes with every reading to its file for the game run.

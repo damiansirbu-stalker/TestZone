@@ -1,8 +1,8 @@
 --- tz_sound_tool: SoundTool - play any sound as its X-Ray producer does, at the ear or at a distance, and note a verdict. MCM TestZone > SoundTool.
 
-local string_format, table_sort, table_insert = string.format, table.sort, table.insert
+local string_format, table_sort, table_insert, table_concat = string.format, table.sort, table.insert, table.concat
 local math_sqrt, math_floor, math_random, math_cos, math_sin, math_pi = math.sqrt, math.floor, math.random, math.cos, math.sin, math.pi
-local ipairs, pairs, tonumber, tostring, GetEvent = ipairs, pairs, tonumber, tostring, GetEvent
+local ipairs, pairs, tonumber, tostring = ipairs, pairs, tonumber, tostring
 local os_date, os_time, os_clock, ini_file, RegisterScriptCallback = os.date, os.time, os.clock, ini_file, RegisterScriptCallback
 
 -- The prefix of this tool's file per game run in the logs folder (tz_ui.write_line).
@@ -23,6 +23,16 @@ local THEME_FILE   = "misc\\sound\\script_sound.ltx"
 local THUNDER_FILE = "environment\\thunderbolts.ltx"
 local AMBIENTS_FILE = "environment\\ambients.ltx"
 local LEVEL_AMBIENT = "environment\\ambients\\%s.ltx"
+local EFFECTS_FILE = "environment\\effects.ltx"
+-- The level list and each level's weather set; a level whose weathers are not atmosfear is underground (anomaly/level_weathers.script:117-129).
+local GAME_INI_FILE, LEVEL_LIST_SECTION, OUTDOOR_WEATHERS = "game.ltx", "level_maps_single", "atmosfear"
+local CONFIG_MOUNT = "$game_config$"
+-- Weather folders: xray loads each keyframe's ambient from both (Environment_misc.cpp:314), vanilla's loop from the first (level_weathers.script:563).
+local WEATHER_DIR, WEATHER_FX_DIR = "environment\\weathers\\", "environment\\weather_effects\\"
+-- The way a channel plays on the level the tool picked for it.
+local WAY_LUA, WAY_BED = "lua", "bed"
+-- The words the screen gives a sound the game plays and the tool cannot replay yet; the future task is TestZone tz25.
+local NOT_BUILT = "the tool cannot yet (tz25)"
 -- A bed plays randF(min, max) from the camera on a random bearing, 10 m up (xray/xrGame/GamePersistent.cpp:338-349).
 local BED_LIFT = 10
 -- A theme of type actor plays 2D at the ear at this volume (anomaly/sound_theme.script:489-491).
@@ -42,6 +52,7 @@ local KEY_GAME, KEY_LIST = "st_tz_sound_tool_key_game", "st_tz_sound_tool_key_li
 -- Producer kinds, in the order the detection tries them.
 local KIND_CHANNEL, KIND_THEME, KIND_THUNDER = "channel", "theme", "thunder"
 local KIND_VOICE, KIND_CREATURE, KIND_NONE = "voice", "creature", "none"
+local KIND_EFFECT, KIND_EXTERNAL = "effect", "external"
 -- A mod's own player, registered with xsound.register_producer.
 local KIND_MOD = "mod"
 local THEME_ACTOR, THEME_NPC = "actor", "npc"
@@ -66,12 +77,16 @@ local MUSIC_FACTOR_FULL = 1
 local MUTE_OPTION = "soundtool_mute"
 -- A mode key's label, and the brighter label of the lit one, as AnimationTool marks its posture keys.
 local LABEL_RGB, LABEL_LIT_RGB = { 175, 180, 190 }, { 235, 240, 245 }
+-- The label of a mode key that cannot play the selected sound, dimmed so it reads as off.
+local LABEL_OFF_RGB = { 80, 84, 92 }
 
 local log = xlog.get_logger("TestZone.soundtool", { outfile = "testzone.log" })
 
--- The channel rows (an xsound channel record and how the presets schedule it), and the theme and thunder indexes.
+-- The channel rows (an xsound channel record and how the presets schedule it), and the theme, thunder and effect indexes.
 local _channel_rows, _row_of = {}, {}
-local _themes, _thunder = nil, nil
+local _themes, _thunder, _effects = nil, nil, nil
+-- The level index: per channel the levels that play it as bed and as dynamic, each with its underground flag. Built once per Lua state.
+local _levels = nil
 -- xray keeps each loaded sound source by name until exit (xray/xrSound/SoundRender_Core_SourceManager.cpp:8-31), so a cache name is never reused.
 local _cache, _cache_count, _is_cache_dirty, _cache_token = {}, 0, false, nil
 -- The mount a cache rescan walks: the cache folder alone once xfs.register_mount took it, nil on an exe without FS_Path.
@@ -83,7 +98,7 @@ local _is_muted, _is_own_play = false, false
 local _blocked_count = 0
 -- Where the window stood when it last closed: its view, sound, mode, volume, distance, settings and list place, put back on the next open.
 local _kept = nil
-local _walk_ini = nil
+local _walk_ini, _walk_ids = nil, nil
 local VIEW_ROOT, VIEW_DRIVES, VIEW_FOLDER, VIEW_POOL = "root", "drives", "folder", "pool"
 
 local function _get_extension(name)
@@ -200,15 +215,88 @@ local function _apply_mute_option()
     _set_muted(tz_mcm.get_config(MUTE_OPTION) == true)
 end
 
---- Add every channel name one preset key lists in a resolved ambient ini to the set out, keyed lowercase.
-local function _collect_preset_channels(rel, key, out)
+--- Walk one root config with a section handler.
+local function _iterate_root(rel, handler)
     local ini = ini_file(rel)
     if not (ini and ini.section_for_each) then return end
-    ini:section_for_each(function(sec)
-        if not ini:line_exist(sec, key) then return end
-        for token in (ini:r_string_ex(sec, key) or ""):gmatch("[^,]+") do out[token:match("^%s*(.-)%s*$"):lower()] = true end
-    end)
+    _walk_ini = ini
+    ini:section_for_each(handler)
+    _walk_ini = nil
 end
+
+--- Section-walk handler for a weather file: the ambient section its keyframe names joins the set being collected.
+local function _add_ambient_id(section)
+    local id = _walk_ini:r_string_ex(section, "ambient")
+    if id and id ~= "" then _walk_ids[id] = true end
+end
+
+--- Mark every channel one ambient section lists under key as played on a level: out[channel][level] = the level's underground flag.
+local function _add_section_channels(ini, section, key, level_name, is_underground, out)
+    if not ini:line_exist(section, key) then return end
+    for token in (ini:r_string_ex(section, key) or ""):gmatch("[^,]+") do
+        local name = token:match("^%s*(.-)%s*$"):lower()
+        out[name] = out[name] or {}
+        out[name][level_name] = is_underground
+    end
+end
+
+--- The ambient sections the keyframes of every weather file in the folders name, as a set.
+local function _collect_ambient_ids(dirs)
+    _walk_ids = {}
+    for _, dir in ipairs(dirs) do
+        local files = xfs.read_files(CONFIG_MOUNT, dir, ".ltx")
+        for i = 1, #files do _iterate_root(dir .. files[i] .. ".ltx", _add_ambient_id) end
+    end
+    local ids = _walk_ids
+    _walk_ids = nil
+    return ids
+end
+
+--- Every level of the level list with the channels it plays, from the sections a weather names; the source rules are in architecture.md, SoundTool.
+--- @src xray/xrEngine/Environment_misc.cpp:715-717 (bed: level file, else ambients.ltx), anomaly/sound_ambient.script:34-40 (dynamic: level file)
+--- @return table { beds = channel -> level -> flag, dynamic = channel -> level -> flag, count = levels }
+local function _build_level_index()
+    local dynamic_ids = _collect_ambient_ids({ WEATHER_DIR })
+    local bed_ids = _collect_ambient_ids({ WEATHER_DIR, WEATHER_FX_DIR })
+    local game_ini, base = ini_file(GAME_INI_FILE), ini_file(AMBIENTS_FILE)
+    local index = { beds = {}, dynamic = {}, count = 0 }
+    for _, level_name in ipairs(utils_data.collect_section(game_ini, LEVEL_LIST_SECTION)) do
+        local is_underground = game_ini:r_string_ex(level_name, "weathers") ~= OUTDOOR_WEATHERS
+        local rel = LEVEL_AMBIENT:format(level_name)
+        local own = xfs.has_file(CONFIG_MOUNT, rel) and ini_file(rel) or nil
+        for id in pairs(bed_ids) do
+            local ini = own and own:section_exist(id) and own or base
+            if ini:section_exist(id) then _add_section_channels(ini, id, "sound_channels", level_name, is_underground, index.beds) end
+        end
+        for id in pairs(dynamic_ids) do
+            if own and own:section_exist(id) then _add_section_channels(own, id, "sound_channels_dynamic", level_name, is_underground, index.dynamic) end
+        end
+        index.count = index.count + 1
+    end
+    return index
+end
+
+--- The level of a set the tool rolls for: a surface level before an underground one, then the first by name, so the pick never varies.
+--- @return string|nil level, boolean is_underground
+local function _select_level(levels)
+    local pick, is_underground = nil, true
+    for name, flag in pairs(levels) do
+        if pick == nil or (is_underground and not flag) or (flag == is_underground and name < pick) then pick, is_underground = name, flag end
+    end
+    return pick, is_underground
+end
+
+--- How the tool plays a channel: the current level's way when it lists the channel, else a level that plays it dynamic, else one that plays it as bed.
+--- @return string|nil way, string level, boolean is_underground
+local function _select_way(beds, dynamic)
+    local here = level.name()
+    if dynamic and dynamic[here] ~= nil then return WAY_LUA, here, dynamic[here] end
+    if beds and beds[here] ~= nil then return WAY_BED, here, beds[here] end
+    if dynamic then return WAY_LUA, _select_level(dynamic) end
+    if beds then return WAY_BED, _select_level(beds) end
+    return nil
+end
+
 
 --- How many of its sounds a channel plays, its ambient\no_sound placeholders left out.
 local function _compute_playable_count(record)
@@ -219,20 +307,17 @@ local function _compute_playable_count(record)
     return count
 end
 
---- Build the channel rows from the xsound index: a bed when a preset's sound_channels lists it, a Lua play when the level's dynamic list does or none.
+--- Build the channel rows: each holds the levels that play the channel as bed and as dynamic, and the way, level and flag the tool rolls it with.
 --- A channel with no playable file gets no row.
 local function _build_channel_rows()
-    local beds, dynamic = {}, {}
-    local level_rel = LEVEL_AMBIENT:format(level.name())
-    _collect_preset_channels(AMBIENTS_FILE, "sound_channels", beds)
-    _collect_preset_channels(level_rel, "sound_channels", beds)
-    _collect_preset_channels(level_rel, "sound_channels_dynamic", dynamic)
     _channel_rows, _row_of = {}, {}
     for name, record in pairs(xsound.get_channel_index().channels) do
         local playable = _compute_playable_count(record)
         if playable > 0 then
-            local is_bed, is_lua = beds[name] or false, dynamic[name] or false
-            local row = { record = record, playable = playable, is_bed = is_bed and not is_lua, is_lua = is_lua }
+            local beds, dynamic = _levels.beds[name], _levels.dynamic[name]
+            local way, level_name, is_underground = _select_way(beds, dynamic)
+            local row = { record = record, playable = playable, beds = beds, dynamic = dynamic, way = way, level = level_name,
+                is_underground = is_underground, is_bed = way == WAY_BED, is_lua = way == WAY_LUA, is_both = beds ~= nil and dynamic ~= nil }
             _channel_rows[#_channel_rows + 1] = row
             _row_of[name] = row
         end
@@ -240,18 +325,29 @@ local function _build_channel_rows()
     table_sort(_channel_rows, function(left, right) return left.record.name < right.record.name end)
 end
 
---- Where a channel's sound plays on this level: a Lua play rolls random(low_end, max) / 2 from the actor, a bed randF(min, max) 10 m up.
---- A channel no preset of this level lists does not play here.
---- @src anomaly/sound_ambient.script:127-129, xray/xrGame/GamePersistent.cpp:342-348
+--- Where a channel's sound plays on the level the tool picked: a Lua play rolls random(low_end, max) / 2 from the actor, a bed randF(min, max) 10 m up.
+--- A channel no level plays reads so.
+--- @src anomaly/sound_ambient.script:127-129, xray/xrGame/GamePersistent.cpp:344-349
 local function _format_band(row)
     local record = row.record
     if row.is_lua then
-        local low_end = GetEvent("underground") and record.min_dist or (record.min_dist + record.max_dist) / 2
+        local low_end = row.is_underground and record.min_dist or (record.min_dist + record.max_dist) / 2
         if low_end > record.max_dist then low_end = record.max_dist end
         return string_format("%g-%g m", low_end / 2, record.max_dist / 2)
     end
     if row.is_bed then return string_format("%g-%g m, %d up", record.min_dist, record.max_dist, BED_LIFT) end
-    return "not played here"
+    return "played on no level"
+end
+
+--- Which levels play a channel row and how the tool rolls it, as the screen shows it, such as bed on 12 levels, rolled as bed on l01_escape (surface).
+local function _format_levels(row)
+    local parts = {}
+    if row.dynamic then parts[#parts + 1] = string_format("dynamic on %d levels", xtable.get_count(row.dynamic)) end
+    if row.beds then parts[#parts + 1] = string_format("bed on %d levels", xtable.get_count(row.beds)) end
+    if not row.way then return "played on no level" end
+    local text = string_format("%s, rolled as %s on %s (%s)", table_concat(parts, ", "), row.way, row.level,
+        row.is_underground and "underground" or "surface")
+    return row.is_both and text .. ", listed both ways" or text
 end
 
 --- The channel rows that list a sound key, in index order, or nil.
@@ -283,20 +379,18 @@ local function _add_thunder(section)
     if sound and sound ~= "" then _thunder[xsound.format_key(sound)] = section end
 end
 
---- Walk one root config with a section handler.
-local function _iterate_root(rel, handler)
-    local ini = ini_file(rel)
-    if not (ini and ini.section_for_each) then return end
-    _walk_ini = ini
-    ini:section_for_each(handler)
-    _walk_ini = nil
+--- Section-walk handler for the effect root, whose #include brings in the emission effects: an effect keyed by the sound it plays.
+local function _add_effect(section)
+    local sound = _walk_ini:r_string_ex(section, "sound")
+    if sound and sound ~= "" then _effects[xsound.format_key(sound)] = section end
 end
 
---- Build the theme and thunder indexes, one walk of each root; the counts log on the open line with their cost.
+--- Build the theme, thunder and effect indexes, one walk of each root; the counts log on the open line with their cost.
 local function _build_producer_index()
-    _themes, _thunder = { by_path = {}, by_tail = {} }, {}
+    _themes, _thunder, _effects = { by_path = {}, by_tail = {} }, {}, {}
     _iterate_root(THEME_FILE, _add_theme)
     _iterate_root(THUNDER_FILE, _add_thunder)
+    _iterate_root(EFFECTS_FILE, _add_effect)
 end
 
 --- A sound key with its trailing digits cut, the base of a numbered set.
@@ -324,35 +418,45 @@ local function _get_source_key(source)
 end
 
 --- A channel producer: the row the item was opened from or the first that lists it, and the others counted after it.
+--- The first row a level plays wins over one no level plays, so a key two channels list plays when either is played.
 local function _build_channel_producer(item, rows)
-    local row = item.channel or rows[1]
-    local state = row.is_lua and "lua" or row.is_bed and "bed" or "unused here"
-    local label = string_format("channel %s (%s)", row.record.name, state)
+    local row = item.channel
+    if not row then
+        for i = 1, #rows do
+            if rows[i].way then row = rows[i]; break end
+        end
+        row = row or rows[1]
+    end
+    local label = string_format("channel %s (%s)", row.record.name, row.way or "played on no level")
     if #rows > 1 then label = string_format("%s +%d", label, #rows - 1) end
-    local reason = not (row.is_lua or row.is_bed) and "game: this level plays no preset that lists it" or nil
-    return { kind = KIND_CHANNEL, label = label, row = row, where = "channel " .. row.record.name, reason = reason }
+    local reason = not row.way and "game: no level plays a section a weather names that lists it" or nil
+    return { kind = KIND_CHANNEL, label = label, row = row, where = _format_levels(row), reason = reason }
 end
 
---- A producer from a key that sits under no channel: a theme, a thunderbolt, an NPC voice, a creature, or none.
+--- A producer from a key that sits under no channel: a theme, an effect, a thunderbolt, an NPC voice, a creature, or none.
+--- Each one the tool cannot replay says the game plays it and the tool cannot yet.
 local function _build_other_producer(key)
     local theme = _find_theme(key)
     if theme then
-        local reason = theme.type ~= THEME_ACTOR and string_format("game: theme %s plays at an object or an NPC", theme.type) or nil
+        local reason = theme.type ~= THEME_ACTOR and string_format("game: theme %s plays at an object or an NPC; %s", theme.type, NOT_BUILT) or nil
         return { kind = KIND_THEME, label = string_format("theme %s (%s)", theme.section, theme.type), theme = theme, reason = reason }
     end
-    if _thunder[key] then return { kind = KIND_THUNDER, label = "thunderbolt", reason = "game: thunder waits on its phase" } end
+    if _effects[key] then
+        return { kind = KIND_EFFECT, label = "effect " .. _effects[key], reason = "game: the weather effects play it; " .. NOT_BUILT }
+    end
+    if _thunder[key] then return { kind = KIND_THUNDER, label = "thunderbolt " .. _thunder[key], reason = "game: thunder plays it; " .. NOT_BUILT } end
     if key:sub(1, #VOICE_ROOT) == VOICE_ROOT then
         local community, category = key:match("^characters_voice\\human\\([^\\]+)\\([^\\]+)\\")
         return { kind = KIND_VOICE, label = string_format("voice %s/%s", community or "?", category or "?"),
-            reason = "game: an NPC says it, not built yet" }
+            reason = "game: an NPC says it; " .. NOT_BUILT }
     end
     if key:sub(1, #CREATURE_ROOT) == CREATURE_ROOT then
-        return { kind = KIND_CREATURE, label = "creature " .. (key:match("^monsters\\([^\\]+)\\") or "?"), reason = "game: creature, phase 3" }
+        return { kind = KIND_CREATURE, label = "creature " .. (key:match("^monsters\\([^\\]+)\\") or "?"), reason = "game: a creature plays it; " .. NOT_BUILT }
     end
-    return { kind = KIND_NONE, label = "no indexed producer", reason = "game: no indexed producer" }
+    return { kind = KIND_NONE, label = "no producer found", reason = "game: no mod player, channel, theme, effect or thunder lists it" }
 end
 
---- The producer that plays a key, the first match in order: a mod's own player, channel, theme, thunder, voice, creature, else none.
+--- The producer that plays a key, the first match in order: a mod's own player, channel, theme, effect, thunder, voice, creature, else none.
 local function _find_key_producer(item, key)
     local own = xsound.find_producer and xsound.find_producer(key)
     if own then return { kind = KIND_MOD, label = own.name .. " " .. own.label, settings = own.settings, play = own.play } end
@@ -361,27 +465,52 @@ local function _find_key_producer(item, key)
     return _build_other_producer(key)
 end
 
---- The item's producer: a game file's from its key; an external file has none, and plays only by its playlist row.
+--- The producer of a file that is not the game's: no game play, and the folder it sits in as where it belongs.
+local function _build_external_producer(source)
+    return { kind = KIND_EXTERNAL, label = "external file", where = source and source:match("([^\\]+)\\[^\\]+$") or "?" }
+end
+
+--- The item's producer: the producer of its key when the game knows the key, for a file named by key or by path alike; else external.
+--- A file named by path plays as the game's only once its bytes prove it the game's copy (_update_game_copy).
 local function _find_producer(item)
-    if item.source then
-        return { kind = KIND_NONE, label = "external file", reason = "external file: plays by its playlist row",
-            where = item.source:match("([^\\]+)\\[^\\]+$") or "?" }
+    if not (item.key and _is_sound_known(item.key)) then
+        return _build_external_producer(item.source)
     end
     local producer = _find_key_producer(item, item.key)
     producer.where = producer.where or "game"
     return producer
 end
 
+--- A file named by path. is_game stays nil until a selection compares its bytes, and false at once when the game has no file under its key.
 local function _build_source_item(source, comment)
     local item = { source = source, key = _get_source_key(source), label = _get_tail(source), comment = comment }
+    item.producer = _find_producer(item)
+    if item.producer.kind == KIND_EXTERNAL then item.is_game, item.copy_note = false, "not a game file" end
+    return item
+end
+
+--- A file named by key is the game's copy: the key resolves to the winning file.
+local function _build_game_item(key, channel)
+    local item = { key = key, path = key, label = _get_tail(key), channel = channel, is_game = true, copy_note = "the game's file" }
     item.producer = _find_producer(item)
     return item
 end
 
-local function _build_game_item(key, channel)
-    local item = { key = key, path = key, label = _get_tail(key), channel = channel }
-    item.producer = _find_producer(item)
-    return item
+--- Is a file named by path the file the game loads: its bytes against the game's loose copy under its key, once per item, a match then playing by its key.
+--- A copy packed in an archive cannot be read from disk, so it is never compared and the file stays external.
+local function _update_game_copy(item)
+    if item.is_game ~= nil then return end
+    local game_path = xfs.resolve_path(SOUNDS_MOUNT, item.key .. ".ogg")
+    if not xfs.is_file(game_path) then
+        item.is_game, item.copy_note = false, "the game's copy is packed, not compared"
+        item.producer = _build_external_producer(item.source)
+        return
+    end
+    local own = xfs.read_bytes(item.source)
+    item.is_game = own ~= nil and own == xfs.read_bytes(game_path)
+    item.copy_note = item.is_game and "the game's own bytes" or "not the game's copy"
+    if item.is_game then item.path = item.key; return end
+    item.producer = _build_external_producer(item.source)
 end
 
 --- Resolve one playlist line: an absolute path is that external file, then a key the game knows, a file beside the list, a divider.
@@ -480,17 +609,17 @@ local function _is_playable(item)
     return item ~= nil and not item.is_divider and item.path ~= nil
 end
 
---- True when the first key plays the item: a game file whose producer the tool replays exactly, or an external file with a playlist setting.
-local function _can_play_game(item)
+--- True when the first key plays the item: game for the game's file whose producer the tool replays exactly, list for any other file with a playlist setting.
+local function _can_play_first(item)
     if not _is_playable(item) then return false end
-    if item.source then return item.play ~= nil end
-    return item.producer.reason == nil
+    if item.is_game then return item.producer.reason == nil end
+    return item.is_game == false and item.play ~= nil
 end
 
---- The mode an item plays in: the lit one, else 3D, which every item has.
-local function _select_group(item, group)
-    if group == GROUP_GAME and not _can_play_game(item) then return GROUP_3D end
-    return group
+--- Why the first key cannot play the item, for the screen; the item then plays only from 2D or 3D, never by a silent fallback.
+local function _get_first_reason(item)
+    if item.is_game then return item.producer.reason end
+    return string_format("external: %s, no playlist setting; pick 2D or 3D", item.copy_note or "not compared")
 end
 
 --- True while any play the tool started is still sounding; xsound sweeps a one-shot when it ends.
@@ -524,11 +653,12 @@ local function _compute_front_pos(dist, height)
 end
 
 --- A Lua channel's play, vanilla's roll and volume through xsound, unfiltered, so no mod's sound listener swaps or vetoes the file.
+--- The roll and the volume take the underground flag of the level the row was picked on; a row with none reads the current level's.
 local function _play_lua_channel(item, row, gain)
     local record = row.record
-    local dist = xsound.compute_sound_dist(record.min_dist, record.max_dist)
+    local dist = xsound.compute_sound_dist(record.min_dist, record.max_dist, row.is_underground)
     local slider = (ui_options and ui_options.get("sound/environment/ambient_volume")) or 1
-    local volume = xsound.compute_channel_volume(record, slider) * gain
+    local volume = xsound.compute_channel_volume(record, slider, row.is_underground) * gain
     local handle = _run_own_play(xsound.play_at, item.path,
         { position = xsound.compute_sound_pos(dist, record.height), volume = volume, unfiltered = true })
     return handle, { dist = math_sqrt(dist * dist + record.height * record.height), volume = volume,
@@ -655,7 +785,7 @@ function tz_sound_tool_wnd:__init() super()
     local index_ms = (os_clock() - started) * 1000
     self:show_view(kept)
     self.tip = tz_ui.create_tip(self.ui, { "rescan", "vol_down", "vol_up", "prior", "play", "next", "stop", "note", "good", "bad" }, "st_tz_sound_hint_")
-    log.info("[SOUNDTOOL] open: %d channels, indexes %.1f ms, cleared %d cached files", #_channel_rows, index_ms, cleared)
+    log.info("[SOUNDTOOL] open: %d channels on %d levels, indexes %.1f ms, cleared %d cached files", #_channel_rows, _levels.count, index_ms, cleared)
 end
 
 --- The window's own update runs only the popup check.
@@ -882,9 +1012,12 @@ function tz_sound_tool_wnd:format_item(item)
 end
 
 --- Load the pool item at index without playing it; dividers and unclaimed lines only select.
+--- A file named by path is compared with the game's copy here, once, so a long list never reads every file at open.
 function tz_sound_tool_wnd:select_item(index)
     self.index = index
     self.last_play = nil
+    local item = self.items and self.items[index]
+    if _is_playable(item) and item.source then _update_game_copy(item) end
     self:render()
 end
 
@@ -958,9 +1091,14 @@ end
 function tz_sound_tool_wnd:play_current()
     local item = self:get_current()
     if not (_is_playable(item) and db.actor) then return end
-    local group = _select_group(item, self.mode_group)
+    local group = self.mode_group
+    if group == GROUP_GAME and not _can_play_first(item) then
+        self.last_play = nil
+        log.debug("[SOUNDTOOL] no play %s: %s", item.source or item.path, _get_first_reason(item))
+        return self:render()
+    end
     local handle, roll
-    if group == GROUP_GAME and item.source then
+    if group == GROUP_GAME and not item.is_game then
         handle, roll = _play_row(item, self.gain)
     elseif group == GROUP_GAME then
         handle, roll = _play_game(item, self.gain)
@@ -1006,14 +1144,16 @@ function tz_sound_tool_wnd:add_verdict(verdict)
     self:render()
 end
 
---- Build the channel rows and the theme and thunder indexes.
+--- Build the level index once per Lua state, then the channel rows and the theme, thunder and effect indexes.
 function tz_sound_tool_wnd:build_indexes()
+    _levels = _levels or _build_level_index()
     _build_channel_rows()
     _build_producer_index()
 end
 
---- Re-read every index, then the open folder or the root; an open pool stays as loaded.
+--- Re-read every index, the level index too, then the open folder or the root; an open pool stays as loaded.
 function tz_sound_tool_wnd:update_indexes()
+    _levels = nil
     self:build_indexes()
     if self.row then return self:render() end
     if self.dir then return self:show_folder(self.dir) end
@@ -1025,24 +1165,25 @@ function tz_sound_tool_wnd:render_lamps()
     tz_ui.render_lamps(self.ui, _is_playing())
 end
 
---- Light the mode the current item plays in, its outline on and its label bright; game is off for an item its producer cannot replay.
+--- Light the chosen mode; the first key reads game for the game's file and list for any other, its label dimmed when it cannot play the item.
+--- The lit mode stays as chosen, so play then plays nothing and the screen says why.
 function tz_sound_tool_wnd:render_keys(item)
-    local group = item and _select_group(item, self.mode_group) or self.mode_group
+    local is_first_on = item == nil or _can_play_first(item)
     for _, key in ipairs(GROUP_ORDER) do
-        local is_on = key == group
+        local is_on = key == self.mode_group
         self.mode_lits[key]:Show(is_on)
         local rgb = is_on and LABEL_LIT_RGB or LABEL_RGB
+        if key == GROUP_GAME and not is_first_on then rgb = LABEL_OFF_RGB end
         self.mode_keys[key]:TextControl():SetTextColor(xcui.get_color(rgb[1], rgb[2], rgb[3], 255))
     end
-    self.mode_keys[GROUP_GAME]:Enable(item == nil or _can_play_game(item))
-    self.mode_keys[GROUP_GAME]:TextControl():SetText(game.translate_string(item and item.source and KEY_LIST or KEY_GAME))
+    self.mode_keys[GROUP_GAME]:TextControl():SetText(game.translate_string(item and item.is_game == false and KEY_LIST or KEY_GAME))
 end
 
 --- The loudness row: the game copy's measure and estimate, or an outside file's playlist comment, then the file's own falloff.
 function tz_sound_tool_wnd:format_loud(item)
     local ogg_comment = _get_item_ogg_comment(item)
     local falloff = ogg_comment and string_format(" | ogg comment %g-%g m base_volume %.2f", ogg_comment.min_distance, ogg_comment.max_distance, ogg_comment.base_volume) or ""
-    if item.source then return xcui.get_clipped((item.comment or "outside file, not measured") .. falloff, LOUD_CHARS) end
+    if not item.is_game then return xcui.get_clipped((item.comment or "outside file, not measured") .. falloff, LOUD_CHARS) end
     local profile = xsound.get_meta(item.key)
     if not (profile and profile.lufs) then return "game copy, no measure" .. falloff end
     local play = self.last_play or { dist = self.dist, volume = self.gain }
@@ -1065,10 +1206,11 @@ function tz_sound_tool_wnd:render()
     end
     local producer = item.producer
     self.lbl_now:SetText(xcui.get_clipped(string_format("%s  ::  %s", producer.label, item.label), LOUD_CHARS))
-    local place = self.last_play and self.last_play.text or producer.reason or ""
-    self.lbl_place:SetText(string_format("%s  |  gain %.1f", place, self.gain))
+    local reason = not _can_play_first(item) and _get_first_reason(item) or nil
+    local place = self.last_play and self.last_play.text or reason or ""
+    self.lbl_place:SetText(xcui.get_clipped(string_format("%s  |  gain %.1f", place, self.gain), LOUD_CHARS))
     self.lbl_loud:SetText(self:format_loud(item))
-    self.sel_line:SetText(string_format("%s   %s", item.label, producer.where))
+    self.sel_line:SetText(xcui.get_clipped(string_format("%s   %s   %s", item.label, item.copy_note or "", producer.where or ""), LOUD_CHARS))
 end
 
 function tz_sound_tool_wnd:show_help()

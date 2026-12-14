@@ -91,8 +91,9 @@ Layout:
 - A list box is sized only in XML. Its scrollbar is placed once, when the list is built.
 - A tool reopens where it closed: its view, selected row and scroll, kept in the script until the Lua state is rebuilt, which a save load and a level change both do. SoundTool rebuilds an open pool from its recipe, which copies its outside files again.
 - A tool reads playlists: a `.txt` of one item per line or a `.tsv` whose first column is the item, a `;` line a comment.
-  In SoundTool a key the game knows is a game file, and an absolute path or a file beside the list is an external file, copied into the cache.
-  A tab after an external file starts its play setting, which the first key plays: `2d` at the ear, `as <channel>` through that channel's play, `as bed <channel>` through the engine's bed roll, `as voice` 2.5 m out at head height, `3d <m> h<m>` at a fixed spot.
+  In SoundTool a key the game knows names the game's file. An absolute path or a file beside the list is copied into the cache, and it is the game's file when its bytes equal the game's loose copy under its key, compared once on selection.
+  A copy packed in an archive is never compared, and such a file stays external.
+  A tab after an entry starts its play setting, which the first key plays for an external file: `2d` at the ear, `as <channel>` through that channel's play, `as bed <channel>` through the engine's bed roll, `as voice` 2.5 m out at head height, `3d <m> h<m>` at a fixed spot.
   `[browse files]` at the root opens the logs folder, and `..` climbs to the drive list, through `tz_ui.get_browse_rows()`.
   AnimationTool lists `.tsv` and `.txt` files, SoundTool `.txt` and its folders of `.ogg`.
   The list's first line is the path box, which shows where the list is. A folder or playlist pasted over it opens on Enter, through `tz_ui.parse_path()`, which drops the quotes of Explorer's "Copy as path".
@@ -152,13 +153,17 @@ Each MCM tab is one component, in tab order.
   A note made with the ring lit keeps its radius and centre.
 - SoundTool holds its key. The window plays channels, voice and any `.ogg` on disk, and writes good, bad or a note for the selected sound to the SoundTool file of the run (`add_verdict`), as AnimationTool does for a motion.
   It names each file's producer, the X-Ray or vanilla code that plays it: a channel, a script theme, a thunder strike, an NPC voice or a creature.
-  The first key reads `game` for a game file and replays it the way its producer does, each click its own roll: a mod's own player through `xsound.find_producer`, a channel through xsound's copy of vanilla's channel play, unfiltered (`xsound.play_at` `unfiltered`), an actor theme 2D at 0.8.
-  A producer the tool cannot replay exactly (an NPC line, a creature, thunder, an object theme) leaves `game` off and says so.
+  The first key reads `game` for the game's file and replays it the way its producer does, each click its own roll: a mod's own player through `xsound.find_producer`, a channel through xsound's copy of vanilla's channel play, unfiltered (`xsound.play_at` `unfiltered`), an actor theme 2D at 0.8.
+  A channel counts as played when a level of `level_maps_single` plays it in a section some weather names in its `ambient` key. A bed section comes from the level's ambient file when it holds the section, else from `ambients.ltx` (xray `Environment_misc.cpp:715-717`).
+  A dynamic section comes from the level file alone (anomaly `sound_ambient.script:34-40`). The level index is built once per Lua state.
+  A channel rolls as on the current level when that level plays it, else on a level that plays it dynamic, a surface level first, else as a bed. The roll and the volume take that level's underground flag (`xsound.compute_sound_dist`, `compute_channel_volume`).
+  A producer the tool cannot replay exactly (an effect, thunder, an NPC line, a creature, an object theme) says the game plays it and the tool cannot yet (tz25).
   For an external file the first key reads `list` and plays the file's playlist setting, and an external file has no game play.
+  When the first key cannot play the selected sound its label is dimmed, play plays nothing, and the screen gives the reason, so no mode falls back to another unseen.
   A playlist opens with the first key lit. 2D plays at the ear, and 3D camera-forward at a preset or typed distance, with a height, and a falloff the two boxes override when both are filled.
   The MCM option `soundtool_mute` vetoes every play the seven engine sound seams reach, and the tool's own plays pass under a flag. It holds xray's level music factor at 0, which is never saved, and stops the actor's looped wind and rain.
   `on_game_start` applies it before any bed, wind or music starts, so a save and load with it on silences what was already playing, and an option change applies it at once. A level change or a load lifts it at `actor_on_net_destroy`, so the main menu keeps its music, and the next load applies it again.
-  The channel index is xsound's one walk of the channel root. The theme and thunder indexes walk `script_sound.ltx` and `thunderbolts.ltx` once per open, and the open line logs their cost.
+  The channel index is xsound's one walk of the channel root. The theme, thunder and effect indexes walk `script_sound.ltx`, `thunderbolts.ltx` and `effects.ltx` once per open, and the open line logs their cost.
   A file from outside the game is copied into `sounds/sound_tool_cache`, and the index rescans once per batch. The game plays only indexed names.
   The first copy gives the folder its own mount, `$sound_tool_cache$` through `xfs.register_mount`, and a batch rescans that folder alone. An exe without `FS_Path` rescans `$game_sounds$`.
 - MovieTool holds its key. Film hides the HUD with `hud_draw 0` and `show_all_ui`, turns on god mode, and answers no to every `on_enemy_eval` on the player.
