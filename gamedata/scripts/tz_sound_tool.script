@@ -14,7 +14,6 @@ local CACHE_MOUNT  = "$sound_tool_cache$"
 local FILL_QUEUE   = "tz_sound_fill"
 local FILL_STEP    = 15
 local NO_SOUND     = "ambient\\no_sound"
-local VOICE_MARK   = "\\voice\\audio\\"
 local VOICE_ROOT   = "characters_voice\\human\\"
 local VOICE_BASE   = "characters_voice\\"
 local CREATURE_ROOT = "monsters\\"
@@ -38,9 +37,13 @@ local OGG_COMMENT_BYTES = 4096
 -- The modes: game is the producer's own play, 2D at the ear, 3D camera-forward at the kept distance.
 local GROUP_GAME, GROUP_2D, GROUP_3D = "game", "2d", "3d"
 local GROUP_ORDER = { GROUP_GAME, GROUP_2D, GROUP_3D }
+-- The first key's label: game for a game file, list for an external file, which plays by its playlist row.
+local KEY_GAME, KEY_LIST = "st_tz_sound_tool_key_game", "st_tz_sound_tool_key_list"
 -- Producer kinds, in the order the detection tries them.
 local KIND_CHANNEL, KIND_THEME, KIND_THUNDER = "channel", "theme", "thunder"
 local KIND_VOICE, KIND_CREATURE, KIND_NONE = "voice", "creature", "none"
+-- A mod's own player, registered with xsound.register_producer.
+local KIND_MOD = "mod"
 local THEME_ACTOR, THEME_NPC = "actor", "npc"
 -- The last-lines screen and the loudness row: the newest lines written, clipped to the row width.
 local FEED_MAX, FEED_CHARS = 2, 44
@@ -320,10 +323,6 @@ local function _get_source_key(source)
     return rel and rel:gsub("/", "\\") or nil
 end
 
-local function _is_voice_member(item)
-    return item.source ~= nil and item.source:lower():find(VOICE_MARK, 1, true) ~= nil
-end
-
 --- A channel producer: the row the item was opened from or the first that lists it, and the others counted after it.
 local function _build_channel_producer(item, rows)
     local row = item.channel or rows[1]
@@ -344,7 +343,8 @@ local function _build_other_producer(key)
     if _thunder[key] then return { kind = KIND_THUNDER, label = "thunderbolt", reason = "game: thunder waits on its phase" } end
     if key:sub(1, #VOICE_ROOT) == VOICE_ROOT then
         local community, category = key:match("^characters_voice\\human\\([^\\]+)\\([^\\]+)\\")
-        return { kind = KIND_VOICE, label = string_format("voice %s/%s", community or "?", category or "?") }
+        return { kind = KIND_VOICE, label = string_format("voice %s/%s", community or "?", category or "?"),
+            reason = "game: an NPC says it, not built yet" }
     end
     if key:sub(1, #CREATURE_ROOT) == CREATURE_ROOT then
         return { kind = KIND_CREATURE, label = "creature " .. (key:match("^monsters\\([^\\]+)\\") or "?"), reason = "game: creature, phase 3" }
@@ -352,29 +352,23 @@ local function _build_other_producer(key)
     return { kind = KIND_NONE, label = "no indexed producer", reason = "game: no indexed producer" }
 end
 
---- The producer that plays a key, the first match in order: channel, theme, thunder, voice, creature, else none.
+--- The producer that plays a key, the first match in order: a mod's own player, channel, theme, thunder, voice, creature, else none.
 local function _find_key_producer(item, key)
+    local own = xsound.find_producer and xsound.find_producer(key)
+    if own then return { kind = KIND_MOD, label = own.name .. " " .. own.label, settings = own.settings, play = own.play } end
     local rows = _find_channel_rows(key)
     if rows then return _build_channel_producer(item, rows) end
     return _build_other_producer(key)
 end
 
---- The item's producer; an outside file shows where it would land, and only a file the game loads plays as game.
+--- The item's producer: a game file's from its key; an external file has none, and plays only by its playlist row.
 local function _find_producer(item)
-    local producer
-    if item.key then
-        producer = _find_key_producer(item, item.key)
-    elseif _is_voice_member(item) then
-        local corpus = item.source:lower():match("\\voice\\audio\\([^\\]+\\[^\\]+)\\") or "?"
-        producer = { kind = KIND_VOICE, label = "voice " .. corpus:gsub("\\", "/") }
-    else
-        producer = { kind = KIND_NONE, label = "unknown, the path holds no gamedata\\sounds" }
+    if item.source then
+        return { kind = KIND_NONE, label = "external file", reason = "external file: plays by its playlist row",
+            where = item.source:match("([^\\]+)\\[^\\]+$") or "?" }
     end
-    if item.source and producer.kind ~= KIND_VOICE then
-        producer.label = "would play as: " .. producer.label
-        producer.reason = "game: external file"
-    end
-    producer.where = producer.where or (item.source and item.source:match("([^\\]+)\\[^\\]+$")) or "game"
+    local producer = _find_key_producer(item, item.key)
+    producer.where = producer.where or "game"
     return producer
 end
 
@@ -390,19 +384,10 @@ local function _build_game_item(key, channel)
     return item
 end
 
---- Resolve one playlist line: absolute, then known under $game_sounds$, then under the base folder, then a divider or unclaimed.
---- An absolute path whose key below gamedata\sounds the game knows resolves to the game's own file.
+--- Resolve one playlist line: an absolute path is that external file, then a key the game knows, a file beside the list, a divider.
 local function _resolve_line(line, base_dir, comment)
     local bare = line:gsub("/", "\\"):gsub("%.[oO][gG][gG]$", "")
-    if _is_absolute(bare) then
-        local key = _get_source_key(bare .. ".ogg")
-        if key and _is_sound_known(key) then
-            local item = _build_game_item(key)
-            item.comment = comment
-            return item
-        end
-        return _build_source_item(bare .. ".ogg", comment)
-    end
+    if _is_absolute(bare) then return _build_source_item(bare .. ".ogg", comment) end
     local key = xsound.format_key(bare)
     if _is_sound_known(key) then
         local item = _build_game_item(key)
@@ -432,8 +417,9 @@ local function _load_row_sources(row)
     return copied, failed
 end
 
---- A row's play setting, the text after a tab: "as voice", "as bed <channel>", "as <channel>" or "3d <m> [h<m>]", else nil.
+--- A row's play setting, the text after a tab: "2d", "as voice", "as bed <channel>", "as <channel>" or "3d <m> [h<m>]", else nil.
 local function _parse_play_setting(text)
+    if text:lower():match("^2d") then return { s2d = true } end
     if text:lower():match("^as%s+voice") then return VOICE_PLAY end
     local bed = text:lower():match("^as%s+bed%s+(%S+)")
     if bed then return { channel = bed, bed = true } end
@@ -494,10 +480,10 @@ local function _is_playable(item)
     return item ~= nil and not item.is_divider and item.path ~= nil
 end
 
---- True when the item has a producer the tool can replay: a channel or an actor theme, and the file is the game's own.
+--- True when the first key plays the item: a game file whose producer the tool replays exactly, or an external file with a playlist setting.
 local function _can_play_game(item)
     if not _is_playable(item) then return false end
-    if item.play then return true end
+    if item.source then return item.play ~= nil end
     return item.producer.reason == nil
 end
 
@@ -573,20 +559,27 @@ local function _play_as(item, play, gain)
     return _play_lua_channel(item, row, gain)
 end
 
---- One play the way the item's producer plays it; the roll comes back for the screen and the notes line.
+--- One play by the item's playlist row: through a channel's play, 2D at the ear, or at a fixed 3D spot.
+local function _play_row(item, gain)
+    local play = item.play
+    if play.channel then return _play_as(item, play, gain) end
+    if play.s2d then
+        local handle = _run_own_play(xsound.play_at, item.path, { s2d = true, volume = gain })
+        return handle, { volume = gain, text = string_format("row | 2D | vol %.2f", gain) }
+    end
+    local pos = _compute_front_pos(play.dist, play.height)
+    local handle = pos and _run_own_play(xsound.play_at, item.path, { position = pos, volume = gain })
+    return handle, { dist = math_sqrt(play.dist * play.dist + play.height * play.height), volume = gain,
+        text = string_format("row | 3D | %g m | h%g | vol %.2f", play.dist, play.height, gain) }
+end
+
+--- One play the way the item's producer plays it: a mod's own player, a channel's roll, or the actor theme at the ear.
 local function _play_game(item, gain)
     local producer = item.producer
     local kind, row = producer.kind, producer.row
-    local play = item.play
-    if play and play.channel then
-        return _play_as(item, play, gain)
-    end
-    local setting = play or (kind == KIND_VOICE and VOICE_PLAY) or nil
-    if setting then
-        local pos = _compute_front_pos(setting.dist, setting.height)
-        local handle = pos and _run_own_play(xsound.play_at, item.path, { position = pos, volume = gain })
-        return handle, { dist = math_sqrt(setting.dist * setting.dist + setting.height * setting.height), volume = gain,
-            text = string_format("%s | 3D | %g m | h%g | vol %.2f", item.play and "row" or "voice", setting.dist, setting.height, gain) }
+    if kind == KIND_MOD then
+        local handle = _run_own_play(producer.play, item.path, gain)
+        return handle, { volume = gain, text = "game | " .. producer.label }
     end
     if kind == KIND_CHANNEL and row.is_lua then return _play_lua_channel(item, row, gain) end
     if kind == KIND_CHANNEL then return _play_bed_channel(item, row, gain) end
@@ -967,7 +960,9 @@ function tz_sound_tool_wnd:play_current()
     if not (_is_playable(item) and db.actor) then return end
     local group = _select_group(item, self.mode_group)
     local handle, roll
-    if group == GROUP_GAME then
+    if group == GROUP_GAME and item.source then
+        handle, roll = _play_row(item, self.gain)
+    elseif group == GROUP_GAME then
         handle, roll = _play_game(item, self.gain)
     elseif group == GROUP_2D then
         handle = _run_own_play(xsound.play_at, item.path, { s2d = true, volume = self.gain })
@@ -1040,6 +1035,7 @@ function tz_sound_tool_wnd:render_keys(item)
         self.mode_keys[key]:TextControl():SetTextColor(xcui.get_color(rgb[1], rgb[2], rgb[3], 255))
     end
     self.mode_keys[GROUP_GAME]:Enable(item == nil or _can_play_game(item))
+    self.mode_keys[GROUP_GAME]:TextControl():SetText(game.translate_string(item and item.source and KEY_LIST or KEY_GAME))
 end
 
 --- The loudness row: the game copy's measure and estimate, or an outside file's playlist comment, then the file's own falloff.

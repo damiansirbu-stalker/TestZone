@@ -414,6 +414,9 @@ How often the open window reads every check.</text>
     <string id="st_tz_sound_tool_key_game">
         <text>game</text>
     </string>
+    <string id="st_tz_sound_tool_key_list">
+        <text>list</text>
+    </string>
     <string id="st_tz_sound_tool_lbl_height">
         <text>height</text>
     </string>

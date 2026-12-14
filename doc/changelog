@@ -1,4 +1,7 @@
 1.0.4-snapshot
+  SoundTool plays a game file the way the game does and an external file by its playlist row
+    The first key reads game for a file the game plays, and plays it exactly as the game does, a mod's own sounds included through xlibs.
+    For a file named by its path the key reads list, and plays the setting written after it in the playlist, now with 2d as a setting.
   Perception trace, GeoTool, SoundTool, level scans and console test benches
     Perception, GeoTool and SoundTool are new tabs. The perception trace logs what the stalkers and mutants near you hear, see, remember, fear and pick as enemy.
     GeoTool shows what the game's place checks say at your spot, live in its window, and saves your notes with every reading to its file for the game run.
