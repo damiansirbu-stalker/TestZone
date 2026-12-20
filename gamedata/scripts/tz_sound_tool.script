@@ -458,8 +458,9 @@ end
 
 --- The producer that plays a key, the first match in order: a mod's own player, channel, theme, effect, thunder, voice, creature, else none.
 local function _find_key_producer(item, key)
-    local own = xsound.find_producer and xsound.find_producer(key)
-    if own then return { kind = KIND_MOD, label = own.name .. " " .. own.label, settings = own.settings, play = own.play } end
+    local own, own_name
+    if xsound.find_producer then own, own_name = xsound.find_producer(key) end
+    if own then return { kind = KIND_MOD, label = own_name .. " " .. own.label, settings = own.settings, play = own.play } end
     local rows = _find_channel_rows(key)
     if rows then return _build_channel_producer(item, rows) end
     return _build_other_producer(key)
