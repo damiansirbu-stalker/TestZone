@@ -657,9 +657,10 @@ end
 --- The roll and the volume take the underground flag of the level the row was picked on; a row with none reads the current level's.
 local function _play_lua_channel(item, row, gain)
     local record = row.record
-    local dist = xsound.compute_sound_dist(record.min_dist, record.max_dist, row.is_underground)
+    local level_opts = { is_underground = row.is_underground }
+    local dist = xsound.compute_sound_dist(record.min_dist, record.max_dist, level_opts)
     local slider = (ui_options and ui_options.get("sound/environment/ambient_volume")) or 1
-    local volume = xsound.compute_channel_volume(record, slider, row.is_underground) * gain
+    local volume = xsound.compute_channel_volume(record, slider, level_opts) * gain
     local handle = _run_own_play(xsound.play_at, item.path,
         { position = xsound.compute_sound_pos(dist, record.height), volume = volume, unfiltered = true })
     return handle, { dist = math_sqrt(dist * dist + record.height * record.height), volume = volume,
