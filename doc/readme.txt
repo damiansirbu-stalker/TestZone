@@ -108,7 +108,7 @@ A run with an AI mod on and a run with it off compare line for line.
 Compatibility:
 Coexists with everything. A callback tracer with no gameplay of its own, observation only.
 
-How It's Built:
+How It Is Built:
 
 Although it started from work by Demonized, Alundaio, and Tronex, the current code and patterns are original, learned by reverse-engineering X-Ray's callback registry.
 It taps every callback the game version defines through one interception seam, counting fires and logging payloads with deep table and userdata introspection.
