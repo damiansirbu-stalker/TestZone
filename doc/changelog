@@ -1,4 +1,6 @@
 1.0.4-snapshot
+  MovieTool films a fight on its own for an outside session
+    A watch follows one stalker or mutant over the shoulder and takes a labelled screenshot every second, then puts the camera and film mode back.
   SoundTool plays a game file the way the game does and an external file by its playlist row
     The first key reads game for the game's own file, and plays it exactly as the game does, a mod's own sounds included through xlibs.
     A file named by its path counts as the game's when its bytes equal the game's copy under the same name. Any other file reads list, and plays the setting written after it in the playlist, now with 2d as a setting.

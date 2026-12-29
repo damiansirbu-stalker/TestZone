@@ -100,6 +100,8 @@ local _film = nil
 local _mode = nil
 local _shot = nil
 local _target_id = nil
+-- The watch: frames tagged shots under Chase, one per period of real time, the game writing at most one screenshot a second (its file is named to the second).
+local _watching = { frames = 8, period_ms = 1000, seq = 0, results = {}, run = nil }
 local _is_freecam = false
 local _cam_mode = nil
 local _is_kill_slow = true
@@ -759,8 +761,39 @@ local function _set_bars(is_on)
     _render_window()
 end
 
+-- End the running watch: its frame timer, its Chase, and film mode when the watch turned it on; the record waits for get_watch.
+_watching.stop = function(why)
+    local run = _watching.run
+    if not run then return end
+    _watching.run = nil
+    UnregisterScriptCallback("actor_on_update", _watching.update)
+    run.ended = why
+    _watching.results[run.id] = run
+    log.info("[WATCH] stop watch=%d frames=%d ended=%s", run.id, run.count, why)
+    _stop_shot()
+    if not run.film_was then _stop_film() end
+end
+
+-- One frame of a running watch: a tagged shot each period while the Chase runs, and the stop one period after the last, once that shot is written.
+_watching.update = function()
+    local run = _watching.run
+    if not run then return end
+    if not _shot then return _watching.stop("lost") end
+    local now = _get_now()
+    if now < run.next_at then return end
+    if run.count >= run.frames then return _watching.stop("done") end
+    local shot_id = tz_commands.write_shot()
+    if not shot_id then return end
+    run.next_at = now + run.period_ms
+    run.count = run.count + 1
+    local frame = string_format("%d:%s", shot_id, tostring(_target_id))
+    run.shots = run.count == 1 and frame or (run.shots .. "," .. frame)
+    log.info("[WATCH] watch=%d frame=%d shot=%d id=%s t=%d", run.id, run.count, shot_id, tostring(_target_id), math_floor(now - run.start))
+end
+
 --- Stop every mode and put back what it changed: camera, film, time, lens and look.
 local function _stop_all()
+    _watching.stop("leave")
     _stop_freecam()
     _stop_shot()
     _stop_film()
@@ -1083,6 +1116,42 @@ end
 function tz_movie_tool_wnd:hide()
     self:HideDialog()
     Unregister_UI("tz_movie_tool_wnd")
+end
+
+--- Film the living stalker or mutant with this id under Chase and take a tagged shot each period, opts.frames in all; the watch number, or nil and why.
+--- @novalidate(conventions.unused_export, reason:"remote command, invoked by name through testzone-send")
+function start_watch(id, opts)
+    if _watching.run then return nil, "a watch is open" end
+    if _shot then return nil, "a camera mode runs" end
+    local obj = id and xobject.get_go(id)
+    if not _is_filmable(obj) then return nil, "not filmable" end
+    local film_was = _film ~= nil
+    _start_shot(MODE_CHASE, obj)
+    if _mode ~= MODE_CHASE or _target_id ~= id then return nil, "the chase did not start" end
+    _watching.seq = _watching.seq + 1
+    local now = _get_now()
+    local period = math_max(opts and opts.period_ms or _watching.period_ms, _watching.period_ms)
+    local run = { id = _watching.seq, frames = opts and opts.frames or _watching.frames, period_ms = period, start = now, next_at = now + period,
+                  shots = "", count = 0, film_was = film_was }
+    _watching.run = run
+    RegisterScriptCallback("actor_on_update", _watching.update)
+    log.info("[WATCH] start watch=%d id=%d frames=%d period_ms=%d", run.id, id, run.frames, period)
+    return run.id
+end
+
+--- End the running watch early, putting the camera and film mode back.
+--- @novalidate(conventions.unused_export, reason:"remote command, invoked by name through testzone-send")
+function stop_watch()
+    _watching.stop("stopped")
+end
+
+--- An ended watch's record once, as "shots=<shot:target,...> ended=<why>", the target filmed in each frame; nil while it runs or when unknown.
+--- @novalidate(conventions.unused_export, reason:"remote command, invoked by name through testzone-send")
+function get_watch(n)
+    local run = _watching.results[n]
+    if not run then return nil end
+    _watching.results[n] = nil
+    return string_format("shots=%s ended=%s", run.shots, run.ended)
 end
 
 function on_game_start()

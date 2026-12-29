@@ -191,6 +191,9 @@ Each MCM tab is one component, in tab order.
   A camera key films the creature under the crosshair, else the nearest one with an enemy selected, else the nearest one.
   Prev and next step through the target's squad, or to the nearest creature when it is alone. Squad jumps to the next squad's leader.
   Screenshot checks the screenshots folder after the shot and says whether the game saved a file.
+  A watch, `start_watch(id, opts)` from the remote, films one creature under Chase and takes a tagged shot (`tz_commands.write_shot`) each second, 8 by default,
+  since the game writes at most one screenshot a second, its file named to the second. It logs `[WATCH] watch= frame= shot= id= t=` per frame, the id the filmed one after a death hand-off,
+  waits one period after the last shot so the frame is written, then puts back the camera and film mode when it turned film on. `get_watch(n)` returns the ended record, `stop_watch()` ends it early.
   `hud_draw 0` leaves a mod's custom statics and render dialogs drawn, since `CUIGameCustom::Render` draws them unconditionally (xray `UIGameCustom.cpp:90-119`).
 - Sound trace logs every play of the soundscape with its channel, distance, loudness, map and weather to `testzone_sound_trace.log`.
   Its `vol_eff` and `vol_music` fields are the console sliders from 2026-11-27, and earlier logs hold the script multipliers under the same names.
