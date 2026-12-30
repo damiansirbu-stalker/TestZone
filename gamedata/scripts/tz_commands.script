@@ -14,7 +14,7 @@ local table_remove, ini_file = table.remove, ini_file
 local IsWeapon, character_community = IsWeapon, character_community
 local game_relations, xprofiler, xcombat = game_relations, xprofiler, xcombat
 local game_graph, get_console = game_graph, get_console
-local ChangeLevel, ipairs, math_min = ChangeLevel, ipairs, math.min
+local ChangeLevel, ipairs, math_min, tonumber = ChangeLevel, ipairs, math.min, tonumber
 
 -- The arena's record of rounds, spawns and outfits; its own file like tz_perception, since this log is the test's output.
 local log = xlog.get_logger("TestZone.arena", { outfile = "testzone_arena.log", level = "DEBUG" })
@@ -100,6 +100,11 @@ local CATALOG = {
     { "world",  "stop_stroll",       "",                     "" },
     { "warp",   "teleport_to_smart", "name",                 '"dar_angar"' },
     { "warp",   "teleport_to_stash", "",                     "" },
+    { "warp",   "service_next",      "",                     "" },
+    { "warp",   "service_prev",      "",                     "" },
+    { "warp",   "service_again",     "",                     "" },
+    { "warp",   "service_go",        "index",                "12" },
+    { "warp",   "service_stop",      "",                     "" },
     { "unlock", "enable_north",      "",                     "" },
     { "unlock", "enable_travel",     "",                     "" },
     { "view",   "write_screenshot",  "",                     "" },
@@ -1261,6 +1266,36 @@ function teleport_to_stash()
     local stash = list[math_random(#list)]
     actor:set_actor_position(stash.position)
     _show_tip(string_format("%s stash", stash.filled and "filled" or "empty"))
+end
+
+-- @novalidate(conventions.func_no_verb, reason:"console commands a session calls through the remote")
+--- Jump to the next service NPC: a trader, medic or mechanic, in level and section order (tz_service_browser).
+function service_next()
+    tz_service_browser.start_jump((tz_service_browser.get_index() or 0) + 1)
+end
+
+-- @novalidate(conventions.func_no_verb, reason:"console commands a session calls through the remote")
+--- Jump to the previous service NPC.
+function service_prev()
+    tz_service_browser.start_jump((tz_service_browser.get_index() or 2) - 1)
+end
+
+-- @novalidate(conventions.func_no_verb, reason:"console commands a session calls through the remote")
+--- Jump to the current service NPC again.
+function service_again()
+    tz_service_browser.start_jump(tz_service_browser.get_index() or 1)
+end
+
+-- @novalidate(conventions.func_no_verb, reason:"console commands a session calls through the remote")
+--- Jump to service NPC number index, as the PDA shows it.
+function service_go(index)
+    tz_service_browser.start_jump(tonumber(index) or 1)
+end
+
+-- @novalidate(conventions.func_no_verb, reason:"console commands a session calls through the remote")
+--- Stop browsing service NPCs: god mode back, stalkers may take the player as an enemy again.
+function service_stop()
+    tz_service_browser.stop_browsing()
 end
 
 --- Unlock the north by granting every psy-field flag and giving good_psy_helmet.

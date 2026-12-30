@@ -600,4 +600,59 @@ How often the open window reads every check.</text>
     <string id="st_tz_sound_hint_bad">
         <text>bad</text>
     </string>
+    <!-- ==================== SERVICE NPC BROWSER (tz_service_browser) ==================== -->
+    <string id="st_tz_service_pda">
+        <text>Service NPC %d/%d\n%s (%s)\n%s | %s | %s\n%s | %s | %s</text>
+    </string>
+    <string id="st_tz_service_going">
+        <text>Service NPC %d/%d: going to %s</text>
+    </string>
+    <string id="st_tz_service_gone">
+        <text>Service NPC gone: %s</text>
+    </string>
+    <string id="st_tz_service_none">
+        <text>No service NPC in the world</text>
+    </string>
+    <string id="st_tz_service_not_in_game">
+        <text>Not in game</text>
+    </string>
+    <string id="st_tz_service_not_browsing">
+        <text>Not browsing service NPCs</text>
+    </string>
+    <string id="st_tz_service_stopped">
+        <text>Service NPC browser stopped: god mode back, stalkers see you again</text>
+    </string>
+    <string id="st_tz_service_trader">
+        <text>trader</text>
+    </string>
+    <string id="st_tz_service_medic">
+        <text>medic</text>
+    </string>
+    <string id="st_tz_service_mechanic">
+        <text>mechanic</text>
+    </string>
+    <string id="st_tz_service_trader_class">
+        <text>trader class</text>
+    </string>
+    <string id="st_tz_service_no_smart">
+        <text>no smart</text>
+    </string>
+    <string id="st_tz_service_hub">
+        <text>%s, hub</text>
+    </string>
+    <string id="st_tz_service_not_hub">
+        <text>%s, not a hub</text>
+    </string>
+    <string id="st_tz_service_online">
+        <text>online</text>
+    </string>
+    <string id="st_tz_service_offline">
+        <text>offline</text>
+    </string>
+    <string id="st_tz_service_on_spot">
+        <text>on his spot</text>
+    </string>
+    <string id="st_tz_service_beside">
+        <text>beside him</text>
+    </string>
 </string_table>

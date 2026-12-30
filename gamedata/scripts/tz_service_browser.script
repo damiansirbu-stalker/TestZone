@@ -1,0 +1,212 @@
+--- tz_service_browser: jump to each trader, medic and mechanic of xdata.npc_roles in turn, wherever he stands, through tz_commands' service commands.
+
+local alife, level, game_graph, get_console, ChangeLevel, vector = alife, level, game_graph, get_console, ChangeLevel, vector
+local string_format, table_concat, table_sort, ipairs, tostring = string.format, table.concat, table.sort, ipairs, tostring
+local math_abs, math_cos, math_sin, math_pi = math.abs, math.cos, math.sin, math.pi
+local news_manager, xdata, xsquad, xsmart, xpda, tz_ui, tz_commands = news_manager, xdata, xsquad, xsmart, xpda, tz_ui, tz_commands
+local RegisterScriptCallback, IsStalker, game, xobject = RegisterScriptCallback, IsStalker, game, xobject
+
+local DATA_KEY = "tz_service_browser"
+local EV = "tz_service_browser"
+local OUTPUT = "service_browser"
+local TIP_MS = 5000
+local PDA_MS = 15000
+-- The player lands this far from an NPC with no spot in xdata.points, on the NPC's floor.
+local NEAR_M = 1.5
+-- A floor vertex counts within 0.7 m of the step, squared, and within 1 m of the NPC's height.
+local NEAR_OFFSET_SQR = 0.49
+local MAX_DY = 1
+-- After a level change the place waits a second, so the map's objects are up.
+local PLACE_SEC = 1
+local MAX_OBJECT_ID = 65534
+local INVALID_LVID = 4294967295
+local CMD_GOD = "g_god"
+local VEC_ZERO = vector()
+
+-- { index, id, god, pending } while browsing, kept in the save so a level change resumes it.
+local _state = nil
+-- The list, built once per Lua state.
+local _list = nil
+
+local function _show_tip(id, ...)
+    xpda.show_tip(string_format(game.translate_string(id), ...), TIP_MS)
+end
+
+-- One list entry for a server object that is a trader, medic or mechanic of xdata.npc_roles, else nil.
+local function _get_entry(sim, gg, id)
+    local se = sim:object(id)
+    local roles = se and xdata.npc_roles[se:section_name()]
+    if not (roles and (roles.trader or roles.medic or roles.mechanic)) then return nil end
+    local squad = xsquad.get_member_squad(id)
+    local smart = squad and xsquad.get_squad_smart(squad)
+    return { id = id, section = se:section_name(), roles = roles, smart = smart and smart:name() or "",
+        level = sim:level_name(gg:vertex(se.m_game_vertex_id):level_id()) }
+end
+
+-- Level, then section: a squad's smart moves with A-Life, so sorting by it would renumber the list between runs.
+local function _is_entry_before(a, b)
+    if a.level ~= b.level then return a.level < b.level end
+    if a.section ~= b.section then return a.section < b.section end
+    return a.id < b.id
+end
+
+-- Every service NPC object in the world, sorted by level and section.
+local function _get_list()
+    if _list then return _list end
+    local sim, gg, list = alife(), game_graph(), {}
+    for id = 1, MAX_OBJECT_ID do
+        local entry = _get_entry(sim, gg, id)
+        if entry then list[#list + 1] = entry end
+    end
+    table_sort(list, _is_entry_before)
+    _list = list
+    return list
+end
+
+-- The floor vertex under step when it lies on the floor at height y, else nil.
+local function _find_floor_at(step, y)
+    local vid = level.vertex_id(step)
+    if not (vid and vid < INVALID_LVID) then return nil end
+    local vp = level.vertex_position(vid)
+    local dx, dz = vp.x - step.x, vp.z - step.z
+    if math_abs(vp.y - y) <= MAX_DY and dx * dx + dz * dz <= NEAR_OFFSET_SQR then return vp end
+    return nil
+end
+
+-- A floor vertex NEAR_M from the NPC on his floor, so the player lands beside him and not inside him; his own position when none.
+local function _find_floor_near(pos)
+    local step = vector()
+    for k = 0, 7 do
+        local angle = k * math_pi / 4
+        local vp = _find_floor_at(step:set(pos.x + math_cos(angle) * NEAR_M, pos.y, pos.z + math_sin(angle) * NEAR_M), pos.y)
+        if vp then return vp end
+    end
+    return pos
+end
+
+-- Where the player stands for an entry: its spot in xdata.points, else beside the NPC; and whether it was the spot.
+local function _get_stand_pos(entry, npc_pos)
+    local point = xdata.points and xdata.points[entry.section]
+    if point then return vector():set(point.pos[1], point.pos[2], point.pos[3]), true end
+    return _find_floor_near(npc_pos), false
+end
+
+-- The entry's smart as text: its name and whether it is a hub, or no smart.
+local function _get_smart_text(entry)
+    if entry.smart == "" then return game.translate_string("st_tz_service_no_smart") end
+    local smart = SIMBOARD.smarts_by_names[entry.smart]
+    return string_format(game.translate_string(smart and xsmart.is_hub(smart) and "st_tz_service_hub" or "st_tz_service_not_hub"), entry.smart)
+end
+
+-- The roles of an npc_roles entry as text, in a fixed order.
+local function _get_roles_text(roles)
+    local out = {}
+    if roles.trader then out[#out + 1] = game.translate_string("st_tz_service_trader") end
+    if roles.medic then out[#out + 1] = game.translate_string("st_tz_service_medic") end
+    if roles.mechanic then out[#out + 1] = game.translate_string("st_tz_service_mechanic") end
+    return table_concat(out, ", ")
+end
+
+-- Stand the player on the entry's spot or beside the NPC, facing him; then the PDA message and one line in the browser's file.
+local function _set_position(index)
+    local actor, list = db.actor, _get_list()
+    local entry = list[index]
+    local se = entry and alife():object(entry.id)
+    if not (actor and se) then return _show_tip("st_tz_service_gone", tostring(entry and entry.section)) end
+    local npc = xobject.get_go(entry.id)
+    local npc_pos = npc and npc:position() or se.position
+    local pos, is_spot = _get_stand_pos(entry, npc_pos)
+    actor:set_actor_position(pos)
+    local dir = vector():set(npc_pos.x - pos.x, 0, npc_pos.z - pos.z)
+    if dir:magnitude() > 0.05 then actor:set_actor_direction(-dir:getH()) end
+    local name = se.character_name and se:character_name() or entry.section
+    local faction = IsStalker(se) and se:community() or game.translate_string("st_tz_service_trader_class")
+    local roles, smart = _get_roles_text(entry.roles), _get_smart_text(entry)
+    local state = game.translate_string(npc and "st_tz_service_online" or "st_tz_service_offline")
+    local where = game.translate_string(is_spot and "st_tz_service_on_spot" or "st_tz_service_beside")
+    news_manager.send_tip(actor, string_format(game.translate_string("st_tz_service_pda"), index, #list, name, entry.section,
+        roles, faction, smart, entry.level, state, where), nil, nil, PDA_MS)
+    tz_ui.write_line(OUTPUT, entry.level, "JUMP", string_format("%.2f %.2f %.2f", pos.x, pos.y, pos.z), index, entry.section, name,
+        roles, faction, smart, state)
+end
+
+-- The CreateTimeEvent body that places the player after a level change; true ends the event.
+local function _set_position_later(index)
+    _set_position(index)
+    return true
+end
+
+-- Start browsing once: god mode on, the stalkers ignoring the player, god mode's old value kept for the stop.
+local function _start_browsing()
+    if _state then return end
+    _state = { god = get_console():get_bool(CMD_GOD) }
+    get_console():execute(CMD_GOD .. " on")
+    tz_commands.start_actor_ignore()
+end
+
+local function _find_index(id)
+    for i, entry in ipairs(_get_list()) do
+        if entry.id == id then return i end
+    end
+    return nil
+end
+
+local function _save_state(m_data)
+    m_data[DATA_KEY] = _state
+end
+
+local function _load_state(m_data)
+    _state = m_data[DATA_KEY]
+end
+
+-- After a level change or a load while browsing: god mode and the ignore again, since the new Lua state lost them, then the jump's place.
+local function _start_saved_browsing()
+    if not _state then return end
+    get_console():execute(CMD_GOD .. " on")
+    tz_commands.start_actor_ignore()
+    if not _state.pending then return end
+    _state.pending = nil
+    local index = _find_index(_state.id)
+    if not index then return _show_tip("st_tz_service_gone", tostring(_state.id)) end
+    _state.index = index
+    CreateTimeEvent(EV, "place", PLACE_SEC, _set_position_later, index)
+end
+
+--- Get the number of the NPC the browser stands at.
+--- @return number|nil The NPC's number, or nil while not browsing
+function get_index()
+    return _state and _state.index
+end
+
+--- Jump to NPC number index of the list, wrapping at both ends: a move on this level, else a level change to the NPC's own vertices.
+--- @param index number The NPC's number, as the PDA shows it
+function start_jump(index)
+    if not db.actor then return _show_tip("st_tz_service_not_in_game") end
+    local list = _get_list()
+    if #list == 0 then return _show_tip("st_tz_service_none") end
+    index = (index - 1) % #list + 1
+    _start_browsing()
+    local entry = list[index]
+    _state.index, _state.id = index, entry.id
+    if entry.level == level.name() then return _set_position(index) end
+    local se = alife():object(entry.id)
+    if not (se and se.m_level_vertex_id < INVALID_LVID) then return _show_tip("st_tz_service_gone", entry.section) end
+    _state.pending = true
+    _show_tip("st_tz_service_going", index, #list, entry.level)
+    ChangeLevel(se.position, se.m_level_vertex_id, se.m_game_vertex_id, VEC_ZERO, false)
+end
+
+--- Stop browsing: put god mode back and let stalkers take the player as an enemy again.
+function stop_browsing()
+    if not _state then return _show_tip("st_tz_service_not_browsing") end
+    get_console():execute(CMD_GOD .. (_state.god and " on" or " off"))
+    tz_commands.stop_actor_ignore()
+    _state = nil
+    _show_tip("st_tz_service_stopped")
+end
+
+function on_game_start()
+    RegisterScriptCallback("save_state", _save_state)
+    RegisterScriptCallback("load_state", _load_state)
+    RegisterScriptCallback("actor_on_first_update", _start_saved_browsing)
+end

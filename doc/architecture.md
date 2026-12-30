@@ -38,6 +38,7 @@ Saved game state stays as the tool found it.
 - The scans are `tz_scanner.script` and `tz_geometry.script`.
 - `tz_profiler.script` holds the profiler wraps.
 - `tz_commands.script` and `tz_fx.script` are console benches run through `run_string`.
+- `tz_service_browser.script` is the service NPC browser behind `tz_commands`' `service_next`, `service_prev`, `service_again`, `service_go` and `service_stop`.
 - `tz_remote.script` is the outside channel: the folder spool and the module reload.
 
 ## Runtime
@@ -52,6 +53,12 @@ Saved game state stays as the tool found it.
   The weather goes through `level_weathers`' manager, whose check each game hour then keeps the stroll's preset. The weather stays unpaused, since a paused weather starts no bed or ambient effect.
   Each stop moves the clock forward to the top of its hour, and a 120 s stop, 12 game minutes, then stays inside that hour.
   The stop hours sit mid-band in the presets TestZone sets (`environment/weathers/w_clear1`, `w_rain1`, `w_storm1`, `w_foggy1`): clear 6, 12, 19 and 1, rain 12 and 0, storm 12 and 1, fog 13 and 1.
+- The service NPC browser lists every trader, medic and mechanic of xlibs `xdata.npc_roles` wherever his object stands, sorted by level and section, once per Lua state, so the numbers hold between runs.
+  A jump moves the player on the NPC's level, else changes level to the NPC's vertices. Its state lives in the save under `m_data.tz_service_browser`, as the stroll's does.
+  `actor_on_first_update` finishes a level change and finds the NPC again by id.
+  The player stands on the NPC's spot from `xdata.points`, else on his floor 1.5 m from him, facing him.
+  The PDA shows the number, name, section, roles, faction, smart with its hub flag, level and online state. Each jump writes a line to the `service_browser` file of the run.
+  While browsing, god mode is on and stalkers ignore the player (`start_actor_ignore`). `service_stop` puts both back.
 - The remote is a spool, Producer-Consumer over a folder. A 1 s timer takes the first `.lua` in `appdata/testzone/inbox` and removes it.
   It then runs the text under `xpcall`, requests a log flush, and writes a started record, then the result, to `outbox`.
   Each record carries the game's launch and its Lua state.
