@@ -31,13 +31,13 @@ local CONFIG_MOUNT = "$game_config$"
 local WEATHER_DIR, WEATHER_FX_DIR = "environment\\weathers\\", "environment\\weather_effects\\"
 -- The way a channel plays on the level the tool picked for it.
 local WAY_LUA, WAY_BED = "lua", "bed"
--- The words the screen gives a sound the game plays and the tool cannot replay yet; the future task is TestZone tz25.
-local NOT_BUILT = "the tool cannot yet (tz25)"
+-- The words the screen gives a sound the game plays and the tool cannot replay yet.
+local NOT_BUILT = "the tool cannot yet"
 -- A bed plays randF(min, max) from the camera on a random bearing, 10 m up (xray/xrGame/GamePersistent.cpp:338-349).
 local BED_LIFT = 10
 -- A theme of type actor plays 2D at the ear at this volume (anomaly/sound_theme.script:489-491).
 local ACTOR_THEME_VOLUME = 0.8
--- An NPC line plays at the speaker, 2.5 m out at head height: vanilla's voice min distance (sound-manager voice profile).
+-- An NPC line plays at the speaker, 2.5 m out at head height: vanilla's voice min distance.
 local VOICE_PLAY = { dist = 2.5, height = 1.6 }
 -- The 3D presets, where the Diegetic mods' plays sit: beds, the near tenth, the median, the far end, the farthest channel, the farthest bed.
 local DIST_PRESETS = { 3, 15, 40, 60, 100, 200 }

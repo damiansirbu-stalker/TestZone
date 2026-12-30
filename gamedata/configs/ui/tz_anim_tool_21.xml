@@ -1,4 +1,4 @@
-<!-- Generated from tz_anim_tool.xml by stalker-manager ui-variants. Edit tz_anim_tool.xml, never this file. -->
+<!-- Generated from tz_anim_tool.xml. Edit tz_anim_tool.xml, never this file. -->
 <w anchor="right">
 	<main x="0" y="0" width="1024" height="768"/>
 	<panel_outer x="845.7" y="16" width="172" height="655" stretch="1"><texture r="12" g="12" b="12" a="255">ui_inGame2_white_rect</texture></panel_outer>

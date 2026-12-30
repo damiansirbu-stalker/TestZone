@@ -602,14 +602,14 @@ local function _find_next_after_death(obj)
     return _find_nearest_fighter(pos, id) or _find_nearest(pos, id, IsStalker(obj)) or _find_nearest(pos, id, nil)
 end
 
---- Kill slow motion: the game runs at KILL_SLOW_SCALE for KILL_SLOW_MS of real time; a pause Damian set wins.
+--- Kill slow motion: the game runs at KILL_SLOW_SCALE for KILL_SLOW_MS of real time; a pause the player set wins.
 local function _start_kill_slow(now)
     if _is_frozen then return end
     _shot.slow_until = now + KILL_SLOW_MS
     get_console():execute(string_format("%s %.3f", CMD_TIME, KILL_SLOW_SCALE))
 end
 
---- The end of kill slow motion: the speed Damian set comes back.
+--- The end of kill slow motion: the speed the player set comes back.
 local function _check_kill_slow(now)
     if not (_shot.slow_until and now >= _shot.slow_until) then return end
     _shot.slow_until = nil
@@ -1119,7 +1119,7 @@ function tz_movie_tool_wnd:hide()
 end
 
 --- Film the living stalker or mutant with this id under Chase and take a tagged shot each period, opts.frames in all; the watch number, or nil and why.
---- @novalidate(conventions.unused_export, reason:"remote command, invoked by name through testzone-send")
+--- @novalidate(conventions.unused_export, reason:"remote command, invoked by name through the TestZone remote")
 function start_watch(id, opts)
     if _watching.run then return nil, "a watch is open" end
     if _shot then return nil, "a camera mode runs" end
@@ -1140,13 +1140,13 @@ function start_watch(id, opts)
 end
 
 --- End the running watch early, putting the camera and film mode back.
---- @novalidate(conventions.unused_export, reason:"remote command, invoked by name through testzone-send")
+--- @novalidate(conventions.unused_export, reason:"remote command, invoked by name through the TestZone remote")
 function stop_watch()
     _watching.stop("stopped")
 end
 
 --- An ended watch's record once, as "shots=<shot:target,...> ended=<why>", the target filmed in each frame; nil while it runs or when unknown.
---- @novalidate(conventions.unused_export, reason:"remote command, invoked by name through testzone-send")
+--- @novalidate(conventions.unused_export, reason:"remote command, invoked by name through the TestZone remote")
 function get_watch(n)
     local run = _watching.results[n]
     if not run then return nil end
