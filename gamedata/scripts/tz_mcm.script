@@ -275,9 +275,8 @@ end
 
 function on_game_start()
     load_config()
-    RegisterScriptCallback("on_option_change", load_config)
+    xmcm.register_refresh(load_config)
     RegisterScriptCallback("on_option_change", apply_logging)
-    RegisterScriptCallback("mcm_option_restore_default", load_config)
     RegisterScriptCallback("mcm_option_restore_default", apply_logging)
     RegisterScriptCallback("actor_on_first_update", apply_logging)
 end

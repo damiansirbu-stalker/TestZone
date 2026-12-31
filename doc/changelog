@@ -107,6 +107,9 @@
     - Fixed the TestZone timers in modpacks that replace the vanilla timer queue, such as demonized time events.
     - Changed the xlibs requirement to 1.10.2, whose stalker list leaves you out on the newest exes.
 
+  MCM
+    - Fixed a changed MCM option taking effect only at the next change in the parts of the mod that react to it at once (needs xlibs 1.10.2).
+
 1.0.3
   An xlibs 1.2.3 floor, with newer xlibs accepted
     From this release the load check accepts xlibs 1.2.3 or any newer compatible version, where it used to ask for 1.2.1 exactly.
