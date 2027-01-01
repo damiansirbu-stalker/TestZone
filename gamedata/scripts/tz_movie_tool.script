@@ -655,18 +655,22 @@ _update_shot = function()
     _update_dof(obj, now)
 end
 
---- Move to the target's neighbor: delta places through its squad, or through the level's squads when is_squad.
-local function _select_target_neighbor(delta, is_squad)
+--- Move to the target's squad's neighbor delta places through the level's squads.
+local function _select_squad_neighbor(delta)
     local obj = _get_target()
     if not (obj and _mode and _mode ~= MODE_PATH) then return end
-    if is_squad then
-        local leads = _get_squad_leads()
-        if #leads == 0 then return end
-        local se = xobject.get_se(obj:id())
-        local i = _find_index(leads, function(entry) return se and entry.gid == se.group_id end)
-        local pick = i and _get_neighbor(leads, i, delta) or leads[1]
-        return _start_shot(_mode, pick.obj)
-    end
+    local leads = _get_squad_leads()
+    if #leads == 0 then return end
+    local se = xobject.get_se(obj:id())
+    local i = _find_index(leads, function(entry) return se and entry.gid == se.group_id end)
+    local pick = i and _get_neighbor(leads, i, delta) or leads[1]
+    _start_shot(_mode, pick.obj)
+end
+
+--- Move to the target's neighbor delta places through his squad, or to the nearest creature when he is alone.
+local function _select_member_neighbor(delta)
+    local obj = _get_target()
+    if not (obj and _mode and _mode ~= MODE_PATH) then return end
     local members = _get_squad_members(obj)
     if #members < 2 then
         local nearest = _find_nearest(obj:position(), obj:id(), nil)
@@ -822,10 +826,10 @@ local function _on_before_key_press(dik, _, _, flags)
     if _is_window_open() or not (_mode or _is_freecam or _film) then return end
     local keys = DIK_keys
     local is_aimed_mode = _mode and _mode ~= MODE_PATH
-    if is_aimed_mode and dik == keys.DIK_LEFT then _select_target_neighbor(-1, false)
-    elseif is_aimed_mode and dik == keys.DIK_RIGHT then _select_target_neighbor(1, false)
-    elseif is_aimed_mode and dik == keys.DIK_UP then _select_target_neighbor(1, true)
-    elseif is_aimed_mode and dik == keys.DIK_DOWN then _select_target_neighbor(-1, true)
+    if is_aimed_mode and dik == keys.DIK_LEFT then _select_member_neighbor(-1)
+    elseif is_aimed_mode and dik == keys.DIK_RIGHT then _select_member_neighbor(1)
+    elseif is_aimed_mode and dik == keys.DIK_UP then _select_squad_neighbor(1)
+    elseif is_aimed_mode and dik == keys.DIK_DOWN then _select_squad_neighbor(-1)
     elseif dik == keys.DIK_SUBTRACT then _set_time_step(1)
     elseif dik == keys.DIK_ADD then _set_time_step(-1)
     elseif dik == keys.DIK_MULTIPLY then _set_frozen(not _is_frozen)
@@ -961,10 +965,10 @@ function tz_movie_tool_wnd:init_callbacks()
     self:bind_click("btn_orbit", function() self:start_mode(MODE_ORBIT) end)
     self:bind_click("btn_path", function() self:start_mode(MODE_PATH) end)
     self:bind_click("btn_freecam", function() self:select_freecam() end)
-    self:bind_click("btn_prev", function() _select_target_neighbor(-1, false) end)
-    self:bind_click("btn_next", function() _select_target_neighbor(1, false) end)
-    self:bind_click("btn_squad_prev", function() _select_target_neighbor(-1, true) end)
-    self:bind_click("btn_squad_next", function() _select_target_neighbor(1, true) end)
+    self:bind_click("btn_prev", function() _select_member_neighbor(-1) end)
+    self:bind_click("btn_next", function() _select_member_neighbor(1) end)
+    self:bind_click("btn_squad_prev", function() _select_squad_neighbor(-1) end)
+    self:bind_click("btn_squad_next", function() _select_squad_neighbor(1) end)
     self:bind_click("btn_off", function()
         _stop_freecam()
         _stop_shot()
