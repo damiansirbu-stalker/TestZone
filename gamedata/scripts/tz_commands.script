@@ -211,7 +211,8 @@ local ARENA_HEAL_ITEMS = { medkit = true, medkit_army = true, medkit_scientic = 
 local _arena = { on = false, want = 0, dist = 0, shuffle_sec = 0, shuffle_at = 0,
                  center_lvid = nil, center_pos = nil, gvid = nil, side_dir = 0,
                  side_a = nil, side_b = nil, band = nil, first = "b", hold_at = nil, round = 0, gap_logged = false,
-                 pools = {}, spawn_q = {}, outfit_q = {}, spawned = {}, gun = nil }
+                 pools = {}, spawn_q = {}, outfit_q = {}, spawned = {}, squads = {}, open_squads = {}, gun = nil,
+                 squad_size = { min = 2, max = 4 }, squad_prefix = { killer = "merc", military = "army" } }
 
 local _lifepump = { on = false, threshold = LIFEPUMP_THRESHOLD, damp = LIFEPUMP_DAMP, topups = 0 }
 
@@ -263,7 +264,10 @@ local function _build_arena_pools()
     for i = 1, #ARENA_FACTIONS do
         local word = ARENA_FACTIONS[i]
         local secs, community = _get_tier_sections(word)
-        if community and #secs > 0 then pools[#pools + 1] = { word = word, community = community, secs = secs } end
+        local squad_sec = (_arena.squad_prefix[word] or word) .. "_sim_squad_novice"
+        if community and #secs > 0 and ini_sys:section_exist(squad_sec) then
+            pools[#pools + 1] = { word = word, community = community, secs = secs, squad_sec = squad_sec }
+        end
     end
     return pools
 end
@@ -302,25 +306,50 @@ local function _select_arena_round()
     _show_tip(string_format("arena %d: %s vs %s, %s", _arena.round, comm_a, comm_b, _arena.band.name))
 end
 
+-- A fighter joins his side's open squad, else a new one that targets itself, so A-Life moves it nowhere (sim_squad_scripted.script:137-140).
+-- A re-fetched squad is the arena's only while it targets itself and has a man, since a dead squad's id comes back as another (:464-477).
 local function _spawn_combatant(side)
     local pool = (side == "b") and _arena.side_b or _arena.side_a
     local base = (side == "b") and (_arena.side_dir + math_pi) or _arena.side_dir
     local angle = base + math_rad((math_random() * 2 - 1) * ARENA_SPREAD_DEG)
     local pos, lvid = _find_arena_pos(angle)
     if not pos then return false end
-    local se = alife():create(pool.secs[math_random(#pool.secs)], pos, lvid, _arena.gvid)
+    local open = _arena.open_squads[side]
+    local squad = open and open.added < open.size and xobject.get_se(open.id) or nil
+    if not (xsquad.is_squad(squad) and squad.scripted_target == tostring(open.id) and squad:npc_count() > 0) then
+        squad = alife_create(pool.squad_sec, pos, lvid, _arena.gvid)
+        if not squad then return false end
+        squad:set_squad_relation()
+        squad.scripted_target = tostring(squad.id)
+        open = { id = squad.id, size = math_random(_arena.squad_size.min, _arena.squad_size.max), added = 0 }
+        _arena.open_squads[side], _arena.squads[squad.id] = open, true
+    end
+    local id = squad:add_squad_member(pool.secs[math_random(#pool.secs)], pos, lvid, _arena.gvid)
+    local se = id and xobject.get_se(id)
     if not se then return false end
+    open.added = open.added + 1
     _arena.spawned[se.id] = { side = side, dead_seen = false, queued = false, gun_id = nil }
     if not _arena.hold_at then _arena.hold_at = time_continual() + ARENA_HOLD_MS end
     return true
 end
 
+-- Each arena squad releases its live members (sim_squad_scripted.script:426-441).
+-- A death leaves the corpse outside any squad and unreleased (:458-461), so the member loop releases corpses only.
 local function _release_arena()
     local sim = alife()
     local released = 0
+    for sid in pairs(_arena.squads) do
+        local squad = xobject.get_se(sid)
+        if xsquad.is_squad(squad) and squad.scripted_target == tostring(sid) and squad:npc_count() > 0 then
+            released = released + squad:npc_count()
+            xsquad.remove_squad(squad)
+        end
+        _arena.squads[sid] = nil
+    end
+    _arena.open_squads = {}
     for id in pairs(_arena.spawned) do
         local se = xobject.get_se(id)
-        if se then sim:release(se, true); released = released + 1 end
+        if se and not se:alive() then sim:release(se, true); released = released + 1 end
         _arena.spawned[id] = nil
     end
     _arena.spawn_q, _arena.outfit_q = {}, {}

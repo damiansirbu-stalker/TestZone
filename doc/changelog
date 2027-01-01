@@ -87,6 +87,7 @@
   Console commands
     - Added tz_commands for testing and filming, run through run_string in debug mode.
       The stalker arena keeps NPCs of 2 enemy factions fighting on a ring, the second side joining 8 seconds after the first, even with the game slowed.
+      Its fighters come in squads of 2 to 4 that hold their ground, so a squad's last man is as rare as in the Zone.
       A 4th argument sets the fight up: gun arms every fighter with one weapon class, and health gives every fighter one health band, full, mid or low, in place of a rolled one.
       An equal-weapons fight at full health is start_arena(16, 45, 90, { gun = "rifle", health = "full" }).
       write_screenshot saves the frame and returns the file's path. start_actor_ignore keeps every stalker from taking you as an enemy until stop_actor_ignore.
