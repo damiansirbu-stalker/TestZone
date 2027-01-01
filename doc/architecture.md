@@ -20,7 +20,7 @@ Saved game state stays as the tool found it.
 ## Principles
 
 - Dev-only. A tool or trace serves Damian at the desk or a session outside the game through the remote.
-- TestZone is the only code inside the game that serves a session outside it, and it uses only xray with the modded exes' Lua overlay, Anomaly, Lua and xlibs, never another mod.
+- TestZone is the only code inside the game that serves a session outside it, and it uses only xray with the modded exes' Lua overlay, Anomaly, Lua and xlibs alone.
 - Each feature owns an MCM prefix and tab, a logger in `TZ_LOGGERS`, and an output file.
 - xlibs supplies the primitives, and only a primitive goes there (xlibs `doc/architecture.md`, Invariants). File system work is `xfs`, window building is `xcui`, and timers and slicing are `xslice`.
   What only TestZone's tools share stays in TestZone.
@@ -84,7 +84,7 @@ Saved game state stays as the tool found it.
 - A tool logs to `testzone.log` under its logger. A trace writes a separate file: `testzone_remote.log` (the remote), `testzone_sound_trace.log` (Sound trace),
   `testzone_arena.log` and `testzone_stroll.log` (the arena and stroll commands), `testzone_movie.log` (MovieTool), `testzone_perception.log` (Perception).
 - An MCM key carries its feature's prefix: `geo_`, `soundtool_`, `movie_`, `perception_`, `profiler_`, `remote_`. A key with no prefix sits on the main tab.
-- The remote runs code from a folder. It starts only with `-dbg`, a level loaded and the Remote switch on, and it never moves into xlibs.
+- The remote runs code from a folder. It starts only with `-dbg`, a level loaded and the Remote switch on, and it stays in TestZone.
 - A reload refuses a module that declares a class, one an unlocalizer rewrites, and any module while `lua_use_functor_cache` is on, since each would keep old code running.
 - The stroll puts back every setting it changed: the key prompt, god mode, and the emission and psi storm options.
 

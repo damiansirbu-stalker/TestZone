@@ -37,7 +37,7 @@ Integrations:
 Collaborations:
   xAGNA: https://www.moddb.com/mods/stalker-anomaly/addons/xagna
 
-My work is free and open source, ships in most modpacks, and integrates with established projects.
+My work is free and open source, comes in most modpacks, and integrates with established projects.
 An organized group copies my work, defames, impersonates and review-bombs me across platforms.
 You can help with a review, a rating, a proper bug report, or a coffee on Ko-fi: https://ko-fi.com/damiansirbu
 
@@ -113,7 +113,7 @@ How It Is Built:
 Although it started from work by Demonized, Alundaio, and Tronex, the current code and patterns are original, learned by reverse-engineering X-Ray's callback registry.
 It taps every callback the game version defines through one interception seam, counting fires and logging payloads with deep table and userdata introspection.
 Rate limiters keep a high-frequency callback from flooding the log.
-The design favors the engine's own mechanisms and minimal intervention. It reads the callback bus and never drives it.
+The design favors the engine's own mechanisms and minimal intervention. It only reads the callback bus.
 Profiled continuously with JitProfiler, an engine-native profiler. Manual tests run on unoptimized, single-threaded exes.
 Every commit runs the full pipeline locally and in CI: luacheck, a Selene build compiled for STALKER with flags the public build lacks, and a load test that runs every script against engine stubs.
 Rule layers then check crash safety, hotpath cost, engine correctness, complexity, architecture contracts, security, and the docs.
@@ -126,7 +126,7 @@ Altogolik provided support, ideas, and source materials.
 
 Usage and License:
   Modpacks: allowed and encouraged. Keep the readme and license files.
-  Addons, patches, integrations: allowed. Credit "TestZone by Damian Sirbu" visibly on your mod page.
+  Addons, patches and integrations are allowed with visible credit.
   Reproducing the implementation in other software: not allowed, even with credit.
   The full license is in the LICENSE file and on GitHub.
 
